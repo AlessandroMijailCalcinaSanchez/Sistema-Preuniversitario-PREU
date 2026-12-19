@@ -1,0 +1,49 @@
+/target/
+/datos-prueba/
+*.log
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+secret.key
+
+/datos/
+/target/
+
+# Datos institucionales privados
+datos/
+respaldos/
+data/
+backups/
+uploads/
+.datos.sige.lock
+*.lock
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+*.sqlite-*
+*.sqlite3-*
+
+# Compilacion
+target/
+*.class
+
+# Seguridad
+.env
+.env.*
+*.key
+*.pem
+*.p12
+*.jks
+
+# Archivos temporales
+*.log
+*.zip
+logs/
+tmp/
+
+# Editores
+.idea/
+.vscode/
+*.iml
+.git-respaldo/

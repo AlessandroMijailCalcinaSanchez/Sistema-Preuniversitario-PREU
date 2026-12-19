@@ -1,0 +1,474 @@
+[
+  {
+    "code": "UNA_PUNO",
+    "name": "UNA Puno",
+    "areas": [
+      {
+        "name": "Ingenierías",
+        "institutionalArea": "Ingenierías",
+        "careers": [
+          "Arquitectura y Urbanismo",
+          "Ciencias Físico-Matemáticas",
+          "Ingeniería Agroindustrial",
+          "Ingeniería Agronómica",
+          "Ingeniería Agrícola",
+          "Ingeniería Civil",
+          "Ingeniería de Inteligencia Artificial y Ciencia de Datos",
+          "Ingeniería de Minas",
+          "Ingeniería de Sistemas",
+          "Ingeniería Económica",
+          "Ingeniería Electrónica",
+          "Ingeniería Estadística e Informática",
+          "Ingeniería Geológica",
+          "Ingeniería Mecánica Eléctrica",
+          "Ingeniería Metalúrgica",
+          "Ingeniería Química",
+          "Ingeniería Topográfica y Agrimensura"
+        ]
+      },
+      {
+        "name": "Biomédicas",
+        "institutionalArea": "Biomédicas",
+        "careers": [
+          "Ciencias Biológicas",
+          "Enfermería",
+          "Medicina Humana",
+          "Medicina Veterinaria y Zootecnia",
+          "Nutrición Humana",
+          "Odontología"
+        ]
+      },
+      {
+        "name": "Sociales",
+        "institutionalArea": "Sociales",
+        "careers": [
+          "Administración",
+          "Antropología",
+          "Arte",
+          "Ciencias de la Comunicación Social",
+          "Contabilidad",
+          "Derecho",
+          "Educación Física",
+          "Educación Inicial",
+          "Educación Primaria",
+          "Educación Secundaria · Ciencia, Tecnología y Ambiente",
+          "Educación Secundaria · Ciencias Sociales",
+          "Educación Secundaria · Lengua, Literatura, Psicología y Filosofía",
+          "Educación Secundaria · Matemática, Física, Computación e Informática",
+          "Psicología",
+          "Sociología",
+          "Trabajo Social",
+          "Turismo"
+        ]
+      }
+    ]
+  },
+  {
+    "code": "UNAJ",
+    "name": "UNAJ",
+    "areas": [
+      {
+        "name": "Gestión",
+        "institutionalArea": "Sociales",
+        "careers": [
+          "Administración y Emprendimiento Empresarial",
+          "Economía",
+          "Gestión Pública y Desarrollo Social"
+        ]
+      },
+      {
+        "name": "Ingenierías",
+        "institutionalArea": "Ingenierías",
+        "careers": [
+          "Ingeniería Ambiental y Forestal",
+          "Ingeniería de Software y Sistemas",
+          "Ingeniería en Energías Renovables",
+          "Ingeniería Mecatrónica"
+        ]
+      },
+      {
+        "name": "Procesos",
+        "institutionalArea": "Ingenierías",
+        "careers": [
+          "Ingeniería en Industrias Alimentarias",
+          "Ingeniería Industrial",
+          "Ingeniería Textil y de Confecciones"
+        ]
+      }
+    ]
+  },
+  {
+    "code": "UNAM",
+    "name": "UNAM",
+    "areas": [
+      {
+        "name": "Ingenierías",
+        "institutionalArea": "Ingenierías",
+        "careers": [
+          "Ingeniería Agroindustrial",
+          "Ingeniería Ambiental",
+          "Ingeniería Civil",
+          "Ingeniería de Minas",
+          "Ingeniería de Sistemas e Informática",
+          "Ingeniería Pesquera"
+        ]
+      },
+      {
+        "name": "Salud",
+        "institutionalArea": "Biomédicas",
+        "careers": [
+          "Medicina Humana"
+        ]
+      },
+      {
+        "name": "Sociales",
+        "institutionalArea": "Sociales",
+        "careers": [
+          "Administración",
+          "Contabilidad",
+          "Derecho",
+          "Gestión Pública y Desarrollo Social"
+        ]
+      }
+    ]
+  },
+  {
+    "code": "UNSA",
+    "name": "UNSA",
+    "areas": [
+      {
+        "name": "Ingenierías",
+        "institutionalArea": "Ingenierías",
+        "careers": [
+          "Arquitectura",
+          "Ciencia de la Computación",
+          "Física",
+          "Ingeniería Ambiental",
+          "Ingeniería Civil",
+          "Ingeniería de Industrias Alimentarias",
+          "Ingeniería de Materiales",
+          "Ingeniería de Minas",
+          "Ingeniería de Sistemas",
+          "Ingeniería de Telecomunicaciones",
+          "Ingeniería Electrónica",
+          "Ingeniería Eléctrica",
+          "Ingeniería Geofísica",
+          "Ingeniería Geológica",
+          "Ingeniería Industrial",
+          "Ingeniería Mecánica",
+          "Ingeniería Metalúrgica",
+          "Ingeniería Química",
+          "Ingeniería Sanitaria",
+          "Matemáticas",
+          "Química"
+        ]
+      },
+      {
+        "name": "Biomédicas",
+        "institutionalArea": "Biomédicas",
+        "careers": [
+          "Agronomía",
+          "Biología",
+          "Ciencias de la Nutrición",
+          "Enfermería",
+          "Ingeniería Pesquera",
+          "Medicina"
+        ]
+      },
+      {
+        "name": "Sociales",
+        "institutionalArea": "Sociales",
+        "careers": [
+          "Administración",
+          "Antropología",
+          "Artes",
+          "Banca y Seguros",
+          "Ciencias de la Comunicación",
+          "Contabilidad",
+          "Derecho",
+          "Economía",
+          "Educación",
+          "Filosofía",
+          "Finanzas",
+          "Gestión",
+          "Historia",
+          "Literatura y Lingüística",
+          "Marketing",
+          "Psicología",
+          "Relaciones Industriales",
+          "Sociología",
+          "Trabajo Social",
+          "Turismo y Hotelería"
+        ]
+      }
+    ]
+  },
+  {
+    "code": "UNSAAC",
+    "name": "UNSAAC",
+    "areas": [
+      {
+        "name": "A · Ingeniería y Ciencias Básicas",
+        "institutionalArea": "Ingenierías",
+        "careers": [
+          "Arquitectura",
+          "Física",
+          "Ingeniería Agroindustrial (Sicuani)",
+          "Ingeniería Civil",
+          "Ingeniería de Minas",
+          "Ingeniería Electrónica",
+          "Ingeniería Eléctrica",
+          "Ingeniería Geológica",
+          "Ingeniería Informática y de Sistemas",
+          "Ingeniería Mecánica",
+          "Ingeniería Metalúrgica",
+          "Ingeniería Petroquímica",
+          "Ingeniería Química",
+          "Matemática",
+          "Química"
+        ]
+      },
+      {
+        "name": "B · Ciencias de la Salud",
+        "institutionalArea": "Biomédicas",
+        "careers": [
+          "Agronomía",
+          "Biología",
+          "Enfermería",
+          "Ingeniería Agropecuaria (Santo Tomás y Andahuaylas)",
+          "Ingeniería del Medio Ambiente y Recursos Naturales",
+          "Ingeniería Forestal (Puerto Maldonado)",
+          "Medicina Humana",
+          "Medicina Veterinaria (Espinar)",
+          "Medicina Veterinaria (Sicuani)",
+          "Obstetricia (Andahuaylas)",
+          "Odontología",
+          "Zootecnia"
+        ]
+      },
+      {
+        "name": "C · Ciencias Empresariales",
+        "institutionalArea": "Sociales",
+        "careers": [
+          "Ciencias Administrativas",
+          "Contabilidad",
+          "Economía",
+          "Turismo"
+        ]
+      },
+      {
+        "name": "D · Ciencias Sociales",
+        "institutionalArea": "Sociales",
+        "careers": [
+          "Antropología",
+          "Arqueología",
+          "Ciencias de la Comunicación",
+          "Derecho",
+          "Educación (Canas)",
+          "Educación (Cusco)",
+          "Educación (Espinar)",
+          "Filosofía",
+          "Historia",
+          "Psicología"
+        ]
+      }
+    ]
+  },
+  {
+    "code": "UNI",
+    "name": "UNI",
+    "areas": [
+      {
+        "name": "Arquitectura y Urbanismo",
+        "institutionalArea": "Ingenierías",
+        "careers": [
+          "Arquitectura",
+          "Urbanismo"
+        ]
+      },
+      {
+        "name": "Ciencias",
+        "institutionalArea": "Ingenierías",
+        "careers": [
+          "Ciencia de la Computación",
+          "Física",
+          "Matemática",
+          "Química"
+        ]
+      },
+      {
+        "name": "Ingeniería",
+        "institutionalArea": "Ingenierías",
+        "careers": [
+          "Ingeniería Aeroespacial",
+          "Ingeniería Ambiental",
+          "Ingeniería Biomédica",
+          "Ingeniería Civil",
+          "Ingeniería de Ciberseguridad",
+          "Ingeniería de Higiene y Seguridad Industrial",
+          "Ingeniería de Minas",
+          "Ingeniería de Petróleo y Gas Natural",
+          "Ingeniería de Sistemas",
+          "Ingeniería de Software",
+          "Ingeniería de Telecomunicaciones",
+          "Ingeniería Económica",
+          "Ingeniería Electrónica",
+          "Ingeniería Eléctrica",
+          "Ingeniería Estadística",
+          "Ingeniería Física",
+          "Ingeniería Geológica",
+          "Ingeniería Industrial",
+          "Ingeniería Mecatrónica",
+          "Ingeniería Mecánica",
+          "Ingeniería Mecánica Eléctrica",
+          "Ingeniería Metalúrgica",
+          "Ingeniería Naval",
+          "Ingeniería Petroquímica",
+          "Ingeniería Química",
+          "Ingeniería Sanitaria",
+          "Ingeniería Textil"
+        ]
+      }
+    ]
+  },
+  {
+    "code": "UNMSM",
+    "name": "UNMSM",
+    "areas": [
+      {
+        "name": "A · Ciencias de la Salud",
+        "institutionalArea": "Biomédicas",
+        "careers": [
+          "Ciencias de los Alimentos",
+          "Enfermería",
+          "Farmacia y Bioquímica",
+          "Medicina Humana",
+          "Medicina Veterinaria",
+          "Nutrición",
+          "Obstetricia",
+          "Odontología",
+          "Psicología",
+          "Tecnología Médica",
+          "Toxicología"
+        ]
+      },
+      {
+        "name": "B · Ciencias Básicas",
+        "institutionalArea": "Ingenierías",
+        "careers": [
+          "Ciencias Biológicas",
+          "Computación Científica",
+          "Estadística",
+          "Física",
+          "Genética y Biotecnología",
+          "Investigación Operativa",
+          "Matemática",
+          "Microbiología y Parasitología",
+          "Química"
+        ]
+      },
+      {
+        "name": "C · Ingenierías",
+        "institutionalArea": "Ingenierías",
+        "careers": [
+          "Arquitectura y Urbanismo",
+          "Ciencia de la Computación",
+          "Ingeniería Agroindustrial",
+          "Ingeniería Ambiental",
+          "Ingeniería Biomédica",
+          "Ingeniería Civil",
+          "Ingeniería de Minas",
+          "Ingeniería de Seguridad y Salud en el Trabajo",
+          "Ingeniería de Sistemas",
+          "Ingeniería de Software",
+          "Ingeniería de Telecomunicaciones",
+          "Ingeniería Electrónica",
+          "Ingeniería Eléctrica",
+          "Ingeniería Geográfica",
+          "Ingeniería Geológica",
+          "Ingeniería Industrial",
+          "Ingeniería Mecánica de Fluidos",
+          "Ingeniería Metalúrgica",
+          "Ingeniería Química",
+          "Ingeniería Textil y Confecciones"
+        ]
+      },
+      {
+        "name": "D · Ciencias Económicas y de la Gestión",
+        "institutionalArea": "Sociales",
+        "careers": [
+          "Administración",
+          "Administración de Negocios Internacionales",
+          "Administración de Turismo",
+          "Auditoría Empresarial y del Sector Público",
+          "Contabilidad",
+          "Economía",
+          "Economía Internacional",
+          "Economía Pública",
+          "Gestión Tributaria"
+        ]
+      },
+      {
+        "name": "E · Humanidades y Ciencias Jurídicas y Sociales",
+        "institutionalArea": "Sociales",
+        "careers": [
+          "Antropología",
+          "Arqueología",
+          "Arte",
+          "Bibliotecología y Ciencias de la Información",
+          "Ciencia Política",
+          "Comunicación Social",
+          "Conservación y Restauración",
+          "Derecho",
+          "Educación Inicial",
+          "Educación Primaria",
+          "Educación Secundaria",
+          "Filosofía",
+          "Geografía",
+          "Historia",
+          "Lingüística",
+          "Literatura",
+          "Sociología",
+          "Trabajo Social"
+        ]
+      }
+    ]
+  },
+  {
+    "code": "UPEU_JULIACA",
+    "name": "UPeU · Campus Juliaca",
+    "areas": [
+      {
+        "name": "Ingenierías",
+        "institutionalArea": "Ingenierías",
+        "careers": [
+          "Arquitectura",
+          "Ingeniería Ambiental",
+          "Ingeniería Civil",
+          "Ingeniería de Industrias Alimentarias",
+          "Ingeniería de Sistemas"
+        ]
+      },
+      {
+        "name": "Biomédicas",
+        "institutionalArea": "Biomédicas",
+        "careers": [
+          "Enfermería",
+          "Nutrición Humana",
+          "Psicología"
+        ]
+      },
+      {
+        "name": "Sociales",
+        "institutionalArea": "Sociales",
+        "careers": [
+          "Administración",
+          "Contabilidad, Gestión Tributaria y Aduanera",
+          "Educación Inicial y Puericultura",
+          "Educación Primaria y Pedagogía Terapéutica",
+          "Educación, Especialidad Inglés y Español"
+        ]
+      }
+    ]
+  }
+]

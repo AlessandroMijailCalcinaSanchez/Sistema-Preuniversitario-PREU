@@ -1,0 +1,95 @@
+/* Programa, inversión y horarios */
+.program-dialog{width:min(760px,94vw);font-family:system-ui,sans-serif}
+.program-dialog header{z-index:2}
+.program-dialog .program-body{font-size:15px}
+.program-dialog .program-body h3{font-size:17px;margin-top:18px}
+.program-dialog .program-body>small,.published-hours small{color:#5e587b;font-size:12px}
+.program-dialog .extras span{background:#fff1d9;color:#784309}
+.program-dialog .subjects span{font-size:13px;font-weight:560}
+.price-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:8px 0;min-width:0}
+.price-strip>div{padding:12px 14px;border-radius:12px;border:1px solid #ddd9f4;background:#f6f5fd;display:grid;gap:4px;align-content:space-between}
+.price-strip>div:first-child{background:#312967;border-color:transparent}
+.price-strip>div small,.price-strip>div strong{display:block;color:#382c69;line-height:1.35}
+.price-strip>div small{font-size:12px;font-weight:600}
+.price-strip>div strong{font-size:clamp(14px,1.4vw,19px);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.price-strip>div:first-child :is(strong,small){color:white}
+.price-strip>div:first-child small{color:#ffce79}
+#guide-prices strong{font-size:15px}
+.published-hours{margin-bottom:20px}
+.hours-row{display:grid;grid-template-columns:1fr 2.3fr auto;align-items:center;gap:10px;background:#f5f5fb;border-radius:12px;padding:11px 14px;margin-bottom:7px;font-size:13px}
+.hours-row b{color:#30276d;font-size:14px}
+.program-dialog .portal-button{background:#312967;color:#fff}
+.program-dialog .portal-button:hover{background:#51429c}
+.fee-controls,.fee-editor,.fee-hint{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.fee-editor{display:grid;gap:18px}
+.fee-hint{margin:0 0 18px;padding:12px 16px;background:var(--soft);border-radius:15px;border:1px solid var(--line);font-size:14px}
+.fee-hint .price-strip{flex:1;min-width:min(100%,380px);margin:0}
+#section .fee-hint .price-strip>div{background:var(--surface);border-color:var(--line)}
+#section .fee-hint .price-strip small{color:var(--muted)!important}
+#section .fee-hint .price-strip strong{color:var(--ink)!important;font-size:16px}
+#section .slot-free{display:block;color:var(--muted);padding:10px 4px;border-radius:10px;border:1px dashed var(--stroke);font-size:12px}
+.faculty-panel{border:1px solid var(--line);margin:16px 0 12px;border-radius:14px;padding:14px 18px;background:var(--soft)}
+.faculty-current,.faculty-row,.faculty-controls{display:grid;gap:14px;align-items:center;grid-template-columns:1fr 1.2fr 1.6fr;font-size:14px}
+.faculty-current>small{grid-column:1/-1}
+.faculty-current small,.faculty-row small,.access-details small{display:block;color:var(--muted);font-size:13px;line-height:1.5;overflow-wrap:anywhere;margin-top:3px}
+.faculty-panel summary{font-weight:720;cursor:pointer;font-size:14px;margin-top:10px}
+.faculty-controls{grid-template-columns:1fr 2fr;margin:12px 0}
+.faculty-list{max-height:295px;overflow:auto;scrollbar-width:thin}
+.faculty-row{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) auto;border-top:1px solid var(--line);padding:12px 4px;overflow-wrap:anywhere}
+.faculty-row span{font-size:13px;line-height:1.5}
+#section .faculty-panel .micro-btn,.account-directory .micro-btn{padding:8px 14px;border-radius:10px}
+#section .account-desk .directory-tools{background:var(--soft);margin:0;grid-template-columns:minmax(140px,2fr) 1fr 1fr auto}
+#section .account-desk .directory-tools strong{font-size:13px}
+#section .account-desk .person-row{grid-template-columns:42px 1.4fr 1fr auto auto}
+.account-card{box-sizing:border-box;width:min(540px,94vw);max-height:92dvh;overflow:auto;padding:24px;border:1px solid var(--line);border-radius:20px;color:var(--ink);background:var(--surface);box-shadow:0 20px 90px #070b2f55}
+.account-card::backdrop{background:#0d123d99;backdrop-filter:blur(3px)}
+.account-card header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.account-card h2{font-size:21px;margin:0;overflow-wrap:anywhere}
+.access-details{display:grid;grid-template-columns:1fr 1fr;border-radius:14px;background:var(--soft);padding:18px;gap:14px;margin-top:18px;font-size:13px}
+.access-details>div{min-width:0}
+.account-card p{font-size:13px;color:var(--muted)}
+.account-card form,.account-card label,.new-secret{display:grid;gap:10px;font-size:14px}
+.account-card [role=alert]:empty{display:none}
+.account-card [role=alert]{color:#bc3936}
+.dark .account-card [role=alert]{color:#ffaca5}
+.new-secret{padding:15px;background:var(--soft);border-radius:14px}
+@media(max-width:950px){
+ #section .account-desk .directory-tools{grid-template-columns:1fr 1fr}
+ #section .account-desk .person-row{grid-template-columns:42px 1fr auto}
+ #section .account-desk .person-row>.state-pill{grid-column:2}
+}
+@media(max-width:640px){
+ .faculty-current,.faculty-row,.faculty-controls{grid-template-columns:1fr;gap:8px}
+ .faculty-controls>*{width:100%;min-width:0}
+ .faculty-panel{padding:12px}
+ .hours-row{grid-template-columns:auto 1fr;font-size:12px}
+ .hours-row span{text-align:right}
+ .hours-row b{grid-column:1/-1}
+ .price-strip{gap:5px}
+ .price-strip>div{padding:10px 6px}
+ .price-strip>div small{font-size:11px}
+ #guide-prices strong,#section .fee-hint .price-strip strong,.price-strip>div strong{font-size:13px;overflow-wrap:anywhere}
+ #section .account-desk .directory-tools{grid-template-columns:minmax(0,1fr)}
+ #section .account-desk .person-row{grid-template-columns:36px minmax(0,1fr)}
+ #section .account-desk .person-row>:nth-child(n+3){grid-column:2}
+ .account-card{padding:18px}
+ .access-details{padding:12px;gap:10px}
+ .schedule-tools select{flex-basis:100%}
+}
+@media print{.slot-free{border:none!important;color:#475269!important;font-size:9pt!important;padding:3px!important}}
+#section :is(.faculty-panel,.fee-hint,.access-details,.new-secret,.account-desk .directory-tools,.fee-editor,.account-card){color:var(--text)}
+#section :is(.faculty-panel,.access-details,.account-desk .directory-tools,.account-card) :is(strong,summary,label),#section .fee-hint>strong{color:var(--text)!important}
+#section :is(.faculty-panel,.access-details,.new-secret) small{color:var(--hint)}
+#section .faculty-panel :is(strong,span){overflow-wrap:anywhere}
+.faculty-current>div{min-width:0}
+.faculty-panel .profile-edit{justify-self:start;margin:8px 0}
+.account-card button{min-height:38px}
+.faculty-panel .teacher-bio{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:10px}
+.faculty-panel .teacher-bio summary{margin:0}
+.faculty-panel .teacher-bio button{flex:none}
+#section .faculty-panel details[open]{margin-top:8px}
+@media(max-width:550px){
+ .faculty-panel .teacher-bio{align-items:start;flex-direction:column}
+ .faculty-panel .teacher-bio .micro-btn{white-space:normal}
+ #section .account-directory .person-row>div{overflow-wrap:anywhere}
+}

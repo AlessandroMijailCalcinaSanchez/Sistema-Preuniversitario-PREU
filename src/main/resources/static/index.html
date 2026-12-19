@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f58c21"><title>SIGE PreU · Gestión Institucional Java 21 1.0 RC1</title><link rel="stylesheet" href="/styles.css?v=rc1"><link rel="stylesheet" href="/styles-r5.css?v=rc1"><link rel="stylesheet" href="/portal.css?v=rc1"><link rel="stylesheet" href="/experience.css?v=rc1"><link rel="stylesheet" href="/campus.css?v=rc1"><link rel="stylesheet" href="/programs.css?v=rc1"></head>
+<body>
+<div id="public-portal" class="public-portal">
+ <header class="portal-header portal-wrap">
+  <a class="portal-brand" href="#inicio"><img src="/logo.png" alt=""><span>Academia PreU<small>Preparación preuniversitaria</small></span></a>
+  <nav aria-label="Portada"><a href="#programas">Programas</a><a href="#carreras">Carreras</a><a href="#identidad">Nosotros</a><a href="#sedes">Sedes</a><a href="#consultas">Consultas</a></nav>
+  <button class="portal-button portal-button--nav" type="button" data-portal-access>Ingresar<span class="login-suffix">&nbsp;al sistema</span></button>
+ </header>
+ <main id="inicio">
+  <section class="portal-hero" aria-labelledby="portal-title">
+   <div class="portal-wrap portal-hero-grid">
+    <div class="hero-copy">
+     <p class="portal-location">Academia Preuniversitaria PreU · Especialistas en tu Ingreso</p>
+     <h1 id="portal-title">Tu camino a la <em>universidad</em></h1>
+     <p class="portal-intro">Refuerza tus cursos, practica con simulacros y prepárate para el examen de admisión en Puno o Juliaca.</p>
+     <div class="portal-actions"><a class="portal-button" href="#programas">Explorar programas <span aria-hidden="true">↓</span></a><a class="portal-button portal-button--outline" href="#orientacion">Consultar matrícula</a></div>
+     <div class="quick-contact" aria-label="WhatsApp por sede"><span>WhatsApp</span><a href="#sede-puno" data-quick="PUNO">Puno</a><a href="#sede-juliaca" data-quick="JULIACA">Juliaca</a></div>
+    </div>
+    <div class="hero-gallery" role="region" aria-roledescription="carrusel" aria-label="Conoce la Academia PreU">
+     <div class="gallery-stage">
+      <img class="hero-photo" src="/portada.png" alt="Dos estudiantes repasando juntos frente al lago Titicaca" fetchpriority="high" draggable="false">
+      <video hidden muted playsinline controls preload="metadata" aria-label="Video de la academia"></video>
+     </div>
+     <div class="gallery-bar">
+      <div class="gallery-summary">
+       <div class="gallery-title" aria-live="off" aria-atomic="true">Academia PreU</div>
+       <div class="gallery-track" role="group" aria-label="Elegir foto o video"></div>
+      </div>
+      <div class="gallery-actions">
+       <button type="button" data-gallery-prev aria-label="Anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 6l-6 6 6 6"/></svg></button>
+       <button type="button" data-gallery-toggle aria-label="Pausar carrusel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg></button>
+       <button type="button" data-gallery-next aria-label="Siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6l6 6-6 6"/></svg></button>
+      </div>
+     </div>
+    </div>
+   </div>
+  </section>
+  <form class="portal-wrap finder" id="find-plan">
+   <div class="finder-label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z M6 11v6q6 5 12 0v-6 M22 9v7"/></svg><strong>Encuentra tu horario</strong></div>
+   <label>Sede<select name="city"><option value="PUNO">Puno</option><option value="JULIACA">Juliaca</option></select></label>
+   <label>Programa<select name="program"></select></label>
+   <button class="portal-button" type="submit">Ver cursos y horarios →</button>
+  </form>
+  <section class="portal-wrap portal-section portal-programs" id="programas" aria-labelledby="programa-title">
+   <div class="program-heading"><div><p class="brand-label">Oferta académica</p><h2 id="programa-title">Elige tu programa</h2></div>
+    <div class="program-filter" aria-label="Filtrar programas"><button aria-pressed="true">Todos</button><button aria-pressed="false">Escolar</button><button aria-pressed="false">Admisión</button></div></div>
+   <div class="portal-program-grid">
+    <article><div class="program-photo" aria-hidden="true" style="background-position:0% 0%"></div><h3>Primaria</h3><p>Prekids · 1.º a 6.º grado. Matemática, comunicación y talleres.</p></article>
+    <article><div class="program-photo" aria-hidden="true" style="background-position:50% 0%"></div><h3>Secundaria</h3><p>De 1.º a 5.º grado. Ciencias, razonamiento y cinco talleres.</p></article>
+    <article><div class="program-photo" aria-hidden="true" style="background-position:100% 0%"></div><h3>COAR</h3><p>Grupo especial de preparación y entrevista personal.</p></article>
+    <article><div class="program-photo" aria-hidden="true" style="background-position:0% 100%"></div><h3>Preuniversitario</h3><p>Sistema DECO por áreas. Ingenierías, Biomédicas y Sociales.</p></article>
+    <article><div class="program-photo" aria-hidden="true" style="background-position:50% 100%"></div><h3>Dirimencia</h3><p>Aptitud académica y razonamiento matemático y verbal.</p></article>
+   </div>
+  </section>
+  <section class="career-band" id="carreras">
+   <div class="portal-wrap career-layout">
+    <div><p class="brand-label">Orientación preuniversitaria</p>
+     <h2>Explora carreras por universidad</h2>
+     <p>Elige una universidad y un área para conocer las carreras del catálogo de PreU. Confirma la oferta y las vacantes de cada convocatoria con la universidad.</p>
+     <div class="career-selects"><label>Universidad<select id="uni-public"></select></label>
+      <label>Área de admisión<select id="area-public"></select></label></div>
+    </div>
+    <div class="career-results" aria-live="polite"><strong id="career-title">Consultando carreras…</strong><ul id="career-options"></ul></div>
+   </div>
+  </section>
+  <section class="portal-wrap portal-section preu-benefits" aria-labelledby="benefits-title"><p class="brand-label">Tu preparación, paso a paso</p><h2 id="benefits-title">Herramientas para avanzar hacia tu meta</h2><div class="step-grid"><article><h3>Preparación por áreas</h3><p>Explora Ingenierías, Biomédicas y Sociales según tu objetivo de admisión.</p></article><article><h3>Simulacros y seguimiento</h3><p>Consulta tus resultados publicados y reconoce los cursos que necesitas reforzar.</p></article><article><h3>Portal estudiantil</h3><p>Accede a tu horario, carné digital QR y vigencia de matrícula desde tu celular.</p><button type="button" class="portal-button" data-portal-access>Ingresar al sistema</button></article></div></section><section class="portal-wrap steps">
+   <h2>Cómo matricularte en PreU</h2>
+   <div class="step-grid">
+    <article><h3>Elige tu programa</h3><p>Para refuerzo escolar, indica tu grado. Si postulas a la universidad, puedes llevar tu elección de carrera o dejarla por definir.</p></article>
+    <article><h3>Consulta los turnos</h3><p>Pregunta por la disponibilidad de mañana, tarde o turno completo en tu sede. Confirma el costo de matrícula y la mensualidad.</p></article>
+    <article><h3>Visita Secretaría</h3><p>Presenta una copia de tu DNI. La fotografía para el expediente es opcional. Completa la ficha de matrícula en Secretaría.</p></article>
+   </div>
+  </section>
+  <section class="portal-wrap guidance" id="orientacion">
+   <div class="guide-copy">
+    <h2>Prepara tu ingreso</h2>
+    <p>Selecciona tu programa y sede para consultar horarios, vacantes y costos por WhatsApp.</p>
+    <label>Programa<select id="guide-program"></select></label>
+    <label>Sede<select id="guide-site"><option value="PUNO">Puno</option><option value="JULIACA">Juliaca</option></select></label>
+    <label><span id="course-label">Grado</span><select id="course-level"></select></label>
+    <div class="course-list" aria-live="polite"><strong>Cursos de referencia</strong><p id="course-text"></p><div id="guide-prices" class="price-strip"></div><small>Importes referenciales por programa. Confirma las tarifas de tu ciclo con Secretaría.</small></div>
+    <a id="guide-link" class="portal-button" target="_blank" rel="noopener noreferrer">Consultar por WhatsApp ↗</a>
+   </div>
+    <section class="identity-carousel" id="identidad" aria-label="Misión y visión de la academia" aria-roledescription="carrusel">
+     <div class="identity-tabs" aria-label="Elegir contenido" hidden>
+      <button type="button" data-slide="0" aria-controls="portal-mission" aria-pressed="true">Misión</button>
+      <button type="button" data-slide="1" aria-controls="portal-vision" aria-pressed="false">Visión</button>
+     </div>
+     <div class="identity-slides" aria-live="polite">
+      <article id="portal-mission" aria-labelledby="mission-title">
+       <h2 id="mission-title">Nuestra misión</h2>
+       <p>Brindar una enseñanza de calidad con estrategias innovadoras y apoyo de la tecnología para descubrir y desarrollar los conocimientos, habilidades, destrezas y valores de nuestros estudiantes.</p>
+      </article>
+      <article id="portal-vision" aria-labelledby="vision-title">
+       <h2 id="vision-title">Nuestra visión</h2>
+       <p>Liderar la formación académica en nuestra región e impulsar la investigación, la autonomía, la creatividad y el compromiso ciudadano de nuestros estudiantes.</p>
+      </article>
+     </div>
+     <div class="identity-controls" hidden>
+      <button type="button" data-step="-1" aria-label="Diapositiva anterior">←</button>
+      <button type="button" data-step="1" aria-label="Diapositiva siguiente">→</button>
+     </div>
+    </section>
+  </section>
+  <section class="portal-wrap portal-section" id="sedes" aria-labelledby="sede-title">
+   <h2 id="sede-title">Oficinas de atención</h2>
+   <p>Encuentra tu oficina y consulta por ciclos, horarios y vacantes.</p>
+   <div class="portal-sedes" id="portal-sites">
+    <article class="portal-site" id="sede-puno" data-site="PUNO">
+     <figure>
+      <img src="/fotos/puno-referencia.webp" alt="Iglesia San Juan Bautista vista desde el Parque Pino" width="1440" height="1080">
+      <figcaption>Parque Pino · Referencia de Puno</figcaption>
+     </figure>
+     <div class="portal-site-info">
+      <h3 data-contact-name>Sede Puno</h3>
+      <p data-contact-address>Jr. Lima 212, Parque Pino</p>
+      <div class="office-actions">
+       <p data-contact-link><a href="https://wa.me/51999002320" target="_blank" rel="noopener noreferrer">WhatsApp +51 999 002 320</a></p>
+       <a class="office-directions" data-office-directions href="https://www.google.com/maps/search/?api=1&amp;query=Jr.+Lima+212%2C+Puno%2C+Per%C3%BA" target="_blank" rel="noopener noreferrer">Cómo llegar ↗</a>
+      </div>
+     </div>
+    </article>
+    <article class="portal-site" id="sede-juliaca" data-site="JULIACA">
+     <figure>
+      <img src="/fotos/juliaca-referencia.webp" alt="Vista de la Plaza de Armas de Juliaca" width="1440" height="1080">
+      <figcaption>Plaza de Armas · Referencia de Juliaca</figcaption>
+     </figure>
+     <div class="portal-site-info">
+      <h3 data-contact-name>Sede Juliaca</h3>
+      <p data-contact-address>Jr. 2 de Mayo 322</p>
+      <div class="office-actions">
+       <p data-contact-link><a href="https://wa.me/51987067947" target="_blank" rel="noopener noreferrer">WhatsApp +51 987 067 947</a></p>
+       <a class="office-directions" data-office-directions href="https://www.google.com/maps/search/?api=1&amp;query=Jr.+2+de+Mayo+322%2C+Juliaca%2C+Per%C3%BA" target="_blank" rel="noopener noreferrer">Cómo llegar ↗</a>
+      </div>
+     </div>
+    </article>
+   </div>
+  </section>
+  <section id="consultas" class="portal-wrap questions">
+   <h2>Preguntas frecuentes</h2>
+   <details><summary>¿Qué puedo consultar en el portal estudiantil?</summary><p>Revisa tu horario, carné QR y resultados publicados. En Preuniversitario y COAR también puedes consultar los materiales aprobados de tu ciclo.</p></details>
+   <details><summary>¿Cómo ingreso por primera vez?</summary><p>Solicita tus credenciales en Secretaría y selecciona Ingresar al sistema. Solo las cuentas nuevas de administrador deben cambiar la contraseña inicial.</p></details>
+   <details><summary>¿Cómo me matriculo?</summary><p>Elige tu programa y consulta las vacantes por WhatsApp en <a href="#sede-puno">Puno</a> o <a href="#sede-juliaca">Juliaca</a>. Lleva una copia del DNI. La fotografía para el expediente es opcional. Completa la ficha de matrícula en la sede.</p></details>
+   <details><summary>¿Puedo matricularme sin elegir carrera?</summary><p>Sí. Puedes seleccionar «Sin carrera» y definir tu objetivo posteriormente.</p></details><details><summary>¿Cómo consulto becas y mensualidades?</summary><p>Consulta las condiciones con Secretaría. Las becas registradas en el sistema se aplican a la primera mensualidad; las siguientes mantienen la tarifa normal.</p></details><details><summary>¿Qué incluye el turno completo?</summary><p>Reúne las clases de mañana y tarde en una sola matrícula. Los horarios dependen del ciclo y del salón disponible en tu sede.</p></details>
+   <details><summary>¿Cómo consulto mis resultados?</summary><p>Ingresa con tu cuenta de estudiante y abre «Mis simulacros y meta». Los resultados aparecen cuando la academia los publica.</p></details>
+  </section>
+ </main>
+ <footer class="portal-footer"><div class="portal-wrap"><strong>Academia Preuniversitaria PreU</strong><span>Puno y Juliaca, Perú</span></div>
+  <div class="portal-wrap portal-credits">Fotografías de referencia:
+   <a href="https://commons.wikimedia.org/wiki/File:Iglesia_San_Juan_Bautista_-_Puno.jpg" target="_blank" rel="noopener noreferrer">Puno · Jordan Israel</a>
+   <a href="https://commons.wikimedia.org/wiki/File:Plaza_de_armas_Juliaca.jpg" target="_blank" rel="noopener noreferrer">Juliaca · Jhordan Chaiña Mamani</a>
+   <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>
+  </div>
+ </footer>
+</div>
+<div id="auth-screen" class="auth-screen" hidden>
+ <aside class="auth-art">
+  <div class="access-brand"><img src="/logo.png" alt=""><span>Academia PreU<small>Puno · Juliaca</small></span></div>
+  <div class="access-intro"><p>Academia Preuniversitaria</p><h1>Portal institucional</h1></div>
+  <figure class="access-photo">
+   <img src="/fotos/puno-referencia.webp" alt="Parque Pino e Iglesia San Juan Bautista" width="1440" height="1080" loading="lazy">
+   <figcaption>Parque Pino, Puno · Foto referencial</figcaption>
+  </figure>
+ </aside>
+ <main class="auth-area">
+  <div class="auth-card">
+   <button type="button" class="portal-back" id="portal-back">← Volver a la portada</button>
+   <div class="access-card-brand"><img src="/logo.png" alt=""><span>Academia PreU</span></div>
+   <section id="login-view" aria-labelledby="login-title">
+    <h2 id="login-title">Iniciar sesión</h2><p>Ingresa con tu cuenta institucional.</p>
+    <form id="login-form" class="stack">
+     <label>Usuario <input name="username" autocomplete="username" placeholder="Código o usuario" required></label>
+     <label for="login-password">Contraseña</label>
+     <div class="password-field"><input id="login-password" name="password" type="password" autocomplete="current-password" required><button type="button" data-password-toggle="login-password" aria-label="Mostrar contraseña" aria-pressed="false"></button></div>
+     <p class="auth-error" role="alert" hidden></p>
+     <button class="primary">Ingresar al sistema</button>
+    </form>
+    <p class="auth-foot">¿Necesitas una cuenta estudiantil? Consulta con Secretaría de tu sede.</p>
+   </section>
+   <section id="setup-view" hidden aria-labelledby="setup-title">
+    <h2 id="setup-title">Crear la cuenta de administración</h2>
+    <p>Registra al primer Administrador General desde el equipo de la academia.</p>
+    <form id="setup-form" class="stack">
+     <label>Usuario de administración <input name="username" pattern="[A-Za-z][A-Za-z0-9._\-]{3,31}" minlength="4" maxlength="32" autocomplete="username" aria-describedby="setup-username-hint" required></label>
+     <small id="setup-username-hint">Empieza con una letra y usa entre 4 y 32 caracteres.</small>
+     <label for="setup-password">Contraseña</label>
+     <div class="password-field"><input id="setup-password" name="password" type="password" minlength="6" autocomplete="new-password" aria-describedby="setup-password-hint" required><button type="button" data-password-toggle="setup-password" aria-label="Mostrar contraseña" aria-pressed="false"></button></div>
+     <small id="setup-password-hint">Usa entre 6 y 128 caracteres. Puedes usar letras, números o símbolos.</small>
+     <label>Confirmar contraseña <input name="confirm_password" type="password" minlength="6" autocomplete="new-password" required></label>
+     <p class="auth-error" role="alert" hidden></p>
+     <button class="primary">Crear administrador</button>
+    </form>
+   </section>
+   <section id="password-view" hidden aria-labelledby="password-title">
+    <h2 id="password-title">Cambiar la contraseña</h2><p>Actualiza tu contraseña temporal para ingresar.</p>
+    <form id="password-form" class="stack">
+     <label>Contraseña actual <input type="password" name="old" autocomplete="current-password" required></label>
+     <label for="new-password">Nueva contraseña</label>
+     <div class="password-field"><input id="new-password" type="password" name="new" minlength="6" autocomplete="new-password" aria-describedby="renew-password-hint" required><button type="button" data-password-toggle="new-password" aria-label="Mostrar contraseña nueva" aria-pressed="false"></button></div>
+     <small id="renew-password-hint">Usa entre 6 y 128 caracteres.</small>
+     <p class="auth-error" role="alert" hidden></p>
+     <button class="primary">Guardar contraseña</button>
+    </form>
+   </section>
+  </div>
+ </main>
+</div>
+<div id="workspace" hidden>
+ <button id="nav-shade" aria-label="Cerrar menú" hidden></button><aside class="sidebar" id="sidebar"><div class="brand"><img src="/logo.png" alt="PreU"><div><strong>SIGE PreU</strong><small>Gestión institucional</small></div></div><input id="menu-search" type="search" placeholder="Buscar en el menú" aria-label="Buscar en el menú"><nav aria-label="Menú principal" id="role-nav"></nav><div class="sidebar-bottom"><small id="account-role"></small><button id="logout" class="nav-logout">Cerrar sesión ↗</button></div></aside>
+ <div class="content"><header class="topbar"><div class="top-left"><button id="toggle-nav" aria-controls="sidebar" class="toggle" aria-label="Mostrar menú">☰</button><div><span class="muted" id="breadcrumb">Academia PreU / Inicio</span><h1 id="current-title">Centro de mando</h1></div></div><div class="top-right"><span id="today"></span><button id="theme" class="small-btn" title="Cambiar tema" aria-label="Cambiar tema"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg></button><span class="avatar" id="avatar">P</span><span id="account-name"></span></div></header>
+ <main class="main-content"><section id="section"></section></main>
+ </div>
+</div>
+<div class="toast" role="status" aria-live="polite" id="toast"></div>
+<script src="/jsQR.js" defer></script><script src="/catalog.js?v=rc1" defer></script><script src="/features.js?v=rc1" defer></script><script src="/academic.js?v=rc1" defer></script><script src="/experience.js?v=rc1" defer></script><script src="/carousel.js?v=rc1" defer></script><script src="/campus.js?v=rc1" defer></script><script src="/app.js?v=rc1" defer></script>
+</body></html>
