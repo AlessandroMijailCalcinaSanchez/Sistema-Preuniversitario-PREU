@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f58c21"><title>SIGE PreU · Gestión Institucional Java 21 1.0 RC1</title><link rel="stylesheet" href="/styles.css?v=rc1"><link rel="stylesheet" href="/styles-r5.css?v=rc1"><link rel="stylesheet" href="/portal.css?v=rc1"><link rel="stylesheet" href="/experience.css?v=rc1"><link rel="stylesheet" href="/campus.css?v=rc1"><link rel="stylesheet" href="/programs.css?v=rc1"></head>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f58c21"><title>SIGE PreU · Gestión Institucional Java 21 1.0 RC4</title><link rel="stylesheet" href="/styles.css?v=rc4"><link rel="stylesheet" href="/styles-r5.css?v=rc4"><link rel="stylesheet" href="/portal.css?v=rc4"><link rel="stylesheet" href="/experience.css?v=rc4"><link rel="stylesheet" href="/campus.css?v=rc4"><link rel="stylesheet" href="/programs.css?v=rc4"></head>
 <body>
 <div id="public-portal" class="public-portal">
  <header class="portal-header portal-wrap">
@@ -180,8 +180,9 @@
    </section>
    <section id="setup-view" hidden aria-labelledby="setup-title">
     <h2 id="setup-title">Crear la cuenta de administración</h2>
-    <p>Registra al primer Administrador General desde el equipo de la academia.</p>
+    <p>Registra al primer Administrador General. En la nube necesitas una clave privada de instalación.</p>
     <form id="setup-form" class="stack">
+     <label id="setup-token-label" hidden>Clave privada de instalación <input name="setup_token" type="password" autocomplete="off" maxlength="64" disabled></label>
      <label>Usuario de administración <input name="username" pattern="[A-Za-z][A-Za-z0-9._\-]{3,31}" minlength="4" maxlength="32" autocomplete="username" aria-describedby="setup-username-hint" required></label>
      <small id="setup-username-hint">Empieza con una letra y usa entre 4 y 32 caracteres.</small>
      <label for="setup-password">Contraseña</label>
@@ -213,5 +214,5 @@
  </div>
 </div>
 <div class="toast" role="status" aria-live="polite" id="toast"></div>
-<script src="/jsQR.js" defer></script><script src="/catalog.js?v=rc1" defer></script><script src="/features.js?v=rc1" defer></script><script src="/academic.js?v=rc1" defer></script><script src="/experience.js?v=rc1" defer></script><script src="/carousel.js?v=rc1" defer></script><script src="/campus.js?v=rc1" defer></script><script src="/app.js?v=rc1" defer></script>
+<script src="/jsQR.js" defer></script><script src="/catalog.js?v=rc4" defer></script><script src="/features.js?v=rc4" defer></script><script src="/academic.js?v=rc4" defer></script><script src="/experience.js?v=rc4" defer></script><script src="/carousel.js?v=rc4" defer></script><script src="/campus.js?v=rc4" defer></script><script src="/app.js?v=rc4" defer></script>
 </body></html>

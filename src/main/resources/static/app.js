@@ -591,9 +591,13 @@ document.querySelectorAll('[data-portal-access]').forEach(button=>{
   try{
    const setup=await api('setup/status');
    if(setup.initial_setup_required&&!setup.can_setup_here){
-    msg('La configuración inicial debe realizarse en el equipo de la academia.',true);
+    msg(setup.token_required?'La instalación en la nube no está habilitada. Contacta al responsable del servidor.':'La configuración inicial debe realizarse en el equipo de la academia.',true);
     return;
    }
+   const tokenField=$('#setup-token-label input');
+   $('#setup-token-label').hidden=!setup.token_required;
+   tokenField.disabled=!setup.token_required;
+   tokenField.required=!!setup.token_required;
    showAuth(setup.can_setup_here?'setup-view':'login-view');
    if(current?.must_change)showAuth('password-view');
   }catch(error){msg(error.message,true)}

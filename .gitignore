@@ -8,42 +8,12 @@ secret.key
 
 /datos/
 /target/
-
-# Datos institucionales privados
-datos/
-respaldos/
-data/
-backups/
-uploads/
-.datos.sige.lock
-*.lock
-*.db
-*.db-*
-*.sqlite
-*.sqlite3
-*.sqlite-*
-*.sqlite3-*
-
-# Compilacion
-target/
-*.class
-
-# Seguridad
+/respaldos/
+/.datos.sige.lock
 .env
 .env.*
 *.key
 *.pem
 *.p12
 *.jks
-
-# Archivos temporales
-*.log
 *.zip
-logs/
-tmp/
-
-# Editores
-.idea/
-.vscode/
-*.iml
-.git-respaldo/

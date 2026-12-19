@@ -3,7 +3,13 @@ let weekPlans=[],scheduleSelection=null;
 function planFor(site,mode){
  const raw=weekPlans.find(x=>x.site===site&&x.name==='WEEK:'+mode)?.value;
  const pre=mode==='Preuniversitario';
- return raw?raw.split(','):[pre?'7':'8',pre?'13':'12','01234',mode==='Dirimencia'?'01234':'024'];
+ const plan=raw?raw.split(','):[pre?'7':'8',pre?'13':'12','01234',pre||mode==='Dirimencia'?'01234':'024'];
+ if(pre)plan[3]='01234';
+ return plan;
+}
+function recessFor(program){
+ const early=['Primaria','Secundaria','COAR'].includes(program);
+ return {start:early?'10:00':'11:00',end:early?'10:20':'11:20',hour:early?10:11};
 }
 function templateBlocks(program,shift,site){
  const [start,end,am,pm]=planFor(site,program);
@@ -13,8 +19,9 @@ function templateBlocks(program,shift,site){
   blocks.push({start:at(hour),end:at(hour+1),days:[...days].map(Number),type});
  }
  if(shift!=='TARDE'){
-  for(let h=+start;h<11;h++)add(h,'00',am,'Clase');
-  for(let h=11;h<+end;h++)add(h,'20',am,'Clase');
+  const pause=recessFor(program).hour;
+  for(let h=+start;h<pause;h++)add(h,'00',am,'Clase');
+  for(let h=pause;h<+end;h++)add(h,'20',am,'Clase');
  }
  if(shift!=='MAÑANA'&&program!=='Primaria'){
   const special=program==='Dirimencia';
@@ -25,7 +32,7 @@ function templateBlocks(program,shift,site){
 function weekSettings(){
  const panel=document.createElement('details');
  panel.className='week-admin';
- panel.innerHTML='<summary>Configurar horario</summary><form><div class="plan-fields"></div><div class="plan-days"></div><p role="status"></p><button class="primary">Guardar plantilla</button></form>';
+ panel.innerHTML='<summary>Configurar horario</summary><form><div class="plan-fields"></div><div class="plan-days"></div><p role="status"></p><button class="primary">Guardar horario</button></form>';
  const form=panel.querySelector('form');
  function field(title,values,format=x=>x){
   const label=lineText('label',title),el=document.createElement('select');
@@ -44,10 +51,10 @@ function weekSettings(){
  function refresh(){
   const [a,b,m,t]=planFor(site.value,mode.value);
   start.value=a;end.value=b;
-  days.forEach((d,i)=>d.querySelectorAll('input').forEach(c=>c.checked=(i?t:m).includes(c.value)));
+  days.forEach((d,i)=>d.querySelectorAll('input').forEach(c=>{c.checked=(i?t:m).includes(c.value);c.disabled=i===1&&mode.value==='Preuniversitario';}));
   days[1].hidden=mode.value==='Primaria';
-  days[1].firstChild.textContent=mode.value==='Preuniversitario'?'Seminario · 3:30 – 5:30 p. m.':mode.value==='Dirimencia'?'Tarde · 3:00 – 6:00 p. m.':'Taller · 3:30 – 5:30 p. m.';
-  form.querySelector('p').textContent='Receso · 11:00 – 11:20 a. m. · Se conservan las clases confirmadas.';
+  days[1].firstChild.textContent=mode.value==='Preuniversitario'?'Seminario · lunes a viernes · 3:30 – 5:30 p. m.':mode.value==='Dirimencia'?'Tarde · 3:00 – 6:00 p. m.':'Taller · 3:30 – 5:30 p. m.';
+  form.querySelector('p').textContent='Receso · '+period12(recessFor(mode.value).start,recessFor(mode.value).end)+' · Se conservan las clases confirmadas.';
  }
  site.onchange=mode.onchange=refresh;refresh();
  form.onsubmit=async e=>{
@@ -58,7 +65,7 @@ function weekSettings(){
   try{
    await formAPI('week-config','PUT')({site:site.value,mode:mode.value,start:start.value,end:end.value,am,pm:pm||'024'});
    if(active==='Horarios'){weekPlans=(await api('public/presentation')).templates;document.querySelector('.schedule-tools select')?.dispatchEvent(new Event('change'))}
-   msg('Plantilla actualizada.');
+   msg('Horario actualizado.');
   }catch(err){msg(err.message,true)}
  };
  return panel;
@@ -103,7 +110,7 @@ function programDetails(name,card){
    line.append(lineText('strong',type==='Clase'?'Mañana':type),lineText('span',days.join('')==='01234'?'Lunes a viernes':days.map(i=>weekDays[i]).join(' · ')),lineText('b',period12(group[0].start,group.at(-1).end)));
    hours.append(line);
   }
-  hours.append(lineText('small','Horario orientativo · Receso de 11:00 a 11:20 a. m.'));
+  hours.append(lineText('small','Horario orientativo · Receso de '+period12(recessFor(name).start,recessFor(name).end)));
   const matching=(published||[]).filter(row=>row.site===site.value&&row.modality===name&&(!row.audience||row.audience===level.value));
   if(matching.length)hours.append(lineText('h3','Clases publicadas'));
   for(const r of matching)hours.append(lineText('p',weekDays[r.weekday]+' · '+period12(r.start_time,r.end_time)+' · '+r.course+' · '+(r.audience||'General')+' · '+formatAcademicDate(r.start_date)+' al '+formatAcademicDate(r.end_date)));
@@ -212,8 +219,8 @@ function weeklyEditor(cycles,rooms,teachers){
    const rows=await api('timetable?cycle='+cycle.value+'&room='+room.value);
    if(request!==version)return;
    const blocks=templateBlocks(selected.modality,selected.shift,selected.site);
-   help.textContent='Plantilla de '+selected.modality+' · '+shiftLabel(selected.shift)+' · Selecciona un curso y un docente en cada bloque. Sin docente se guarda como borrador.';
-   if(!blocks.length)help.textContent='Primaria tiene plantilla de mañana. Para otra franja usa el formulario inferior.';
+   help.textContent='Horario de '+selected.modality+' · '+shiftLabel(selected.shift)+' · Selecciona un curso y un docente en cada bloque. Sin docente se guarda como borrador.';
+   if(!blocks.length)help.textContent='Primaria tiene horario de mañana. Para otra franja usa el formulario inferior.';
    const choices=document.createElement('datalist');
    choices.id='weekly-courses';
    grid.append(choices);refreshFaculty();
@@ -237,10 +244,10 @@ function weeklyEditor(cycles,rooms,teachers){
      label.append(lineText('span',part+' · '+block.type),lineText('span',period12(block.start,last.end)));
      period=part;
     }
-    if(block.start==='11:20'){
+    if(block.start===recessFor(selected.modality).end){
      const pause=body.insertRow(tr.sectionRowIndex);
      pause.className='pause';
-     breakRow(pause,6);
+     breakRow(pause,6,selected.modality);
     }
     tr.insertCell().append(hourBand(block.start,block.end));
     for(let day=0;day<5;day++){
@@ -363,11 +370,11 @@ function levelTemplatePreview(){
   const blocks=templateBlocks(program.value,shift.value,site.value),plan=coursePlans[program.value].find(p=>p[0]===level.value);
   const table=document.createElement('table');table.className='confirmed-week';
   const header=table.createTHead().insertRow();for(const name of ['Hora',...weekDays.slice(0,5)])header.append(lineText('th',name));
-  const body=table.createTBody();for(const b of blocks){if(b.start==='11:20')breakRow(body.insertRow(),6);const row=body.insertRow();row.append(lineText('th',period12(b.start,b.end)));for(let d=0;d<5;d++)row.insertCell().textContent=b.days.includes(d)?b.type+' · Por asignar':'—';}
+  const body=table.createTBody();for(const b of blocks){if(b.start===recessFor(program.value).end)breakRow(body.insertRow(),6,program.value);const row=body.insertRow();row.append(lineText('th',period12(b.start,b.end)));for(let d=0;d<5;d++)row.insertCell().textContent=b.days.includes(d)?b.type+' · Por asignar':'—';}
   output.replaceChildren(lineText('h3','Cursos de '+level.value),lineText('p',plan?.[1]||''),table);
   if(!blocks.length)output.append(lineText('p','No hay bloques preestablecidos para este turno.'));
  }
  function changeProgram(){level.replaceChildren(...coursePlans[program.value].map(([name])=>new Option(name,name)));draw();}
  program.onchange=changeProgram;site.onchange=level.onchange=shift.onchange=draw;changeProgram();root.append(fields,output);
- const details=document.createElement('details');details.className='week-admin';details.open=true;details.append(lineText('summary','Plantillas preestablecidas por nivel, grado y área'),root);return details;
+ const details=document.createElement('details');details.className='week-admin';details.open=true;details.append(lineText('summary','Horarios de referencia por nivel, grado y área'),root);return details;
 }

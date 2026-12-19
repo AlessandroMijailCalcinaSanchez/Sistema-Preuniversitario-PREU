@@ -27,13 +27,14 @@ menuSearch.onkeydown=event=>{
  if(event.key==='Enter')document.querySelector('#role-nav button:not([hidden])')?.click();
 };
 
-function breakRow(row,columns){
+function breakRow(row,columns,program){
+ const pause=recessFor(program);
  row.className='pause';
  const cell=row.insertCell();
  cell.colSpan=columns;
  const line=document.createElement('div');
  line.className='break-label';
- line.append(lineText('strong','Receso'),lineText('span','11:00 – 11:20 a. m.'));
+ line.append(lineText('strong','Receso'),lineText('span',period12(pause.start,pause.end)));
  cell.append(line);
 }
 
@@ -81,16 +82,8 @@ async function confirmedSchedule(){
  for(const [id,row] of groups){
   filter.append(new Option([row.cycle,row.modality,row.site,row.classroom,shiftLabel(row.shift)].join(' · '),id));
  }
- if(staff){
-  const base=document.createElement('optgroup');base.label='Plantillas preestablecidas por nivel';
-  for(const [site,city] of sitesForUser())for(const program of Object.keys(brochures)){
-   const key=site+'-'+program;
-   groups.set(key,{site,modality:program,shift:'COMPLETO',template:true});
-   base.append(new Option(city+' · '+program+' · Plantilla',key));
-  }
-  filter.append(base);
- }
  if(groups.size)filter.value=groups.keys().next().value;
+ else if(!rows.length)return panel('Horario semanal',placeholder('Registra un ciclo activo y un salón compatible para consultar su horario.'));
  const print=btn('Imprimir / PDF',()=>window.print());
  toolbar.append(filter,print);
  const content=document.createElement('div');
@@ -108,12 +101,14 @@ async function confirmedSchedule(){
   const group=groups.get(filter.value);
   const blocks=group?templateBlocks(group.modality,group.shift,group.site):[];
   for(const b of blocks)times.add(b.start+' – '+b.end);
-  const includeBreak=(blocks.some(b=>b.start<'11:00')||selected.some(r=>r.start_time<'13:20'))&&!selected.some(r=>r.start_time<'11:20'&&r.end_time>'11:00');
-  if(includeBreak)times.add('11:00 – 11:20');
+  const pause=group?recessFor(group.modality):null;
+  const pauseTime=pause?pause.start+' – '+pause.end:'';
+  const includeBreak=!!pause&&(blocks.some(b=>b.start<pause.start)||selected.some(r=>r.start_time<'13:20'))&&!selected.some(r=>r.start_time<pause.end&&r.end_time>pause.start);
+  if(includeBreak)times.add(pauseTime);
   for(const time of [...times].sort()){
    const tr=body.insertRow();
-   if(includeBreak&&time==='11:00 – 11:20'){
-    breakRow(tr,count+1);continue;
+   if(includeBreak&&time===pauseTime){
+    breakRow(tr,count+1,group.modality);continue;
    }
    const heading=document.createElement('th');heading.append(hourBand(...time.split(' – ')));tr.append(heading);
    for(let day=0;day<count;day++){
@@ -123,7 +118,7 @@ async function confirmedSchedule(){
      const slot=blocks.find(b=>b.start+' – '+b.end===time&&b.days.includes(day));
      const overlaps=slot&&selected.some(r=>r.weekday===day&&r.start_time<slot.end&&r.end_time>slot.start);
      if(slot&&!overlaps&&staff){
-      const hint=lineText('span',group.template?slot.type:'Por asignar');
+      const hint=lineText('span','Por asignar');
       hint.className='slot-free';cell.append(hint);
      }else cell.textContent='—';
     }
@@ -140,7 +135,7 @@ async function confirmedSchedule(){
   const scroll=document.createElement('div');
   scroll.className='data-scroll';
   scroll.append(table);
-  const title=group?filter.selectedOptions[0].text+(group.template?'':' · '+formatAcademicDate(group.start_date)+' al '+formatAcademicDate(group.end_date)):'Academia PreU · '+selected.length+(selected.length===1?' bloque semanal':' bloques semanales');
+  const title=group?filter.selectedOptions[0].text+(' · '+formatAcademicDate(group.start_date)+' al '+formatAcademicDate(group.end_date)):'Academia PreU · '+selected.length+(selected.length===1?' bloque semanal':' bloques semanales');
   content.replaceChildren(lineText('h3',title),dayControls(table,count),scroll);
  }
  filter.onchange=draw;

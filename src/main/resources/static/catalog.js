@@ -28,7 +28,7 @@ const brochures={
  Primaria:{intro:'Prekids · De 1.º a 6.º grado. Refuerzo escolar por grado con práctica de comunicación y matemática.',extra:'Talleres',activities:schoolWorkshops,fees:[50,260,null]},
  Secundaria:{intro:'De 1.º a 5.º grado. Matemática, ciencias y razonamiento con talleres de formación integral.',extra:'Talleres',activities:schoolWorkshops,fees:[50,250,250]},
  COAR:{intro:'Grupo especial para estudiantes que culminaron 1.º de secundaria con promedio mayor a 15.',extra:'Taller',activities:['Entrevista personal'],fees:[50,null,250]},
- Preuniversitario:{intro:'Sistema DECO · Preparación por área con exámenes por curso, simulacros quincenales y seminarios de reforzamiento.',extra:'Aptitudes y actitudes',activities:['Quechua','Aymara','Inglés','Cultura general','Cultura regional'],fees:[50,290,650]},
+ Preuniversitario:{intro:'Sistema DECO · Preparación por área con exámenes por curso, simulacros quincenales y seminarios de reforzamiento de lunes a viernes, de 3:30 a 5:30 p. m.',extra:'Aptitudes y actitudes',activities:['Quechua','Aymara','Inglés','Cultura general','Cultura regional'],fees:[50,290,650]},
  Dirimencia:{intro:'Dirimencia y aptitud académica para primeros puestos, deportistas calificados y traslados internos o externos.',extra:'Ciclos',activities:['Verano','Semestral','Repaso'],fees:[null,null,null]}
 };
 const schoolPlan=(count,courses)=>Array.from({length:count},(_,i)=>[(i+1)+'.º',courses.join(', ')]);

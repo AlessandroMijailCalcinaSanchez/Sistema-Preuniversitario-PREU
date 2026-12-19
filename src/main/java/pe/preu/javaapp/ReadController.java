@@ -25,7 +25,7 @@ public class ReadController {
     private List<Map<String,Object>> list(String sql,List<Object> args) {return jdbc.queryForList(sql,args.toArray());}
 
     @GetMapping("/health")
-    public Map<String,Object> health() {return Map.of("ok",true,"app","SIGE PreU Java","version","1.0.0-RC1","database","sqlite","runtime","java21","status","CANDIDATA_A_LANZAMIENTO");}
+    public Map<String,Object> health() {return Map.of("ok",true,"app","SIGE PreU Java","version","1.0.0-RC4","database","sqlite","runtime","java21","status","CANDIDATA_A_LANZAMIENTO");}
 
     @GetMapping("/migration/coverage")
     public Map<String,Object> coverage(HttpServletRequest req) {

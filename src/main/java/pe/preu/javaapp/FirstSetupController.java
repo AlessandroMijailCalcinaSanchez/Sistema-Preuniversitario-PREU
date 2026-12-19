@@ -10,26 +10,35 @@ import java.time.ZoneId;
 import java.util.*;
 import java.util.regex.Pattern;
 
-/** Sin cuentas predeterminadas: configuración inicial manual, únicamente desde el propio equipo. */
+/** Sin cuentas predeterminadas: configuración inicial manual, desde el equipo local o mediante clave privada en la nube. */
 @RestController
 @RequestMapping("/api/setup")
 public class FirstSetupController {
     private final JdbcTemplate db;
+    private final String token=System.getenv("PREU_SETUP_TOKEN");
+    private final boolean cloud="1".equals(System.getenv("PREU_HTTPS")) || "0.0.0.0".equals(System.getenv("PREU_BIND_ADDRESS"));
+    private boolean tokenEnabled(){return cloud && "1".equals(System.getenv("PREU_HTTPS")) && token!=null && token.matches("[a-fA-F0-9]{64}");}
+    static boolean matchesToken(String expected,String supplied){return expected!=null && expected.matches("[a-fA-F0-9]{64}") && supplied!=null && java.security.MessageDigest.isEqual(expected.getBytes(java.nio.charset.StandardCharsets.UTF_8),supplied.getBytes(java.nio.charset.StandardCharsets.UTF_8));}
     FirstSetupController(JdbcTemplate db){this.db=db;}
     @GetMapping("/status")
     public Map<String,Object> status(HttpServletRequest req){
         boolean available=totalUsers()==0;
-        return Map.of("initial_setup_required",available,"local_only",true,"can_setup_here",available && local(req),"demo_accounts",0);
+        return Map.of("initial_setup_required",available,"local_only",!cloud,"token_required",cloud,"can_setup_here",available && (cloud ? tokenEnabled() : local(req)),"demo_accounts",0);
     }
     private int totalUsers(){return db.queryForObject("SELECT COUNT(*) FROM users",Integer.class);}
     static boolean local(HttpServletRequest req){String ip=req.getRemoteAddr();return "127.0.0.1".equals(ip)||"0:0:0:0:0:0:0:1".equals(ip)||"::1".equals(ip);}
     @PostMapping("/initialize")
     @Transactional
     public synchronized Map<String,Object> initialize(@RequestBody Map<String,Object> body, HttpServletRequest req){
-        if(!local(req))throw new ApiProblem(HttpStatus.FORBIDDEN,"La configuración inicial solo está disponible en esta computadora.");
-        String origin=req.getHeader("Origin");
-        if(origin!=null&&!origin.matches("^https?://(127\\.0\\.0\\.1|localhost)(:\\d+)?$"))throw new ApiProblem(HttpStatus.FORBIDDEN,"Origen no autorizado.");
         if(totalUsers()!=0)throw new ApiProblem(HttpStatus.CONFLICT,"La configuración inicial ya está completa.");
+        if(cloud){
+            if(!tokenEnabled() || !matchesToken(token,Objects.toString(body.get("setup_token"),"")))
+                throw new ApiProblem(HttpStatus.FORBIDDEN,"Clave de instalación incorrecta o instalación no habilitada.");
+        }else{
+            if(!local(req))throw new ApiProblem(HttpStatus.FORBIDDEN,"La configuración inicial solo está disponible en esta computadora.");
+            String origin=req.getHeader("Origin");
+            if(origin!=null&&!origin.matches("^https?://(127\\.0\\.0\\.1|localhost)(:\\d+)?$"))throw new ApiProblem(HttpStatus.FORBIDDEN,"Origen no autorizado.");
+        }
         String username=Objects.toString(body.get("username"),"").strip().toLowerCase(Locale.ROOT);
         String password=Objects.toString(body.get("password"),"");
         String confirm=Objects.toString(body.get("confirm_password"),"");

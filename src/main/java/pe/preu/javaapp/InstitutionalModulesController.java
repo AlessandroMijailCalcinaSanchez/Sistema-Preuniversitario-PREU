@@ -197,8 +197,10 @@ public class InstitutionalModulesController {
     record Week(long cycle,long room,Long teacher,boolean publish,String audience,List<Slot> slots) {}
 
     private void validatePeriod(String start,String end,String modality){
-        if(start.compareTo("11:20")<0 && end.compareTo("11:00")>0)
-            bad("Receso de 11:00 a 11:20 a. m.");
+        boolean early=List.of("Primaria","Secundaria","COAR").contains(modality);
+        String pauseStart=early?"10:00":"11:00", pauseEnd=early?"10:20":"11:20";
+        if(start.compareTo(pauseEnd)<0 && end.compareTo(pauseStart)>0)
+            bad("Receso de "+pauseStart+" a "+pauseEnd+" a. m.");
         if("Preuniversitario".equals(modality) && end.compareTo("13:20")>0 &&
             (start.compareTo("15:30")<0 || end.compareTo("17:30")>0))
             bad("Seminario de 3:30 a 5:30 p. m.");
@@ -639,6 +641,7 @@ public class InstitutionalModulesController {
         int start=integer(p.get("start"),7,10),end=integer(p.get("end"),12,13);
         String am=required(p,"am",5),pm=required(p,"pm",5);
         if(!am.matches("[0-4]+")||!pm.matches("[0-4]+"))bad("Selecciona días de clase.");
+        if("Preuniversitario".equals(mode))pm="01234";
         String value=start+","+end+","+am+","+pm;
         db.update("INSERT OR REPLACE INTO settings(key,site,value) VALUES (?,?,?)","WEEK:"+mode,site,value);
         audit(user,site,"CONFIGURAR_HORARIO",mode,value);

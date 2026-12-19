@@ -5,7 +5,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 Set-Location -LiteralPath $root
-$jar = 'target\sige-preu-java-1.0.0-RC1.jar'
+$jar = 'target\sige-preu-java-1.0.0-RC4.jar'
 if (-not (Test-Path -LiteralPath (Join-Path $root $jar) -PathType Leaf)) {
     Write-Host 'Primera ejecucion: compilando SIGE PreU con Java 21 y Maven.'
     & (Join-Path $root 'mvnw.cmd') -DskipTests package
