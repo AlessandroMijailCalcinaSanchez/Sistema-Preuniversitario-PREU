@@ -10,15 +10,8 @@
  button,a,input,select,summary{touch-action:manipulation}
  html:has(dialog[open]),body.menu-visible,html:has(.menu-visible){overflow:hidden}
  #workspace{
-  font-family:PreUSans,Arial,sans-serif;--accent-ui:#5135a3;--accent-soft:#eee9ff;
-  --brand-blue:var(--accent-ui);--brand-orange:#efa832;
-  --ink:#201d42;--muted:#5e627d;--bg:#f5f5fb;--line:#e1e2ef;--soft:#f2f2fa;
-  --field:#fafaff;--stroke:#c7c9dc;--focus:#5936b6;
+  font-family:PreUSans,Arial,sans-serif;
   min-height:100dvh;color:var(--ink);overflow-wrap:anywhere
- }
- body.dark #workspace{
-  --accent-ui:#d3c5ff;--accent-soft:#392d62;--ink:#f4f3ff;--muted:#bec6df;
-  --bg:#10132a;--surface:#1b203c;--line:#353f60;--soft:#252d4e;--field:#202947;--stroke:#596686;
  }
  #workspace :is(button,a,summary):focus-visible,.present-code button:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
  #workspace :is(button,select){cursor:pointer}
@@ -27,23 +20,23 @@
  #skip-panel:focus{top:8px;border-radius:10px;border:none;z-index:50}
  #workspace .content,.main-content,#section,#section :is(.panel,fieldset,.grid-form,.grid-form>*,.toolbar>*,.actions>*,.r6-tools>*,.desk>*,.week-admin,.day-slot,.directory-tools>*){min-width:0}
  #workspace #sidebar{
-  background:linear-gradient(155deg,#372578 0%,#22194e 43%,#181336 100%);
+  background:linear-gradient(155deg,#123577 0%,#0b1f4d 43%,#071733 100%);
   padding:var(--safe-t) 0 var(--safe-b) var(--safe-l);
   width:calc(284px + var(--safe-l));border:none;overscroll-behavior:contain
  }
  #sidebar .brand{padding:16px 19px;gap:12px}
  #sidebar .brand img{width:54px;height:44px;border:0;background:white;padding:3px;border-radius:10px}
  #sidebar .brand strong{font-family:PreUTitle,Arial,sans-serif;letter-spacing:-.04em}
- #sidebar .brand small,#sidebar #account-role{color:#d6d1ed;font-size:12px}
+ #sidebar .brand small,#sidebar #account-role{color:#c2d4f4;font-size:12px}
  #menu-search{font-size:16px;min-height:44px;flex:none;background:#ffffff0e;border-color:#ffffff36}
- #menu-search::placeholder{color:#d4cfee}
- #role-nav{overscroll-behavior:contain;min-height:0;scroll-padding:10px;scrollbar-color:#968abf transparent}
- #role-nav .nav-caption{color:#c4bbef;margin:19px 12px 9px;font-size:11px;letter-spacing:.1em;font-weight:bold}
- #role-nav button{font-size:14px;color:#eeebff;padding:10px 11px;min-height:46px}
- #role-nav button svg{color:#c2b2ff;width:20px;height:20px}
- #role-nav button.active{background:#ffcf5b;border-color:transparent;color:#241947}
+ #menu-search::placeholder{color:#cfdef6}
+ #role-nav{overscroll-behavior:contain;min-height:0;scroll-padding:10px;scrollbar-color:#6c90ca transparent}
+ #role-nav .nav-caption{color:#a9c4ed;margin:19px 12px 9px;font-size:11px;letter-spacing:.1em;font-weight:bold}
+ #role-nav button{font-size:14px;color:#f1f6ff;padding:10px 11px;min-height:46px}
+ #role-nav button svg{color:#adcdff;width:20px;height:20px}
+ #role-nav button.active{background:var(--gold);border-color:transparent;color:var(--navy)}
  #role-nav button.active svg{color:inherit}
- #sidebar .sidebar-bottom{background:#130e2d80;padding:12px 19px;gap:4px}
+ #sidebar .sidebar-bottom{background:#04132c88;padding:12px 19px;gap:4px}
  #sidebar .nav-logout{min-height:44px;border-radius:10px;font-size:14px}
  #nav-shade{width:100%;height:100%;background:#100a32a3}
  .topbar{
@@ -61,7 +54,7 @@
  #toggle-nav,#theme,#close-menu{padding:0;width:44px;height:44px;flex:none;border-radius:13px}
  #toggle-nav svg,#close-menu svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
  #toggle-nav{background:var(--accent-soft);color:var(--accent-ui);border:none}
- .avatar{background:#5032a5;border-color:#eee7ff}
+ .avatar{background:var(--primary);border-color:#deeaff}
  .main-content{padding:clamp(16px,2.1vw,34px);max-width:1580px}
  #module-status{margin-top:14px;padding:22px;border-radius:16px;background:var(--surface);color:var(--muted);text-align:center}
  #section{padding-top:0}
@@ -75,11 +68,11 @@
  #section .student-summary .metric:before{background:var(--accent-ui);height:3px}
  #section .student-summary .metric:nth-child(2):before{background:#e9a029}
  #section .student-summary .metric:last-child:before{background:#219683}
- #section .welcome-card{background:linear-gradient(120deg,#211650,#5231a5);box-shadow:0 8px 20px #200e4510}
+ #section .welcome-card{background:linear-gradient(120deg,var(--navy),#153e91);box-shadow:0 8px 20px #200e4510}
  #section .welcome-card small{color:#ffdc83}
  #section .panel h2{font-size:clamp(18px,1.5vw,22px);line-height:1.3;letter-spacing:-.026em}
  #section .panel .subhead{font-size:14px;line-height:1.5}
- #section .panel h2:before{background:#f4b329}
+ #section .panel h2:before{background:var(--gold)}
  #section .grid-form:not(.enrollment-form,.account-form){grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr))}
  #section .grid-form label{font-size:14px}
  #section .grid-form legend{max-width:100%;line-height:1.4}
@@ -88,7 +81,7 @@
  #section .enrollment-form fieldset:focus{outline:2px solid var(--focus)}
  #section .section-jump{display:block;width:min(100%,390px);margin:16px 0 24px}
  #section .cycle-period{display:block;margin-top:14px;padding:10px 12px;border-radius:10px;background:var(--accent-soft);color:var(--accent-ui);font-size:14px;font-weight:700;line-height:1.5}
- #section .desk-tabs button[aria-pressed=true],#section .day-tab[aria-pressed=true]{background:#50319c;color:white}
+ #section .desk-tabs button[aria-pressed=true],#section .day-tab[aria-pressed=true]{background:var(--primary);color:white}
  #section :is(.desk-tabs button,.day-tab,.r6-tools button,.campus-shortcuts button,.outline,.primary,.desk-pager button){min-height:44px}
  #section :is(button,a,select,input,textarea,video){max-width:100%}
  #workspace #section button{white-space:normal;overflow-wrap:anywhere;line-height:1.3}
@@ -165,7 +158,7 @@
  #auth-screen .auth-area,#auth-screen .auth-card,#auth-screen .stack>*{min-width:0}
  #auth-screen .auth-area{grid-template-columns:minmax(0,1fr);padding-block:calc(20px + var(--safe-t)) calc(20px + var(--safe-b))}
  #auth-screen .auth-card{overflow-wrap:anywhere}
- #auth-screen .auth-art{background:linear-gradient(145deg,#271853,#493192)}
+ #auth-screen .auth-art{background:linear-gradient(145deg,var(--navy),#17459b)}
 }
 @media screen and (max-width:1050px){
  :root{--dock:70px}
@@ -195,7 +188,7 @@
  #section .person-row .pay-actions{grid-column:2/-1}
  #section .person-row .pay-actions button{flex:1 1 auto}
  #public-portal #pu-menu{width:44px;height:44px;flex:none}
- #public-portal #pu-menu[aria-expanded=true]{background:var(--pu-purple);color:#fff}
+ #public-portal #pu-menu[aria-expanded=true]{background:var(--primary);color:#fff}
  #public-portal .pu-login{min-height:44px}
  #public-portal .gallery-controls>button{width:44px;height:44px}
  #public-portal .gallery-track button{height:44px}

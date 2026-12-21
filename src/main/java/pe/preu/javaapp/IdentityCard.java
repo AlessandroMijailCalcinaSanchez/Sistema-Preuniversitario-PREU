@@ -11,8 +11,8 @@ import javax.imageio.ImageIO;
 
 /** Salida para pantalla e impresión. El QR se inserta sin reescalar y conserva el margen blanco. */
 final class IdentityCard {
-    private static final Color INK=new Color(0x211944), MUTED=new Color(0x5B6179),
-        WHITE=Color.WHITE, GOLD=new Color(0xFFCA4B);
+    private static final Color INK=new Color(0x0B1F4D), MUTED=new Color(0x475569),
+        WHITE=Color.WHITE, GOLD=new Color(0xFBBF24);
     private final BufferedImage canvas=new BufferedImage(1350,852,BufferedImage.TYPE_INT_RGB);
     private final Graphics2D g=canvas.createGraphics();
     private final Map<String,Object> data;
@@ -63,7 +63,7 @@ final class IdentityCard {
     private void paint(BufferedImage photo,BufferedImage qr) throws IOException {
         String role=value("role");
         boolean student=role.equals(AccessRules.ESTUDIANTE),teacher=role.equals(AccessRules.DOCENTE);
-        Color accent=student?new Color(0x5130A5):teacher?new Color(0x00685F):new Color(0x16509A);
+        Color accent=student?new Color(0x1747B4):teacher?new Color(0x075985):new Color(0x91410E);
         g.setRenderingHint(RenderingHints.KEY_ANTIALIASING,RenderingHints.VALUE_ANTIALIAS_ON);
         g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING,RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
         g.setRenderingHint(RenderingHints.KEY_INTERPOLATION,RenderingHints.VALUE_INTERPOLATION_BICUBIC);
@@ -80,7 +80,7 @@ final class IdentityCard {
             }
         }
         text("Academia Preuniversitaria",271,85,645,43,WHITE,true);
-        text("PreU   /   Carné institucional",272,136,637,35,new Color(0xE7E1FF),false);
+        text("PreU   /   Carné institucional",272,136,637,35,new Color(0xEAF2FF),false);
         rect(WHITE,949,58,351,77,76);
         g.setFont(new Font(Font.SANS_SERIF,Font.BOLD,36));g.setColor(accent);
         g.drawString(role,1125-g.getFontMetrics().stringWidth(role)/2,110);
@@ -94,7 +94,7 @@ final class IdentityCard {
         text(title,366,522,482,38,accent,true);
         String detail=student?(value("room").isEmpty()?"Consulta en Secretaría":"Salón "+value("room")+" · "+value("shift")):teacher?"Enseñanza y evaluación":"Asistencia y seguimiento";
         text(detail,367,577,473,30,MUTED,false);
-        rect(new Color(0xF0F2F8),53,637,795,77,22);
+        rect(new Color(0xF1F5F9),53,637,795,77,22);
         text("CÓDIGO",79,685,120,25,MUTED,true);text(value("code"),226,688,588,35,INK,true);
         rect(new Color(0xDCE0EB),878,226,436,436,26);
         rect(WHITE,881,229,430,430,22);

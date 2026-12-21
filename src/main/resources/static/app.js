@@ -556,7 +556,7 @@ async function api(path,opts={}){
  if(!res.ok)throw Error(content.detail||content.message||'Error del servidor (código '+res.status+')');
  return content;
 }
-function msg(text,bad=false){const el=$('#toast');el.textContent=text;el.style.borderLeft='4px solid '+(bad?'#ff8686':'#faa337');el.classList.add('show');clearTimeout(window._toastTimer);window._toastTimer=setTimeout(()=>el.classList.remove('show'),5200)}
+function msg(text,bad=false){const el=$('#toast');el.textContent=text;el.dataset.tone=bad?'error':'notice';el.classList.add('show');clearTimeout(window._toastTimer);window._toastTimer=setTimeout(()=>el.classList.remove('show'),5200)}
 function showAuth(name){
  frontCarousel.setVisible(false);
  $('#public-portal').hidden=true;
@@ -736,7 +736,6 @@ bindAccessForm('password-form',async data=>{
  msg('Contraseña actualizada.');
 });
 $('#logout').onclick=async()=>{try{await api('auth/logout',{method:'POST',body:'{}'})}finally{location.reload()}};
-$('#theme').onclick=()=>{document.body.classList.toggle('dark');try{localStorage.setItem('preu_theme',document.body.classList.contains('dark')?'dark':'light')}catch{}};try{if(localStorage.getItem('preu_theme')==='dark')document.body.classList.add('dark')}catch{};
 const narrowMenu=matchMedia('(max-width:1050px)');
 bindNavigation();
 $('#today').textContent=new Intl.DateTimeFormat('es-PE',{timeZone:'America/Lima',weekday:'short',day:'2-digit',month:'short',year:'numeric'}).format(new Date());

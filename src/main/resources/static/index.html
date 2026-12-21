@@ -3,20 +3,21 @@
 <head>
  <meta charset="utf-8">
  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
- <meta name="theme-color" content="#271959">
+ <meta name="theme-color" content="#0b1f4d">
  <title>Academia PreU | Preparación escolar y preuniversitaria en Puno y Juliaca</title>
  <meta name="description" content="Explora cursos, horarios y tarifas de Preuniversitario, Primaria, Secundaria, COAR y Dirimencia. Conoce los pasos para matricularte en Puno o Juliaca.">
  <link rel="icon" type="image/png" href="/logo.png">
  <link rel="preload" as="image" href="/fotos/portada.webp">
- <link rel="stylesheet" href="/styles.css?v=rc7">
- <link rel="stylesheet" href="/styles-r5.css?v=rc7">
- <link rel="stylesheet" href="/portal.css?v=rc7">
- <link rel="stylesheet" href="/experience.css?v=rc7">
- <link rel="stylesheet" href="/campus.css?v=rc7">
- <link rel="stylesheet" href="/programs.css?v=rc7">
- <link rel="stylesheet" href="/admision.css?v=rc7">
- <link rel="stylesheet" href="/rc6.css?v=rc7">
- <link rel="stylesheet" href="/adaptable.css?v=rc7">
+ <link rel="stylesheet" href="/styles.css?v=rc8">
+ <link rel="stylesheet" href="/styles-r5.css?v=rc8">
+ <link rel="stylesheet" href="/portal.css?v=rc8">
+ <link rel="stylesheet" href="/experience.css?v=rc8">
+ <link rel="stylesheet" href="/campus.css?v=rc8">
+ <link rel="stylesheet" href="/programs.css?v=rc8">
+ <link rel="stylesheet" href="/admision.css?v=rc8">
+ <link rel="stylesheet" href="/rc6.css?v=rc8">
+ <link rel="stylesheet" href="/adaptable.css?v=rc8">
+ <link rel="stylesheet" href="/identidad.css?v=rc8" media="screen">
 </head>
 <body>
 <div id="public-portal" class="public-portal">
@@ -40,7 +41,7 @@
   <div class="pu-wrap pu-bar">
    <a class="pu-logo" href="#inicio"><img src="/logo.png" width="72" height="52" alt=""><span>Academia PreU</span></a>
    <button type="button" id="pu-menu" aria-expanded="false" aria-controls="pu-nav" aria-label="Menú de navegación"><svg class="pi" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
-   <nav aria-label="Portada" id="pu-nav"><a href="#inicio" aria-current="location">Inicio</a><a href="#programas">Programas</a><a href="#carreras">Carreras</a><a href="#matricula">Matrícula</a><a href="#sedes">Sedes</a><a href="#consultas">Preguntas frecuentes</a></nav>
+   <nav aria-label="Portada" id="pu-nav"><a href="#inicio" aria-current="location">Inicio</a><a href="#programas">Programas</a><a href="#carreras">Carreras</a><a href="#matricula">Matrícula</a><a href="#sedes">Sedes</a><a href="#consultas">Preguntas frecuentes</a><button class="appearance" type="button" aria-label="Apariencia y lectura" title="Apariencia y lectura" aria-haspopup="dialog" aria-controls="appearance-panel"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path fill="currentColor" d="M12 3a9 9 0 0 1 0 18Z"/></svg><span>Apariencia</span></button></nav>
    <button type="button" class="pu-btn pu-login" data-portal-access><svg class="pi" aria-hidden="true"><use href="#i-user"/></svg> Ingresar</button>
   </div>
  </header>
@@ -74,7 +75,7 @@
     <svg class="pu-plane" viewBox="0 0 176 100" fill="none" aria-hidden="true">
      <path d="M3 88C44 108 100 66 73 57C49 51 53 103 127 45" stroke="#fff" stroke-width="1.9" stroke-dasharray="5 7" stroke-linecap="round" opacity=".7"/>
      <path d="M111 32 168 9 146 61 133 43Z" fill="#ffcf54" stroke="#ffcf54" stroke-width="3" stroke-linejoin="round"/>
-     <path d="m134 42 26-25-33 22 1 17Z" fill="#5f449c"/><path d="m130 56 4-11 4 5Z" fill="#ffbc39"/>
+     <path d="m134 42 26-25-33 22 1 17Z" fill="#194698"/><path d="m130 56 4-11 4 5Z" fill="#ffbc39"/>
     </svg>
    </div>
   </section>
@@ -293,7 +294,7 @@
  </aside>
  <main class="auth-area">
   <div class="auth-card">
-   <button type="button" class="portal-back" id="portal-back">← Volver a la portada</button>
+   <div class="access-tools"><button type="button" class="portal-back" id="portal-back">← Volver a la portada</button><button class="appearance" type="button" aria-label="Apariencia y lectura" title="Apariencia y lectura" aria-haspopup="dialog" aria-controls="appearance-panel"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path fill="currentColor" d="M12 3a9 9 0 0 1 0 18Z"/></svg><span>Apariencia</span></button></div>
    <div class="access-card-brand"><img src="/logo.png" alt=""><span>Academia PreU</span></div>
    <section id="login-view" aria-labelledby="login-title">
     <h2 id="login-title">Iniciar sesión</h2><p>Usa el usuario y la contraseña que te entregó la academia.</p>
@@ -339,7 +340,7 @@
  <button type="button" id="skip-panel" class="pu-skip">Saltar al contenido</button>
  <button tabindex="-1" id="nav-shade" aria-label="Cerrar menú" hidden></button><aside class="sidebar" id="sidebar" aria-label="Navegación de la academia"><div class="brand"><img src="/logo.png" alt="PreU"><div><strong>SIGE PreU</strong><small>Gestión institucional</small></div>
  <button type="button" id="close-menu" aria-label="Cerrar menú"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg></button></div><input id="menu-search" type="search" enterkeyhint="go" autocomplete="off" placeholder="Buscar en el menú" aria-label="Buscar en el menú"><nav aria-label="Menú principal" id="role-nav"></nav><div class="sidebar-bottom"><small id="account-role"></small><button id="logout" class="nav-logout">Cerrar sesión ↗</button></div></aside>
- <div class="content"><header class="topbar"><div class="top-left"><button id="toggle-nav" aria-controls="sidebar" class="toggle" aria-label="Mostrar menú"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h12"/></svg></button><div><span class="muted" id="breadcrumb">Academia PreU / Inicio</span><h1 id="current-title" tabindex="-1">Centro de mando</h1></div></div><div class="top-right"><span id="today"></span><button id="theme" class="small-btn" title="Cambiar tema" aria-label="Cambiar tema"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg></button><span class="avatar" id="avatar">P</span><span id="account-name"></span></div></header>
+ <div class="content"><header class="topbar"><div class="top-left"><button id="toggle-nav" aria-controls="sidebar" class="toggle" aria-label="Mostrar menú"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h12"/></svg></button><div><span class="muted" id="breadcrumb">Academia PreU / Inicio</span><h1 id="current-title" tabindex="-1">Centro de mando</h1></div></div><div class="top-right"><span id="today"></span><button id="theme" class="appearance small-btn" type="button" aria-label="Apariencia y lectura" title="Apariencia y lectura" aria-haspopup="dialog" aria-controls="appearance-panel"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path fill="currentColor" d="M12 3a9 9 0 0 1 0 18Z"/></svg><span>Apariencia</span></button><span class="avatar" id="avatar">P</span><span id="account-name"></span></div></header>
  <main class="main-content" tabindex="-1">
    <div id="module-status" role="status" hidden></div>
    <section id="section"></section>
@@ -347,8 +348,31 @@
   <nav id="quick-nav" aria-label="Accesos rápidos"></nav>
  </div>
 </div>
+<dialog id="appearance-panel" aria-labelledby="appearance-title">
+ <form method="dialog">
+  <header><h2 id="appearance-title">Apariencia y lectura</h2><button type="submit" aria-label="Cerrar" class="dismiss"><svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button></header>
+  <fieldset><legend>Tema</legend>
+   <div class="display-options">
+    <button type="button" data-look="auto"><span class="sample"></span>Automático</button>
+    <button type="button" data-look="light"><span class="sample"></span>Claro</button>
+    <button type="button" data-look="dark"><span class="sample"></span>Oscuro</button>
+   </div>
+  </fieldset>
+  <fieldset><legend>Tamaño del texto</legend>
+   <div class="display-options">
+    <button type="button" data-read="normal"><b aria-hidden="true">Aa</b>Normal</button>
+    <button type="button" data-read="large"><b aria-hidden="true">Aa</b>Grande</button>
+    <button type="button" data-read="xl"><b aria-hidden="true">Aa</b>Muy grande</button>
+   </div>
+  </fieldset>
+  <p class="read-example">Elige cómo leer tus horarios, avisos y resultados.</p>
+  <p id="display-note" role="status">Los cambios se guardan en este navegador.</p>
+  <footer><button type="button" id="reset-look">Restablecer</button><button type="submit" class="primary">Listo</button></footer>
+ </form>
+</dialog>
 <div class="toast" role="status" aria-live="polite" id="toast"></div>
-<script src="/jsQR.js" defer></script><script src="/catalog.js?v=rc7" defer></script><script src="/features.js?v=rc7" defer></script><script src="/academic.js?v=rc7" defer></script><script src="/experience.js?v=rc7" defer></script><script src="/carousel.js?v=rc7" defer></script><script src="/campus.js?v=rc7" defer></script><script src="/rc6.js?v=rc7" defer></script><script src="/adaptable.js?v=rc7" defer></script><script src="/app.js?v=rc7" defer></script>
-<script src="/sedes.js?v=rc7" defer></script>
-<script src="/admision.js?v=rc7" defer></script>
+<script src="/apariencia.js?v=rc8" defer></script>
+<script src="/jsQR.js" defer></script><script src="/catalog.js?v=rc8" defer></script><script src="/features.js?v=rc8" defer></script><script src="/academic.js?v=rc8" defer></script><script src="/experience.js?v=rc8" defer></script><script src="/carousel.js?v=rc8" defer></script><script src="/campus.js?v=rc8" defer></script><script src="/rc6.js?v=rc8" defer></script><script src="/adaptable.js?v=rc8" defer></script><script src="/app.js?v=rc8" defer></script>
+<script src="/sedes.js?v=rc8" defer></script>
+<script src="/admision.js?v=rc8" defer></script>
 </body></html>
