@@ -575,7 +575,7 @@ function showApp(data){
  $('#account-name').textContent=current.username;
  $('#account-role').textContent=current.role+' · '+(current.site||'Todas las sedes');
  $('#avatar').textContent=current.username[0].toUpperCase();
- renderNav();showMenu(menu[0]);
+ renderNav();buildQuickNav();showMenu(menu[0]);
 }
 async function initialize(){
  try{showApp(await api('me'))}catch{if(location.hash==='#acceso')document.querySelector('[data-portal-access]').click()}
@@ -738,25 +738,7 @@ bindAccessForm('password-form',async data=>{
 $('#logout').onclick=async()=>{try{await api('auth/logout',{method:'POST',body:'{}'})}finally{location.reload()}};
 $('#theme').onclick=()=>{document.body.classList.toggle('dark');try{localStorage.setItem('preu_theme',document.body.classList.contains('dark')?'dark':'light')}catch{}};try{if(localStorage.getItem('preu_theme')==='dark')document.body.classList.add('dark')}catch{};
 const narrowMenu=matchMedia('(max-width:1050px)');
-function setMenu(open){
- $('#sidebar').classList.toggle('open',open&&narrowMenu.matches);
- $('#sidebar').hidden=!open&&!narrowMenu.matches;
- $('#sidebar').inert=!open;
- $('#nav-shade').hidden=!open||!narrowMenu.matches;
- $('#toggle-nav').setAttribute('aria-expanded',String(open));
- $('#toggle-nav').setAttribute('aria-label',open?'Ocultar menú':'Mostrar menú');
-}
-$('#toggle-nav').onclick=()=>setMenu($('#sidebar').inert);
-$('#nav-shade').onclick=()=>setMenu(false);
-narrowMenu.onchange=()=>setMenu(!narrowMenu.matches);
-setMenu(!narrowMenu.matches);
-document.addEventListener('keydown',event=>{
- if(event.key==='Escape'&&!$('#nav-shade').hidden){
-  setMenu(false);
-  $('#toggle-nav').focus();
- }
-});
-
+bindNavigation();
 $('#today').textContent=new Intl.DateTimeFormat('es-PE',{timeZone:'America/Lima',weekday:'short',day:'2-digit',month:'short',year:'numeric'}).format(new Date());
 function renderNav(){
  $('#menu-search').value='';
@@ -781,18 +763,14 @@ function renderNav(){
   nav.append(button);
  }
 }
-function showMenu(name){
- if(active&&document.querySelector('.week-grid [data-dirty]')&&!confirm('Hay cursos sin guardar. ¿Salir de esta sección?'))return;
- stopCamera();
- filterNavigation('');
- window.scrollTo(0,0);
- active=name;$('#current-title').textContent=name;$('#breadcrumb').textContent='Academia PreU / '+name;for(const btn of $('#role-nav').querySelectorAll('button'))btn.classList.toggle('active',btn.dataset.label===name);if(narrowMenu.matches)setMenu(false);renderSection(name).catch(e=>msg(e.message,true));}
 function panel(title,body,subtitle=''){const el=document.createElement('section');el.className='panel';const h=document.createElement('h2');h.textContent=title;el.append(h);if(subtitle){const p=document.createElement('p');p.className='subhead';p.textContent=subtitle;el.append(p)}if(body instanceof Node)el.append(body);else if(body)el.insertAdjacentHTML('beforeend',body);return el}
 function placeholder(text){const d=document.createElement('div');d.className='hint';d.textContent=text;return d}
 function makeForm(title,fields,action,description=''){const fragment=document.createElement('div');fragment.className='grid-form';const form=document.createElement('form');form.className='grid-form';for(const f of fields){const label=document.createElement('label');label.textContent=f[1];let input;if(f[2]==='time'){input=timeSelect(f[4])}else if(f[2]&&Array.isArray(f[2])){input=document.createElement('select');for(const value of f[2]){const opt=document.createElement('option');opt.value=value[0];opt.textContent=value[1];input.append(opt)}}else if(f[2]==='textarea'){input=document.createElement('textarea');input.rows=4}else{input=document.createElement('input');input.type=f[2]||'text'}if(f[2]==='number'){input.step=f[0].endsWith('_soles')?'0.01':'1';if(f[0]==='rate_soles'){input.min='0';input.max='1000000';}}input.name=f[0];input.required=f[3]!==false;if(f[4]!==undefined)input.value=f[4];if(f[5])input.placeholder=f[5];label.append(input);form.append(label)}const submit=document.createElement('button');submit.className='primary';submit.textContent='Guardar';form.append(submit);form.onsubmit=async e=>{e.preventDefault();if(submit.disabled)return;const data=Object.fromEntries(new FormData(form));submit.disabled=true;try{const result=await action(data);await renderSection(active);if(result?.temporary_password){const out=panel('Credenciales nuevas — copiar ahora',document.createTextNode('Usuario: '+result.username+'\nContraseña inicial: '+result.temporary_password+'\nEsta contraseña no volverá a mostrarse.'));out.style.whiteSpace='pre-wrap';$('#section').prepend(out)}msg('Operación realizada.')}catch(x){msg(x.message,true)}finally{submit.disabled=false}};return panel(title,form,description)}
 const etiquetasInstitucionales={"rate_cents":"Pago por hora (S/)", "id": "Identificador", "code": "Código", "first_name": "Nombres", "last_name": "Apellidos", "phone": "Teléfono", "guardian": "Apoderado", "area": "Área", "site": "Sede", "created_at": "Fecha de registro", "professional_career": "Carrera", "target_university": "Universidad", "admission_area": "Área de admisión", "guardian_phone": "Teléfono del apoderado", "guardian_relationship": "Parentesco", "address": "Dirección", "birth_date": "Fecha de nacimiento", "education_level": "Nivel educativo", "academic_grade": "Grado", "graduation_school": "Colegio", "graduation_year": "Año de egreso", "enrollment_id": "Matrícula", "month_number": "Mes", "amount_cents": "Importe", "paid_cents": "Pagado", "scholarship": "Beca", "cycle": "Ciclo", "student_id": "Estudiante", "cycle_id": "Ciclo", "classroom_id": "Salón", "plan": "Plan", "fee_cents": "Tarifa", "enrollment_fee_cents": "Derecho de matrícula", "registration_balance_cents": "Saldo de matrícula", "status": "Estado", "created_by": "Registrado por", "validated_by": "Validado por", "validated_at": "Fecha de validación", "revoked": "Revocado", "created_role": "Rol de registro", "validation_note": "Observación", "display_status": "Estado", "student_code": "Código del estudiante", "shift": "Turno", "kind": "Concepto", "reference": "Referencia", "at": "Fecha y hora", "voided": "Anulado", "action": "Operación", "day": "Día", "state": "Estado", "delay_minutes": "Minutos de tardanza", "operator_id": "Responsable", "source": "Origen", "name": "Nombre", "modality": "Modalidad", "start_date": "Fecha de inicio", "end_date": "Fecha de fin", "cycle_group": "Grupo de ciclo", "capacity": "Capacidad", "active": "Activo", "level": "Nivel", "courses": "Cursos", "sites": "Sedes", "username": "Usuario", "role": "Rol", "teacher_id": "Docente", "course": "Curso", "start_time": "Hora de inicio", "end_time": "Hora de fin", "filename": "Archivo", "title": "Título", "description": "Descripción", "score": "Puntaje", "rank": "Puesto", "total": "Total", "month": "Mes", "category": "Categoría", "details": "Detalles", "target": "Registro", "requirements_dni": "DNI presentado", "requirements_photos": "Fotografías presentadas", "digital_photo": "Fotografía digital", "balance_cents": "Saldo", "review_status": "Estado de revisión", "updated_at": "Actualizado", "correct": "Correctas", "incorrect": "Incorrectas", "blank": "En blanco", "attendance": "Asistencia", "students": "Estudiantes", "payments": "Pagos", "enrollments": "Matrículas", "teachers": "Docentes", "classrooms": "Salones", "cycles": "Ciclos", "materials": "Materiales", "exams": "Simulacros"};
-function etiquetaInstitucional(k){return etiquetasInstitucionales[k]||k.replaceAll("_"," ");}
-function table(rows){const wrap=document.createElement('div');wrap.className='data-scroll';wrap.tabIndex=0;wrap.setAttribute('aria-label','Tabla de registros');if(!rows?.length){wrap.innerHTML='<div class="empty">No hay registros disponibles en este módulo.</div>';return wrap}const tab=document.createElement('table'),head=document.createElement('thead'),tr=document.createElement('tr'),keys=Object.keys(rows[0]).filter(x=>!['password_hash','csrf','token_hash'].includes(x));for(const k of keys){const th=document.createElement('th');th.scope='col';th.textContent=etiquetaInstitucional(k);tr.append(th)}head.append(tr);tab.append(head);const tbody=document.createElement('tbody');for(const item of rows){const r=document.createElement('tr');for(const k of keys){const td=document.createElement('td');td.textContent=k.endsWith('_cents')?money(item[k]):displayTime(item[k]);r.append(td)}tbody.append(r)}tab.append(tbody);wrap.append(tab);return wrap}
+function etiquetaInstitucional(k){
+ const labels={matricula:'Matrícula',importe_cents:'Importe',matriculas_validadas:'Matrículas validadas',simulacros_publicados:'Simulacros publicados'};
+ return etiquetasInstitucionales[k]||labels[k]||k.replace(/_cents$/,'').replaceAll('_',' ');
+}
 async function listPanel(title,endpoint,desc=''){const list=await api(endpoint);return panel(title,table(Array.isArray(list)?list:[]),desc)}
 function noModule(name){return panel('Módulo en proceso de migración',placeholder(name+' todavía no cuenta con todas las operaciones del sistema anterior. La navegación está reservada, pero no permite generar datos ficticios ni simular operaciones completadas.'))}
 const sitesForUser=()=>current.role==='ADMINISTRADOR'?[["PUNO","Puno"],["JULIACA","Juliaca"]]:[[current.site,current.site==='PUNO'?'Puno':'Juliaca']];
@@ -810,11 +788,11 @@ function printRecord(title,data){
 function btn(text,onclick,variant='outline'){const b=document.createElement('button');b.className=variant;b.type='button';b.textContent=text;b.addEventListener('click',onclick);return b;}
 function actionTable(rows, actions){
  const panelTable=table(rows);if(!rows?.length||!actions.length)return panelTable;
- const head=panelTable.querySelector('thead tr');const th=document.createElement('th');th.textContent='ACCIONES';head.append(th);
+ const head=panelTable.querySelector('thead tr');const th=document.createElement('th');th.scope='col';th.textContent='Acciones';head.append(th);
  for(const [i,tr] of [...panelTable.querySelectorAll('tbody tr')].entries()){
   const cell=document.createElement('td');const group=document.createElement('div');group.className='row-actions';
   for(const item of actions){if(item.when&&!item.when(rows[i]))continue;group.append(btn(item.label,()=>item.click(rows[i]),'micro-btn'));}
-  cell.append(group);tr.append(cell);
+  cell.className='record-actions';cell.append(group);tr.append(cell);
  }return panelTable;
 }
 function formSheet(title,description,fields,callback){return makeForm(title,fields,callback,description);}
@@ -855,7 +833,7 @@ function shiftLabel(value){
 function setSelectOptions(select,prompt,choices){
  select.replaceChildren(new Option(prompt,''),...choices.map(([value,label])=>new Option(label,value)));
 }
-async function enrollmentsSection(){
+async function enrollmentsSection(area){
  const data=await api('enrollments');const isAux=current.role==='AUXILIAR';
  const actions=[{label:'Constancia',when:r=>r.status==='VALIDADA',click:r=>printRecord('Constancia de matrícula · '+r.student_code,data.find(record=>record.id===r.id))},...(isAux?[{label:'Reenviar',when:r=>r.status==='RECHAZADA',click:r=>confirmAction('¿Enviar de nuevo el expediente a Secretaría?','enrollments/'+r.id+'/resubmit')}]:[]),...(['ADMINISTRADOR','SECRETARÍA'].includes(current.role)?[{label:'Anular',when:r=>r.status!=='ANULADA',click:r=>{const reason=prompt('Motivo de anulación obligatorio');if(reason)confirmAction('¿Anular la matrícula?','enrollments/'+r.id+'/annul',{reason})}}]:[])];
  if(!isAux){
@@ -874,7 +852,7 @@ async function enrollmentsSection(){
   Object.defineProperties(row,{id:{value:record.id},status:{value:record.status},student_code:{value:record.student_code}});
   return row;
  });
- $('#section').append(dataPanel(isAux?'Mis matrículas y seguimiento':'Matrículas registradas',rows,'Las matrículas del Auxiliar requieren aprobación de Secretaría.',actions));
+ const historyPanel=dataPanel(isAux?'Mis matrículas y seguimiento':'Matrículas registradas',rows,'Las matrículas del Auxiliar requieren aprobación de Secretaría.',actions);
  const [cycles,rooms,catalog,pricing]=await Promise.all(['cycles','classrooms','enrollments/catalog','public/presentation'].map(endpoint=>api(endpoint)));
  feeSettings=pricing.fees;
  const choices=sitesForUser();
@@ -1031,11 +1009,19 @@ async function enrollmentsSection(){
   if(shifts.length===1)controls.shift.value=shifts[0][0];
   refreshRooms();
  }
+ const cycleRange=lineText('small','');
+ cycleRange.className='cycle-period';
+ cycleRange.id='enrollment-period';
+ cycleRange.setAttribute('aria-live','polite');
+ controls.cycle_id.setAttribute('aria-describedby',cycleRange.id);
+ controls.cycle_id.closest('fieldset').append(cycleRange);
  const feeHint=document.createElement('div');
  feeHint.className='fee-hint';feeHint.setAttribute('aria-live','polite');
  controls.registration_soles.closest('fieldset').querySelector('legend').after(feeHint);
  function suggestFees(){
   const cycle=cycles.find(c=>String(c.id)===controls.cycle_id.value);
+  cycleRange.hidden=!cycle;
+  cycleRange.textContent=cycle?[cycle.name,cycle.modality,formatAcademicDate(cycle.start_date)+' al '+formatAcademicDate(cycle.end_date)].join(' · '):'';
   const prices=cycle?tuition(cycle.site,cycle.modality):[null,null,null];
   controls.registration_soles.value=prices[0]?.toFixed(2)??'';
   controls.monthly_soles.value=prices[1]?.toFixed(2)??'';
@@ -1050,7 +1036,7 @@ async function enrollmentsSection(){
  controls.cycle_id.addEventListener('change',suggestFees);
  function refreshCycles(){
   const available=cycles.filter(item=>item.site===controls.site.value&&item.status==='ACTIVO'&&item.end_date>=limaDay());
-  setSelectOptions(controls.cycle_id,'Seleccionar ciclo',available.map(cycle=>[String(cycle.id),cycle.name+' · '+cycle.modality+' · Hasta '+formatAcademicDate(cycle.end_date)]));
+  setSelectOptions(controls.cycle_id,'Seleccionar ciclo',available.map(cycle=>[String(cycle.id),cycle.name+' · '+cycle.modality]));
   controls.cycle_id.disabled=available.length===0;
   if(available.length===1)controls.cycle_id.value=String(available[0].id);
   refreshShifts();suggestFees();
@@ -1080,7 +1066,7 @@ async function enrollmentsSection(){
  controls.scholarship.addEventListener('change',updateFees);
  updateFees();
  refreshCycles();
- $('#section').append(enrollment);
+ enrollmentNavigation(area,enrollment,historyPanel,isAux);
 }
 async function schedulesSection(){
  const area=$('#section');
@@ -1441,8 +1427,7 @@ async function cashSection(area){
  financeDesk(area,billing,payments,actions,closurePanel,paymentPanel,log,today);
 }
 
-async function attendanceControlSection(configurable=false){
- const area=$('#section');
+async function attendanceControlSection(configurable=false,area=$('#section')){
  const [absences,suspensions]=await Promise.all([api('attendance/absences'),api('attendance/suspensions')]);
  const actions=[{label:'Solicitar rectificación', when:r=>r.revision==='SIN SOLICITUD', click:r=>{
   const reason=window.prompt('Describe el motivo de rectificación.');
@@ -1549,15 +1534,36 @@ function formatAcademicDate(value){
 }
 
 async function renderSection(name){
- stopLive();const area=$('#section');area.replaceChildren();if(!current)return;
+ stopLive();
+ // Cada solicitud conserva su propio destino aunque el usuario cambie de módulo.
+ const area=document.createElement('section');
+ area.id='section';
+ $('#section').replaceWith(area);
+ if(!current)return;
+ const status=$('#module-status');
+ status.hidden=true;
+ area.setAttribute('aria-busy','true');
+ const loading=setTimeout(()=>{
+  if(area.isConnected){status.textContent='Cargando '+name+'…';status.hidden=false}
+ },250);
  try{
  if(name==='Centro de mando')return await commandCenter(area);
  if(name==='Inicio y vigencia'){
-  const data=await api('dashboard');const cards=document.createElement('div');cards.className='cards';
-  for(const [i,[k,v]] of Object.entries(data).filter(([key,value])=>typeof value==='number').entries()){
-   const el=document.createElement('div');el.className='metric';const glyph=document.createElement('span');glyph.className='metric-icon';glyph.textContent=['♢','▦','◉','◈','▤','◎'][i%6];
-   const label=document.createElement('small');label.textContent=etiquetaInstitucional(k).toUpperCase();const big=document.createElement('strong');big.textContent=v.toLocaleString('es-PE');el.append(glyph,label,big);cards.append(el)
-  }area.append(cards);
+  const data=await api('dashboard');
+  const cards=lineText('div','');
+  cards.className='cards student-summary';
+  for(const [key,label,target,detail] of [
+   ['matriculas_validadas','Matrículas','Mi información','Matrículas validadas'],
+   ['simulacros_publicados','Simulacros','Historial de notas','Simulacros publicados'],
+   ['asistencias','Asistencias','Mi carné digital QR','Ingresos registrados']
+  ]){
+   const tile=btn('',()=>showMenu(target),'metric');
+   tile.setAttribute('aria-label',detail+' · '+data[key]+' · Ver '+target);
+   tile.innerHTML=navIcons[target]||navIcons['Matriculados'];
+   tile.append(lineText('strong',Number(data[key]||0).toLocaleString('es-PE')),lineText('small',label));
+   cards.append(tile);
+  }
+  area.append(cards);
   const welcome=document.createElement('div');welcome.className='welcome-card';welcome.innerHTML='<small>ACADEMIA PREUNIVERSITARIA PREU</small><h2></h2><p>Especialistas en tu Ingreso · Sedes Puno y Juliaca</p>';
   welcome.querySelector('h2').textContent='Bienvenido, '+current.username;
   area.prepend(welcome);
@@ -1573,7 +1579,7 @@ async function renderSection(name){
   area.append(panel('Accesos principales',btn('Mis resultados',()=>showMenu('Mis simulacros y meta'))));return;
  }
  if(name==='Estudiantes y validación')return await studentsSection();
- if(name==='Nueva matrícula'||name==='Matrícula y seguimiento')return await enrollmentsSection();
+ if(name==='Nueva matrícula'||name==='Matrícula y seguimiento')return await enrollmentsSection(area);
  if(name==='Salones y vacantes'){area.append(await listPanel('Salones y capacidad','classrooms'));area.append(formSheet('Crear salón','El turno completo permite programar bloques de mañana y tarde para el mismo salón.',[['site','Sede',sitesForUser()],['name','Nombre'],['capacity','Capacidad máxima','number',true,30],['shift','Turno',shiftOptions],['modality','Modalidad',[["Preuniversitario","Preuniversitario"],["Dirimencia","Dirimencia"],["Secundaria","Secundaria"],["Primaria","Primaria"],["COAR","COAR"]]]],formAPI('classrooms')));return}
  if(name==='Ciclos académicos'){
   const cycles=await api('cycles');
@@ -1581,7 +1587,7 @@ async function renderSection(name){
   return;
  }
  if(name==='Configuración de sedes'){await siteSettings(area);return}
- if(['Matriculados','Exportar Excel'].includes(name))return rosterView(area,name);
+ if(['Matriculados','Exportar Excel'].includes(name))return await rosterView(area,name);
  if(name==='Usuarios y accesos'){await accountSection(area);return}
  if(['Finanzas','Deudas y vigencia','Pagos','Comprobantes','Cierre de caja'].includes(name))return await cashSection(area);
  if(name==='Reportes'){area.append(operationsReport(),panel('Padrón de estudiantes',btn('Exportar Excel',()=>showMenu('Exportar Excel'))));return}
@@ -1593,8 +1599,8 @@ async function renderSection(name){
  if(name==='Mis mensualidades')return await studentBills(area);
  if(['Historial de pagos','Pagos a docentes'].includes(name))return await teacherPayments(area);
  if(['Mi progreso','Historial de notas','Rendimiento de mis alumnos'].includes(name))return await gradesSection(area,name);
- if(name==='Escanear QR / Asistencia'){area.append(makeScanner());area.append(await attendanceLog());await attendanceControlSection(true);return}
- if(name==='Asistencia y alertas'){area.append(await attendanceLog());await attendanceControlSection();return}
+ if(name==='Escanear QR / Asistencia'){area.append(makeScanner());area.append(await attendanceLog());await attendanceControlSection(true,area);return}
+ if(name==='Asistencia y alertas'){area.append(await attendanceLog());await attendanceControlSection(false,area);return}
  if(['Horarios','Asignar cursos','Horarios por salón','Mi horario semanal'].includes(name))return await schedulesSection();
  if(name==='Plana docente'){area.append(await listPanel('Plana docente','teachers'));area.append(formSheet('Registrar docente','La cuenta se crea con contraseña inicial.',[['site','Sede',sitesForUser()],['name','Nombre completo'],['dni','DNI'],['phone','Celular','text',false],['level','Nivel','text',false],['area','Área','text',false],['courses','Cursos','text',false],['rate_soles','Pago por hora (S/)','number',true,25]],data=>{const amount=Number(data.rate_soles);if(!Number.isFinite(amount)||amount<0||amount>1000000)throw Error('Importe por hora inválido.');return formAPI('teachers')({...data,rate_cents:Math.round(amount*100)})}));return}
  if(name==='Gestión de simulacros')return await examsSection();
@@ -1606,7 +1612,18 @@ async function renderSection(name){
  if(name==='Auditoría en vivo')return await auditSection(area);
  if(name==='Mi información'){const mine=await api('students');if(mine.length){const img=document.createElement('img');img.src='/api/students/'+mine[0].id+'/photo';img.alt='Fotografía registrada del estudiante';img.className='profile-photo';img.onerror=()=>img.style.display='none';area.append(panel('Mi fotografía oficial',img,'La fotografía es opcional y se gestiona desde el padrón por el personal autorizado.'))}area.append(await listPanel('Mi expediente personal','students'));area.append(await listPanel('Mis matrículas','enrollments'));return}
  area.append(noModule(name));
- }catch(err){area.append(panel('No se pudo cargar este módulo',placeholder(err.message)));msg(err.message,true)}
+ }catch(err){
+  if(area.isConnected){
+   const message=placeholder(err.message);
+   message.append(btn('Volver a intentar',()=>renderSection(name)));
+   area.append(panel('No se pudo cargar este módulo',message));
+   msg(err.message,true);
+  }
+ }finally{
+  clearTimeout(loading);
+  area.removeAttribute('aria-busy');
+  if(area.isConnected)status.hidden=true;
+ }
 }
 function passwordResetForm(){const form=document.createElement('form');form.className='grid-form';form.innerHTML='<label>ID del estudiante<input name="id" type="number" min="1" required placeholder="Ejemplo: 21"></label><button class="primary">Generar clave temporal</button>';form.onsubmit=async e=>{e.preventDefault();try{const r=await api('students/'+form.elements.namedItem('id').value+'/reset-password',{method:'POST',body:'{}'});const pre=document.createElement('pre');pre.className='results';pre.textContent='Usuario: '+r.username+'\nClave temporal: '+r.temporary_password+'\nCopia esta contraseña ahora. No puede consultarse después.';form.parentElement.append(pre);msg('Clave restablecida')}catch(x){msg(x.message,true)}};return panel('Restablecimiento de contraseña estudiantil',form,'Las contraseñas actuales nunca se pueden visualizar; solo restablecer.')}
 async function action(path,data){try{const r=await api(path,{method:'POST',body:JSON.stringify(data)});await renderSection(active);if(r.temporary_password){const el=document.createElement('pre');el.className='results';el.textContent='Usuario: '+r.username+'\nClave temporal: '+r.temporary_password;$('#section').prepend(el)}else msg('Operación confirmada')}catch(x){msg(x.message,true)}}

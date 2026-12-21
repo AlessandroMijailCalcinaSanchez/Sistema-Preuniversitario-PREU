@@ -177,6 +177,7 @@ function getPublic(name) {
  function show(dialog){
   frontCarousel.setVisible(false);
   dialog.showModal();
+  dialog.scrollTop=0;
   dialog.querySelector('.pu-scroll').scrollTop=0;
  }
  function viewPlan(change={}){
@@ -294,7 +295,11 @@ function getPublic(name) {
  function toggleMenu(open){
   menu.setAttribute('aria-expanded',String(open));
   nav.classList.toggle('is-open',open);
+  menu.setAttribute('aria-label',open?'Cerrar menú':'Menú de navegación');
+  if(open)nav.scrollTop=0;
  }
+ const mobileNav=matchMedia('(max-width:970px)');
+ mobileNav.onchange=()=>toggleMenu(false);
  menu.onclick=()=>toggleMenu(!nav.classList.contains('is-open'));
  document.addEventListener('click',e=>{if(!menu.contains(e.target))toggleMenu(false)});
  document.addEventListener('focusin',e=>{if(!bar.contains(e.target))toggleMenu(false)});

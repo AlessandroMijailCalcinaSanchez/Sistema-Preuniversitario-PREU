@@ -295,7 +295,8 @@ async function cardSection(){
   image.onerror=()=>{note.textContent='No se pudo generar el carné completo. Puedes consultar el QR original.'};
   image.src=link.href;
   const original=document.createElement('a');original.href=data.qr_url;original.textContent='Abrir solo el QR';original.target='_blank';original.rel='noopener';
-  tools.append(pair(data.name,[data.code,data.site].join(' · ')),link,print,original,note);
+  const present=btn('Mostrar QR ampliado',()=>presentQR(data.qr_url,original),'primary');
+  tools.append(pair(data.name,[data.code,data.site].join(' · ')),present,link,print,original,note);
   if(student&&data.cycle)tools.append(pair(data.cycle,formatAcademicDate(data.start_date)+' – '+formatAcademicDate(data.end_date)));
   box.append(image,tools);area.append(panel('Mi carné digital',box,data.purpose||'Presenta el código QR en la entrada. La vigencia se comprueba al registrar la asistencia.'));
   if(student)area.append(await listPanel('Mi historial de asistencias','attendance'),await listPanel('Mis faltas','attendance/absences'));

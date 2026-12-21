@@ -330,7 +330,7 @@ function weeklyEditor(cycles,rooms,teachers){
 // Vista de referencia independiente de los ciclos y salones registrados.
 function levelTemplatePreview(){
  const root=document.createElement('div'), fields=document.createElement('div'), output=document.createElement('div');
- fields.className='grid-form';output.className='data-scroll';
+ fields.className='grid-form';output.className='schedule-view';
  function select(label,options){const l=lineText('label',label),s=document.createElement('select');for(const [v,t] of options)s.append(new Option(t,v));l.append(s);fields.append(l);return s;}
  const site=select('Sede',sitesForUser()),program=select('Nivel o programa',Object.keys(coursePlans).map(p=>[p,p])),level=select('Grado o área',[]),shift=select('Turno',[['COMPLETO','Completo'],['MAÑANA','Mañana'],['TARDE','Tarde']]);
  function draw(){
@@ -338,7 +338,10 @@ function levelTemplatePreview(){
   const table=document.createElement('table');table.className='confirmed-week';
   const header=table.createTHead().insertRow();for(const name of ['Hora',...weekDays.slice(0,5)])header.append(lineText('th',name));
   const body=table.createTBody();for(const b of blocks){if(b.start===recessFor(program.value).end)breakRow(body.insertRow(),6,program.value);const row=body.insertRow();row.append(lineText('th',period12(b.start,b.end)));for(let d=0;d<5;d++)row.insertCell().textContent=b.days.includes(d)?b.type+' · Por asignar':'—';}
-  output.replaceChildren(lineText('h3','Cursos de '+level.value),lineText('p',plan?.[1]||''),table);
+  const scroll=document.createElement('div');
+  scroll.className='data-scroll';
+  scroll.append(table);
+  output.replaceChildren(lineText('h3','Cursos de '+level.value),lineText('p',plan?.[1]||''),dayControls(table,5),scroll);
   if(!blocks.length)output.append(lineText('p','No hay bloques preestablecidos para este turno.'));
  }
  function changeProgram(){level.replaceChildren(...coursePlans[program.value].map(([name])=>new Option(name,name)));draw();}
