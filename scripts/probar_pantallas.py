@@ -173,6 +173,7 @@ with sync_playwright() as client:
         page.set_viewport_size(dict(width=360,height=780))
         page.locator('#more-menu').click()
         page.wait_for_selector('#sidebar.open')
+        check_contrast('#role-nav button.active')
         if role=='ADMINISTRADOR':
             preview('menu')
         page.keyboard.press('Escape')
@@ -211,6 +212,8 @@ with sync_playwright() as client:
             if role=='SECRETARÍA':
                 preview('centro-noche',1366,850)
             assert page.locator('body.dark').count()==1
+        page.set_viewport_size(dict(width=1366,height=850))
+        page.wait_for_selector('#role-nav button.active')
         check_contrast('#current-title','#role-nav button.active','#breadcrumb')
         routes=page.locator('#role-nav button').evaluate_all('buttons=>buttons.map(b=>b.dataset.label)')
         for i,route in enumerate(routes):

@@ -4,7 +4,8 @@ Sistema de gestión de la Academia Preuniversitaria PreU para Puno y Juliaca. In
 
 - [Guía de publicación en Railway](NUBE-RAILWAY.md)
 - [Instalación en Windows](LEEME_PRIMERO.md)
-- [Navegación por dispositivo y por rol en la RC8](documentacion/CAMBIOS-RC7.md)
+- [Colores, tema automático y tamaño de lectura en la RC8](documentacion/CAMBIOS-RC8.md)
+- [Navegación por dispositivo y por rol en la RC7](documentacion/CAMBIOS-RC7.md)
 
 ## Desarrollo
 

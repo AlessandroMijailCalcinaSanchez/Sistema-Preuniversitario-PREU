@@ -158,7 +158,7 @@
 #public-portal .pu-steps{counter-reset:stage;list-style:none;padding:0;margin-top:32px}
 .pu-steps li{position:relative;padding:3px 0 25px 62px;counter-increment:stage}
 .pu-steps li:last-child{padding-bottom:0}
-.pu-steps li:before{content:counter(stage);position:absolute;left:0;top:0;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--accent-soft);color:#412886;font-size:18px;font-weight:700}
+.pu-steps li:before{content:counter(stage);position:absolute;left:0;top:0;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent-ui);font-size:18px;font-weight:700}
 .pu-steps li:not(:last-child):after{content:'';position:absolute;top:49px;bottom:8px;left:20px;border-left:2px dashed var(--line)}
 #public-portal .pu-steps h3{font-size:19px}
 #public-portal .pu-steps p{margin-top:8px;font-size:15px;line-height:1.6;color:var(--pu-muted)}
@@ -449,7 +449,7 @@ html:has(.pu-modal[open]){overflow:hidden;scrollbar-gutter:stable}
  #public-portal:has(#print-sheet)>:not(#print-sheet){display:none!important}
  #public-portal:has(#print-sheet) .pu-modal::backdrop{background:transparent;backdrop-filter:none}
  #public-portal #print-sheet{page:preuProgram;display:block;color:#15172e;font-size:10pt}
- #public-portal #print-sheet h1{font-size:21pt;color:#2c1d6c}
+ #public-portal #print-sheet h1{font-size:21pt;color:#0b1f4d}
  #public-portal #print-sheet h2{font-size:16pt;margin:4pt 0 10pt}
  #public-portal #print-sheet h3{font-size:12pt;margin:10pt 0 4pt;break-after:avoid}
  #print-sheet :is(#plan-times,.print-plan-times)>div{padding:5pt 0}

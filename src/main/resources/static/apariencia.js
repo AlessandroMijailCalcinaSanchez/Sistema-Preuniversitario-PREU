@@ -6,6 +6,7 @@
  const sizeButtons=[...panel.querySelectorAll('[data-read]')];
  const note=document.getElementById('display-note');
  const meta=document.querySelector('meta[name="theme-color"]');
+ let fromMenu=false;
  let mode='auto',size='normal';
  function load(){
   try{
@@ -38,10 +39,13 @@
  for(const b of sizeButtons)b.onclick=()=>apply(mode,b.dataset.read);
  document.getElementById('reset-look').onclick=()=>apply('auto','normal');
  for(const button of document.querySelectorAll('button.appearance')){
-  button.onclick=()=>panel.showModal();
+  button.onclick=()=>{
+   fromMenu=!!button.closest("#pu-nav");
+   panel.showModal();
+  };
  }
  panel.addEventListener('close',()=>{
-  if(document.activeElement?.closest('#pu-nav')&&matchMedia('(max-width:970px)').matches)
+  if(fromMenu&&matchMedia('(max-width:970px)').matches)
    document.getElementById('pu-menu').focus();
  });
  system.addEventListener('change',render);

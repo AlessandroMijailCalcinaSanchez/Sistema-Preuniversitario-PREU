@@ -150,7 +150,7 @@ body #workspace,body.dark #workspace{
 #public-portal .pu-modal-head{background:var(--navy);border-bottom:3px solid var(--gold)}
 #public-portal .pu-tip{background:var(--warn-bg);color:var(--warn-ink)}
 #public-portal .pu-modal-foot{background:var(--surface)}
-#public-portal :is(input,select)::placeholder{color:var(--muted);opacity:1}
+#auth-screen input::placeholder,#section :is(input,textarea)::placeholder,#public-portal :is(input,select)::placeholder{color:var(--muted);opacity:1}
 body.dark #public-portal select{background-image:linear-gradient(45deg,transparent 50%,#bfd5f3 50%),linear-gradient(135deg,#bfd5f3 50%,transparent 50%);background-position:calc(100% - 17px) 52%,calc(100% - 12px) 52%;background-size:5px 5px}
 #public-portal #pu-nav .appearance,#auth-screen .appearance,#theme{
  display:inline-flex;align-items:center;justify-content:center;background:var(--soft);color:var(--ink);
