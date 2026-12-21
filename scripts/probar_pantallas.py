@@ -18,6 +18,11 @@ API = {
     'dashboard': dict(matriculas_validadas=124, estudiantes_activos=128),
     'academic-overview': dict(cycles=[],rooms=[],trend=[],areas=[]),
     'attendance/live': dict(day='2026-01-05',rows=[dict(room='A',room_id=1,student='Cuenta Ejemplo',code='P1',state='Puntual',shift='MAÑANA')]),
+    'accounts':[dict(username='usuario.ejemplo',person='Estudiante de prueba',role='ESTUDIANTE',site='PUNO',state='ACTIVO')],
+    'sites':[dict(code='PUNO',name='Puno')],
+    'backups':['SIGE-AUTO-2025-01-05'],
+    'attendance/tolerances':dict(minutos=5),
+    'roster':[dict(codigo='P001',apellidos='Ejemplo',nombres='Estudiante',sede='PUNO',turno='MAÑANA',ciclo='Verano',ciclo_id=1,modalidad='COAR',salon='A')],
     'cycles': [dict(**PROGRAM,id=1,name='Verano',status='ACTIVO')],
     'classrooms': [dict(**PROGRAM,id=1,active=1,name='A',shift='MAÑANA')],
     'schedules': [dict(**PROGRAM,cycle_id=1,classroom_id=1,weekday=0,cycle='Verano',
@@ -84,11 +89,17 @@ with sync_playwright() as client:
         else:
             route.fulfill(status=404,body='')
     page.route('https://preu.test/**',lambda route: route.fallback() if '/api/' in route.request.url else local(route))
+    def preview(name,width=390,height=844):
+        page.set_viewport_size(dict(width=width,height=height))
+        page.evaluate("window.scrollTo(0,0)")
+        page.screenshot(path='vistas/'+name+'.png',animations='disabled')
     page.goto('https://preu.test/')
     widths('Portada')
+    preview('portada')
     page.locator('#find-plan button').last.click()
     page.wait_for_selector('#program-modal[open]')
     widths('Programa')
+    preview('programa')
     page.keyboard.press('Escape')
     page.locator('.pu-login').click()
     page.wait_for_selector('#login-view')
@@ -99,15 +110,24 @@ with sync_playwright() as client:
         page.wait_for_selector('#workspace:not([hidden]) #section:not([aria-busy]) > *')
         assert 'No se pudo cargar' not in page.locator('#section').inner_text()
         widths(role)
+        if role=='ADMINISTRADOR':
+            preview('centro')
+            preview('escritorio',1366,768)
+        if role=='ESTUDIANTE':
+            preview('estudiante')
         page.set_viewport_size(dict(width=360,height=780))
         page.locator('#more-menu').click()
         page.wait_for_selector('#sidebar.open')
+        if role=='ADMINISTRADOR':
+            preview('menu')
         page.keyboard.press('Escape')
         assert page.locator('#more-menu').evaluate('b=>document.activeElement===b')
         if role in ['ADMINISTRADOR','SECRETARÍA']:
             page.locator('#quick-nav [data-label="Nueva matrícula"]').click()
             page.wait_for_selector('.enrollment-form')
             widths('Matrícula '+role)
+            if role=='ADMINISTRADOR':
+                preview('matricula')
             page.fill('input[name="first_name"]','Prueba')
             page.locator('.desk-tabs button').last.click()
             page.locator('.desk-tabs button').first.click()
@@ -119,6 +139,7 @@ with sync_playwright() as client:
                 page.locator('#quick-nav [data-label="Mi horario semanal"]').click()
                 page.wait_for_selector('.confirmed-week.day-only')
                 widths('Horario')
+                preview('horario')
             page.set_viewport_size(dict(width=390,height=844))
             page.locator('#quick-nav button').nth(3).click()
             page.wait_for_selector('.r6-id')
@@ -127,5 +148,17 @@ with sync_playwright() as client:
             page.wait_for_selector('.present-code[open]')
             widths('QR '+role)
             page.keyboard.press('Escape')
+        page.reload()
+        page.wait_for_selector('#workspace:not([hidden]) #section:not([aria-busy]) > *')
+        routes=page.locator('#role-nav button').all_text_contents()
+        for i,route in enumerate(routes):
+            page.locator('#role-nav button').nth(i).dispatch_event('click')
+            page.wait_for_selector('#section:not([aria-busy])',state='attached')
+            assert page.locator('#current-title').inner_text()==route
+            if 'No se pudo cargar este módulo' in page.locator('#section').inner_text():
+                failures.append((role,route,page.locator('#section').inner_text()[:150]))
+                print('REVISAR',failures[-1],flush=True)
+            widths(role+' / '+route)
+        print('OK',role,len(routes),'menús',flush=True)
     browser.close()
     assert not failures, failures

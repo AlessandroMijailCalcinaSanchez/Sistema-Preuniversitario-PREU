@@ -95,7 +95,7 @@
  .present-code img{display:block;width:min(80vw,calc(90dvh - 100px),540px);height:auto;aspect-ratio:1;margin:auto;image-rendering:pixelated}
  .present-code button{width:100%;margin-top:10px;min-height:44px}
  #section .data-scroll{overscroll-behavior-inline:contain;scrollbar-color:var(--stroke) transparent;max-width:100%}
- .record-set{min-width:0;width:100%;--row-layout:table-row;--body-layout:table-row-group;--key-layout:none;--head-clip:none;--head-pos:static;--table-layout:table;--cell-layout:table-cell;--frame:1px;--cell-limit:390px;--value-wrap:normal;--label-table:none;--label-cards:block}
+ .record-set{min-width:0;width:100%;--row-layout:table-row;--body-layout:table-row-group;--key-layout:none;--head-clip:none;--head-pos:static;--table-layout:table;--cell-layout:table-cell;--frame:1px;--cell-limit:390px;--value-wrap:normal;--label-table:none;--label-cards:block;--actions-empty:table-cell}
  .record-tools{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 0 10px;color:var(--muted);font-size:13px}
  .view-switch{background:var(--accent-soft);border:0;color:var(--accent-ui);font-size:14px;font-weight:700;border-radius:10px;padding:9px 14px;min-height:44px}
  .view-switch span:first-child{display:var(--label-table)}
@@ -114,15 +114,15 @@
  .record-set .record-key::first-letter{text-transform:uppercase}
  .record-set tbody td:first-child{background:var(--soft);font-weight:700}
  .record-set tbody td:last-child{border-bottom:none}
- .record-set tbody td.record-actions{display:block}
+ .record-set tbody td.record-actions{display:var(--cell-layout);grid-template-columns:minmax(0,1fr)}
  .record-actions .row-actions{flex-wrap:wrap;min-width:min(200px,100%);gap:8px}
  .record-actions .row-actions .micro-btn{min-height:42px;font-size:13px;flex:auto}
- .record-set tbody td.record-actions:has(.row-actions:empty){display:none}
+ .record-set tbody td.record-actions:has(.row-actions:empty){display:var(--actions-empty);padding-block:0}
  .record-set[data-view=cards]{
   --row-layout:grid;--body-layout:grid;--key-layout:block;--head-clip:inset(100%);--head-pos:absolute;
-  --table-layout:block;--cell-layout:grid;--frame:0px;--cell-limit:none;--label-table:block;--label-cards:none
+  --table-layout:block;--cell-layout:grid;--frame:0px;--cell-limit:none;--label-table:block;--label-cards:none;--actions-empty:none
  }
- .record-set[data-view=cards] thead{width:1px;height:1px;overflow:hidden}
+ .record-set[data-view=cards] thead{display:block;width:1px;height:1px;overflow:hidden}
  .record-set[data-view=cards] tbody tr{content-visibility:auto;contain-intrinsic-size:auto 350px}
  #section :is(.confirmed-week,.planner).day-only{table-layout:fixed;min-width:0}
  #section .confirmed-week.day-only thead th:first-child{width:112px}
@@ -199,9 +199,9 @@
 @media screen and (max-width:900px){
  .record-set:not([data-view=table]){
   --row-layout:grid;--body-layout:grid;--key-layout:block;--head-clip:inset(100%);--head-pos:absolute;
-  --table-layout:block;--cell-layout:grid;--frame:0px;--cell-limit:none;--label-table:block;--label-cards:none
+  --table-layout:block;--cell-layout:grid;--frame:0px;--cell-limit:none;--label-table:block;--label-cards:none;--actions-empty:none
  }
- .record-set:not([data-view=table]) thead{width:1px;height:1px;overflow:hidden}
+ .record-set:not([data-view=table]) thead{display:block;width:1px;height:1px;overflow:hidden}
  .record-set:not([data-view=table]) tbody tr{content-visibility:auto;contain-intrinsic-size:auto 350px}
 }
 @media screen and (max-width:700px){
