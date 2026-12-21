@@ -35,7 +35,9 @@ API = {
 
 def fixture(route):
     path = urlsplit(route.request.url).path[5:]
-    if path.endswith('.png'):
+    if path=='dashboard' and USER.get('role')=='ESTUDIANTE':
+        route.fulfill(json=dict(matriculas_validadas=1,simulacros_publicados=4,asistencias=27))
+    elif path.endswith('.png'):
         route.fulfill(path=RES/'static/logo.png')
     elif path=='me' and 'role' not in USER:
         route.fulfill(status=401,json={})
@@ -125,6 +127,7 @@ with sync_playwright() as client:
         if role in ['ADMINISTRADOR','SECRETARÍA']:
             page.locator('#quick-nav [data-label="Nueva matrícula"]').click()
             page.wait_for_selector('.enrollment-form')
+            assert '31/12/2099' in page.locator('#enrollment-period').inner_text()
             widths('Matrícula '+role)
             if role=='ADMINISTRADOR':
                 preview('matricula')
@@ -150,6 +153,9 @@ with sync_playwright() as client:
             page.keyboard.press('Escape')
         page.reload()
         page.wait_for_selector('#workspace:not([hidden]) #section:not([aria-busy]) > *')
+        if role in ('SECRETARÍA','DOCENTE'):
+            page.locator('#theme').click()
+            assert page.locator('body.dark').count()==1
         routes=page.locator('#role-nav button').evaluate_all('buttons=>buttons.map(b=>b.dataset.label)')
         for i,route in enumerate(routes):
             page.locator('#role-nav button').nth(i).dispatch_event('click')
@@ -159,6 +165,8 @@ with sync_playwright() as client:
                 failures.append((role,route,page.locator('#section').inner_text()[:150]))
                 print('REVISAR',failures[-1],flush=True)
             widths(role+' / '+route)
+        if page.locator('body.dark').count():
+            page.locator('#theme').click()
         print('OK',role,len(routes),'menús',flush=True)
     browser.close()
     assert not failures, failures

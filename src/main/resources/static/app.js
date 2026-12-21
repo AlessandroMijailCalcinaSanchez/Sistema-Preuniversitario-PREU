@@ -767,7 +767,10 @@ function panel(title,body,subtitle=''){const el=document.createElement('section'
 function placeholder(text){const d=document.createElement('div');d.className='hint';d.textContent=text;return d}
 function makeForm(title,fields,action,description=''){const fragment=document.createElement('div');fragment.className='grid-form';const form=document.createElement('form');form.className='grid-form';for(const f of fields){const label=document.createElement('label');label.textContent=f[1];let input;if(f[2]==='time'){input=timeSelect(f[4])}else if(f[2]&&Array.isArray(f[2])){input=document.createElement('select');for(const value of f[2]){const opt=document.createElement('option');opt.value=value[0];opt.textContent=value[1];input.append(opt)}}else if(f[2]==='textarea'){input=document.createElement('textarea');input.rows=4}else{input=document.createElement('input');input.type=f[2]||'text'}if(f[2]==='number'){input.step=f[0].endsWith('_soles')?'0.01':'1';if(f[0]==='rate_soles'){input.min='0';input.max='1000000';}}input.name=f[0];input.required=f[3]!==false;if(f[4]!==undefined)input.value=f[4];if(f[5])input.placeholder=f[5];label.append(input);form.append(label)}const submit=document.createElement('button');submit.className='primary';submit.textContent='Guardar';form.append(submit);form.onsubmit=async e=>{e.preventDefault();if(submit.disabled)return;const data=Object.fromEntries(new FormData(form));submit.disabled=true;try{const result=await action(data);await renderSection(active);if(result?.temporary_password){const out=panel('Credenciales nuevas — copiar ahora',document.createTextNode('Usuario: '+result.username+'\nContraseña inicial: '+result.temporary_password+'\nEsta contraseña no volverá a mostrarse.'));out.style.whiteSpace='pre-wrap';$('#section').prepend(out)}msg('Operación realizada.')}catch(x){msg(x.message,true)}finally{submit.disabled=false}};return panel(title,form,description)}
 const etiquetasInstitucionales={"rate_cents":"Pago por hora (S/)", "id": "Identificador", "code": "Código", "first_name": "Nombres", "last_name": "Apellidos", "phone": "Teléfono", "guardian": "Apoderado", "area": "Área", "site": "Sede", "created_at": "Fecha de registro", "professional_career": "Carrera", "target_university": "Universidad", "admission_area": "Área de admisión", "guardian_phone": "Teléfono del apoderado", "guardian_relationship": "Parentesco", "address": "Dirección", "birth_date": "Fecha de nacimiento", "education_level": "Nivel educativo", "academic_grade": "Grado", "graduation_school": "Colegio", "graduation_year": "Año de egreso", "enrollment_id": "Matrícula", "month_number": "Mes", "amount_cents": "Importe", "paid_cents": "Pagado", "scholarship": "Beca", "cycle": "Ciclo", "student_id": "Estudiante", "cycle_id": "Ciclo", "classroom_id": "Salón", "plan": "Plan", "fee_cents": "Tarifa", "enrollment_fee_cents": "Derecho de matrícula", "registration_balance_cents": "Saldo de matrícula", "status": "Estado", "created_by": "Registrado por", "validated_by": "Validado por", "validated_at": "Fecha de validación", "revoked": "Revocado", "created_role": "Rol de registro", "validation_note": "Observación", "display_status": "Estado", "student_code": "Código del estudiante", "shift": "Turno", "kind": "Concepto", "reference": "Referencia", "at": "Fecha y hora", "voided": "Anulado", "action": "Operación", "day": "Día", "state": "Estado", "delay_minutes": "Minutos de tardanza", "operator_id": "Responsable", "source": "Origen", "name": "Nombre", "modality": "Modalidad", "start_date": "Fecha de inicio", "end_date": "Fecha de fin", "cycle_group": "Grupo de ciclo", "capacity": "Capacidad", "active": "Activo", "level": "Nivel", "courses": "Cursos", "sites": "Sedes", "username": "Usuario", "role": "Rol", "teacher_id": "Docente", "course": "Curso", "start_time": "Hora de inicio", "end_time": "Hora de fin", "filename": "Archivo", "title": "Título", "description": "Descripción", "score": "Puntaje", "rank": "Puesto", "total": "Total", "month": "Mes", "category": "Categoría", "details": "Detalles", "target": "Registro", "requirements_dni": "DNI presentado", "requirements_photos": "Fotografías presentadas", "digital_photo": "Fotografía digital", "balance_cents": "Saldo", "review_status": "Estado de revisión", "updated_at": "Actualizado", "correct": "Correctas", "incorrect": "Incorrectas", "blank": "En blanco", "attendance": "Asistencia", "students": "Estudiantes", "payments": "Pagos", "enrollments": "Matrículas", "teachers": "Docentes", "classrooms": "Salones", "cycles": "Ciclos", "materials": "Materiales", "exams": "Simulacros"};
-function etiquetaInstitucional(k){return etiquetasInstitucionales[k]||k.replaceAll("_"," ");}
+function etiquetaInstitucional(k){
+ const labels={matricula:'Matrícula',importe_cents:'Importe',matriculas_validadas:'Matrículas validadas',simulacros_publicados:'Simulacros publicados'};
+ return etiquetasInstitucionales[k]||labels[k]||k.replace(/_cents$/,'').replaceAll('_',' ');
+}
 async function listPanel(title,endpoint,desc=''){const list=await api(endpoint);return panel(title,table(Array.isArray(list)?list:[]),desc)}
 function noModule(name){return panel('Módulo en proceso de migración',placeholder(name+' todavía no cuenta con todas las operaciones del sistema anterior. La navegación está reservada, pero no permite generar datos ficticios ni simular operaciones completadas.'))}
 const sitesForUser=()=>current.role==='ADMINISTRADOR'?[["PUNO","Puno"],["JULIACA","Juliaca"]]:[[current.site,current.site==='PUNO'?'Puno':'Juliaca']];
@@ -1006,11 +1009,19 @@ async function enrollmentsSection(area){
   if(shifts.length===1)controls.shift.value=shifts[0][0];
   refreshRooms();
  }
+ const cycleRange=lineText('small','');
+ cycleRange.className='cycle-period';
+ cycleRange.id='enrollment-period';
+ cycleRange.setAttribute('aria-live','polite');
+ controls.cycle_id.setAttribute('aria-describedby',cycleRange.id);
+ controls.cycle_id.closest('fieldset').append(cycleRange);
  const feeHint=document.createElement('div');
  feeHint.className='fee-hint';feeHint.setAttribute('aria-live','polite');
  controls.registration_soles.closest('fieldset').querySelector('legend').after(feeHint);
  function suggestFees(){
   const cycle=cycles.find(c=>String(c.id)===controls.cycle_id.value);
+  cycleRange.hidden=!cycle;
+  cycleRange.textContent=cycle?[cycle.name,cycle.modality,formatAcademicDate(cycle.start_date)+' al '+formatAcademicDate(cycle.end_date)].join(' · '):'';
   const prices=cycle?tuition(cycle.site,cycle.modality):[null,null,null];
   controls.registration_soles.value=prices[0]?.toFixed(2)??'';
   controls.monthly_soles.value=prices[1]?.toFixed(2)??'';
@@ -1025,7 +1036,7 @@ async function enrollmentsSection(area){
  controls.cycle_id.addEventListener('change',suggestFees);
  function refreshCycles(){
   const available=cycles.filter(item=>item.site===controls.site.value&&item.status==='ACTIVO'&&item.end_date>=limaDay());
-  setSelectOptions(controls.cycle_id,'Seleccionar ciclo',available.map(cycle=>[String(cycle.id),cycle.name+' · '+cycle.modality+' · Hasta '+formatAcademicDate(cycle.end_date)]));
+  setSelectOptions(controls.cycle_id,'Seleccionar ciclo',available.map(cycle=>[String(cycle.id),cycle.name+' · '+cycle.modality]));
   controls.cycle_id.disabled=available.length===0;
   if(available.length===1)controls.cycle_id.value=String(available[0].id);
   refreshShifts();suggestFees();
@@ -1538,11 +1549,21 @@ async function renderSection(name){
  try{
  if(name==='Centro de mando')return await commandCenter(area);
  if(name==='Inicio y vigencia'){
-  const data=await api('dashboard');const cards=document.createElement('div');cards.className='cards';
-  for(const [i,[k,v]] of Object.entries(data).filter(([key,value])=>typeof value==='number').entries()){
-   const el=document.createElement('div');el.className='metric';const glyph=document.createElement('span');glyph.className='metric-icon';glyph.textContent=['♢','▦','◉','◈','▤','◎'][i%6];
-   const label=document.createElement('small');label.textContent=etiquetaInstitucional(k).toUpperCase();const big=document.createElement('strong');big.textContent=v.toLocaleString('es-PE');el.append(glyph,label,big);cards.append(el)
-  }area.append(cards);
+  const data=await api('dashboard');
+  const cards=lineText('div','');
+  cards.className='cards student-summary';
+  for(const [key,label,target,detail] of [
+   ['matriculas_validadas','Matrículas','Mi información','Matrículas validadas'],
+   ['simulacros_publicados','Simulacros','Historial de notas','Simulacros publicados'],
+   ['asistencias','Asistencias','Mi carné digital QR','Ingresos registrados']
+  ]){
+   const tile=btn('',()=>showMenu(target),'metric');
+   tile.setAttribute('aria-label',detail+' · '+data[key]+' · Ver '+target);
+   tile.innerHTML=navIcons[target]||navIcons['Matriculados'];
+   tile.append(lineText('strong',Number(data[key]||0).toLocaleString('es-PE')),lineText('small',label));
+   cards.append(tile);
+  }
+  area.append(cards);
   const welcome=document.createElement('div');welcome.className='welcome-card';welcome.innerHTML='<small>ACADEMIA PREUNIVERSITARIA PREU</small><h2></h2><p>Especialistas en tu Ingreso · Sedes Puno y Juliaca</p>';
   welcome.querySelector('h2').textContent='Bienvenido, '+current.username;
   area.prepend(welcome);

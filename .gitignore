@@ -29,3 +29,6 @@
 *.p12
 *.jks
 *.pfx
+
+# Capturas de verificación en Chrome
+/vistas/

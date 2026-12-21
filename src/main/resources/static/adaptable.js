@@ -188,7 +188,7 @@ function table(rows){
  for(const row of rows){
   const record=document.createElement('tr');
   keys.forEach((key,index)=>{
-   const value=key.endsWith('_cents')?money(row[key]):displayTime(row[key]);
+   const value=key.endsWith('_cents')?money(row[key]):formatAcademicDate(displayTime(row[key]));
    const cell=document.createElement('td');
    const caption=lineText('span',labels[index]);
    caption.className='record-key';caption.setAttribute('aria-hidden','true');

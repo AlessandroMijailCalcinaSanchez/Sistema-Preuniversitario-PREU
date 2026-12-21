@@ -67,6 +67,16 @@
  #section{padding-top:0}
  #section :is(input,select,button,textarea,summary,fieldset,[tabindex],a){scroll-margin-block:calc(112px + var(--safe-t)) calc(26px + var(--dock) + var(--safe-b))}
  #section :is(.panel,.metric,.stat-box,.daily-stats){box-shadow:0 5px 22px #30265a08}
+ #workspace #section .student-summary{grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(6px,2vw,18px)}
+ #section .student-summary .metric{min-height:0;padding:clamp(12px,2vw,22px) 4px;align-items:center;gap:4px;color:var(--accent-ui);background:var(--surface)}
+ #section .student-summary .metric svg{width:22px;height:22px;stroke-width:1.8}
+ #section .student-summary .metric small{font-size:clamp(12px,3.3vw,15px);letter-spacing:0}
+ #section .student-summary .metric:hover{background:var(--accent-soft)}
+ #section .student-summary .metric:before{background:var(--accent-ui);height:3px}
+ #section .student-summary .metric:nth-child(2):before{background:#e9a029}
+ #section .student-summary .metric:last-child:before{background:#219683}
+ #section .welcome-card{background:linear-gradient(120deg,#211650,#5231a5);box-shadow:0 8px 20px #200e4510}
+ #section .welcome-card small{color:#ffdc83}
  #section .panel h2{font-size:clamp(18px,1.5vw,22px);line-height:1.3;letter-spacing:-.026em}
  #section .panel .subhead{font-size:14px;line-height:1.5}
  #section .panel h2:before{background:#f4b329}
@@ -77,6 +87,7 @@
  #section .enrollment-form fieldset{border-radius:15px;padding:18px}
  #section .enrollment-form fieldset:focus{outline:2px solid var(--focus)}
  #section .section-jump{display:block;width:min(100%,390px);margin:16px 0 24px}
+ #section .cycle-period{display:block;margin-top:14px;padding:10px 12px;border-radius:10px;background:var(--accent-soft);color:var(--accent-ui);font-size:14px;font-weight:700;line-height:1.5}
  #section .desk-tabs button[aria-pressed=true],#section .day-tab[aria-pressed=true]{background:#50319c;color:white}
  #section :is(.desk-tabs button,.day-tab,.r6-tools button,.campus-shortcuts button,.outline,.primary,.desk-pager button){min-height:44px}
  #section :is(button,a,select,input,textarea,video){max-width:100%}
@@ -262,6 +273,7 @@
  #public-portal .pu-filters button{padding-inline:8px}
  #section .schedule-tools{grid-template-columns:minmax(0,1fr)}
  #section .day-picker{display:grid;grid-template-columns:repeat(auto-fit,minmax(44px,1fr))}
+ #section .day-picker[data-days="5"]{grid-template-columns:repeat(5,minmax(0,1fr))}
  #section .day-tab:first-child{grid-column:1/-1}
  #section .desk-tabs button{flex:1 1 110px}
  #section .grid-form .primary{width:100%}

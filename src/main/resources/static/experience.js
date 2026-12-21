@@ -41,6 +41,7 @@ function breakRow(row,columns,program){
 function dayControls(table,count){
  const bar=document.createElement('div');
  bar.className='day-picker';
+ bar.dataset.days=String(count);
  function show(index){
   for(const row of table.rows){
    if(row.cells.length===1){row.cells[0].colSpan=index?2:count+1;continue}
