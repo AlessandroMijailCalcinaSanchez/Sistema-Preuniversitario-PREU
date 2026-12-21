@@ -23,8 +23,8 @@ function filterNavigation(term){
 const menuSearch=document.querySelector('#menu-search');
 menuSearch.oninput=()=>filterNavigation(menuSearch.value);
 menuSearch.onkeydown=event=>{
- if(event.key==='Escape'){event.stopPropagation();filterNavigation('')}
- if(event.key==='Enter')document.querySelector('#role-nav button:not([hidden])')?.click();
+ if(event.key==='Escape'&&menuSearch.value){event.preventDefault();event.stopPropagation();filterNavigation('')}
+ if(event.key==='Enter'&&!event.isComposing)document.querySelector('#role-nav button:not([hidden])')?.click();
 };
 
 function breakRow(row,columns,program){
@@ -50,12 +50,18 @@ function dayControls(table,count){
   Array.from(bar.children).forEach((child,i)=>child.setAttribute('aria-pressed',String(i===index)));
  }
  ['Semana',...weekDays.slice(0,count)].forEach((name,i)=>{
-  const button=btn(i?name.slice(0,3):name,()=>show(i),'day-tab');
+  const button=btn(i?name.slice(0,3):name,()=>{bar.dataset.manual='yes';show(i)},'day-tab');
   button.setAttribute('aria-label',name);
   bar.append(button);
  });
  const today=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].indexOf(new Date().toLocaleDateString('en-US',{timeZone:'America/Lima',weekday:'short'}))+1;
- show(matchMedia('(max-width:760px)').matches?(today<=count?today:1):0);
+ const autoDay=()=>show(today>=1&&today<=count?today:1);
+ if(matchMedia('(max-width:960px)').matches)autoDay();else show(0);
+ // Un cambio de orientación conserva el día elegido y todos los campos editados.
+ bar.onLayoutChange=compact=>{
+  if(bar.dataset.manual)return;
+  if(compact)autoDay();else show(0);
+ };
  return bar;
 }
 
