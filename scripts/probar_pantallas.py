@@ -150,11 +150,11 @@ with sync_playwright() as client:
             page.keyboard.press('Escape')
         page.reload()
         page.wait_for_selector('#workspace:not([hidden]) #section:not([aria-busy]) > *')
-        routes=page.locator('#role-nav button').all_text_contents()
+        routes=page.locator('#role-nav button').evaluate_all('buttons=>buttons.map(b=>b.dataset.label)')
         for i,route in enumerate(routes):
             page.locator('#role-nav button').nth(i).dispatch_event('click')
             page.wait_for_selector('#section:not([aria-busy])',state='attached')
-            assert page.locator('#current-title').inner_text()==route
+            assert page.locator('#current-title').inner_text()==route, (role,i,route,page.locator('#current-title').inner_text())
             if 'No se pudo cargar este módulo' in page.locator('#section').inner_text():
                 failures.append((role,route,page.locator('#section').inner_text()[:150]))
                 print('REVISAR',failures[-1],flush=True)
