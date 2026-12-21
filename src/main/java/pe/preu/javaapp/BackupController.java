@@ -61,7 +61,12 @@ public class BackupController {
 
     @PostMapping
     public Map<String,String> create(HttpServletRequest req) throws Exception {
-        var u=admin(req,true);String name=DataMaintenance.manualSnapshot();
+        var u=admin(req,true);
+        String name;
+        try {name=DataMaintenance.manualSnapshot();}
+        catch(FileSystemException e) {
+            throw new ApiProblem(HttpStatus.INSUFFICIENT_STORAGE,"No se pudo guardar la copia. Comprueba los permisos y deja 32 MiB libres además del tamaño de los datos.");
+        }
         AuditTrail.record(db,u,"","CREAR_RESPALDO",name,"Verificado");
         return Map.of("name",name);
     }
@@ -72,6 +77,7 @@ public class BackupController {
         if(selected==null)throw new ApiProblem(HttpStatus.BAD_REQUEST,"Selecciona una copia existente.");
         try{DataMaintenance.check(selected);}
         catch(Exception ex){
+            automatic.failedCheck(selected.getFileName().toString());
             AuditTrail.record(db,u,"","RESPALDO_CON_ERRORES",p.get("name"),"");
             throw new ApiProblem(HttpStatus.CONFLICT,"Falló la comprobación de integridad. Conserva las demás copias.");
         }

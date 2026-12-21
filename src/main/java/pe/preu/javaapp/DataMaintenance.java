@@ -86,6 +86,7 @@ final class DataMaintenance {
         if (!root.equals(parent)) throw new IOException("Ruta de respaldo no válida.");
         Path destination = root.resolve(AUTOMATIC_PREFIX + day);
         if (Files.exists(destination, LinkOption.NOFOLLOW_LINKS)) {
+            if (!Files.isDirectory(destination,LinkOption.NOFOLLOW_LINKS)) throw new IOException("Copia automática inválida.");
             check(destination);
             return;
         }
@@ -107,7 +108,26 @@ final class DataMaintenance {
         return destination.getFileName().toString();
     }
 
+    // Estimación conservadora. No eliminar copias anteriores para hacer sitio.
+    static void requireSpace(Path data,long free) throws IOException {
+        final long reserve=32L*1024*1024;
+        long[] needed={reserve};
+        Files.walkFileTree(data,new SimpleFileVisitor<>() {
+            @Override public FileVisitResult preVisitDirectory(Path dir,BasicFileAttributes attrs) {
+                return dir.equals(data.resolve(VolumeStorage.LEGACY_BACKUPS))?
+                    FileVisitResult.SKIP_SUBTREE:FileVisitResult.CONTINUE;
+            }
+            @Override public FileVisitResult visitFile(Path file,BasicFileAttributes attrs) throws IOException {
+                needed[0]+=attrs.size()+4096;
+                if (needed[0]>free) throw new java.nio.file.FileSystemException(null,null,
+                        "No hay espacio para el respaldo y la reserva de 32 MiB.");
+                return FileVisitResult.CONTINUE;
+            }
+        });
+    }
+
     private static void snapshot(Path data,Path root,Path destination) throws IOException, SQLException {
+        requireSpace(data,Files.getFileStore(root).getUsableSpace());
         Path staging = Files.createTempDirectory(root, ".sige-automatico-");
         try {
             var properties = new java.util.Properties();

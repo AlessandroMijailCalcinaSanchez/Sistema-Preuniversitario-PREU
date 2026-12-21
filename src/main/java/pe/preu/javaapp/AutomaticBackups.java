@@ -28,6 +28,13 @@ final class AutomaticBackups {
         return DataMaintenance.todayInLima().equals(completedDay)?"verified":"pending";
     }
 
+    void failedCheck(String name) {
+        if (name.equals("SIGE-AUTO-"+DataMaintenance.todayInLima())) {
+            failed = true;
+            completedDay = null;
+        }
+    }
+
     @TransactionalEventListener
     void onInstalled(Installed event) {
         if (worker!=null && !worker.isShutdown()) worker.execute(this::backupToday);

@@ -2,6 +2,7 @@
 
 Sistema de gestión de la Academia Preuniversitaria PreU para Puno y Juliaca. Incluye portada, gestión de ciclos y matrículas, asistencia QR, pagos, biblioteca y simulacros.
 
+- [Protección de datos y recuperación en RC9](documentacion/CAMBIOS-RC9.md)
 - [Guía de publicación en Railway](NUBE-RAILWAY.md)
 - [Instalación en Windows](LEEME_PRIMERO.md)
 - [Colores, tema automático y tamaño de lectura en la RC8](documentacion/CAMBIOS-RC8.md)

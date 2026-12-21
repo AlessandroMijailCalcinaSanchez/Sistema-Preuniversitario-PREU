@@ -2,6 +2,8 @@
 
 La edición para GitHub contiene el código fuente y la guía de los cinco roles. Al iniciar desde el repositorio se genera el ejecutable con Maven. Funciona con Java 21, Spring Boot y SQLite.
 
+Consulta [Protección de datos y recuperación](documentacion/CAMBIOS-RC9.md) antes de trasladar tu instalación.
+
 En la RC8 puedes [cambiar el tema y el tamaño del texto](documentacion/CAMBIOS-RC8.md) desde el botón de medio círculo.
 
 Consulta [la guía de navegación](documentacion/CAMBIOS-RC7.md) para ver los accesos rápidos. Abre **documentacion/Guia-PreU-RC6.html** en tu navegador para buscar una función o ver ejemplos de los tres carnés. Puedes consultarla sin conexión y sin iniciar el servidor.
