@@ -13,13 +13,16 @@ import org.springframework.web.bind.annotation.*;
 public class BackupController {
     private final JdbcTemplate db;
     private final AuthService auth;
-    BackupController(JdbcTemplate db,AuthService auth){this.db=db;this.auth=auth;}
+    private final AutomaticBackups automatic;
+    BackupController(JdbcTemplate db,AuthService auth,AutomaticBackups automatic){
+        this.db=db;this.auth=auth;this.automatic=automatic;
+    }
     private Map<String,Object> admin(HttpServletRequest req,boolean write){
         var u=auth.current(req,write);AuthService.role(u,AccessRules.ADMIN);return u;
     }
     private static Map<String,Path> available() throws IOException {
         Map<String,Path> out=new TreeMap<>(Comparator.reverseOrder());
-        Path root=DataFolderLock.directory().resolveSibling("respaldos");
+        Path root=VolumeStorage.backups(DataFolderLock.directory());
         if(Files.isSymbolicLink(root))return out;
         for(Path dir:List.of(root,root.resolve("automaticos"))){
             if(!Files.isDirectory(dir,LinkOption.NOFOLLOW_LINKS))continue;
@@ -35,6 +38,27 @@ public class BackupController {
     public Set<String> list(HttpServletRequest req) throws IOException {
         admin(req,false);return available().keySet();
     }
+    @GetMapping("/status")
+    public Map<String,Object> status(HttpServletRequest req) throws IOException {
+        admin(req,false);
+        Path data=DataFolderLock.directory();
+        var store=Files.getFileStore(data);
+        long free=store.getUsableSpace(),total=store.getTotalSpace();
+        var copies=new ArrayList<Map<String,Object>>();
+        for (var entry:available().entrySet()){
+            String name=entry.getKey();
+            copies.add(Map.of("name",name,"automatic",name.startsWith("SIGE-AUTO-"),
+                    "created",Files.getLastModifiedTime(entry.getValue(),LinkOption.NOFOLLOW_LINKS).toMillis()));
+        }
+        copies.sort(Comparator.comparingLong((Map<String,Object> row)->(Long)row.get("created")).reversed());
+        String storage=VolumeStorage.railway()?(VolumeStorage.mounted(data)?"railway":"unconfirmed"):"local";
+        String state=automatic.state();
+        if ("verified".equals(state) && copies.stream().noneMatch(r->r.get("name").equals("SIGE-AUTO-"+DataMaintenance.todayInLima())))
+            state="missing";
+        return Map.of("storage",storage,"automatic",state,"free",free,"total",total,
+                "low",free<Math.max(total/10,32L*1024*1024),"copies",copies);
+    }
+
     @PostMapping
     public Map<String,String> create(HttpServletRequest req) throws Exception {
         var u=admin(req,true);String name=DataMaintenance.manualSnapshot();

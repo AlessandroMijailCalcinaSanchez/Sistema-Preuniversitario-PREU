@@ -1,5 +1,6 @@
 #!/bin/sh
 set -eu
+umask 077
 
 # El servidor usa PREU_JAVA_PORT. En Railway debe coincidir con el puerto del servicio.
 export PREU_JAVA_PORT="${PORT:-${PREU_JAVA_PORT:-8081}}"
@@ -19,14 +20,5 @@ if [ -z "${PREU_DATA_DIR:-}" ]; then
 fi
 export PREU_DATA_DIR
 
-if [ -n "${RAILWAY_SERVICE_ID:-}" ]; then
-  if [ -z "$mount" ]; then
-    echo "SIGE PreU: falta el volumen persistente de Railway. El almacenamiento del contenedor es temporal." >&2
-  else
-    case "$PREU_DATA_DIR" in
-      "$mount"|"$mount/"*) ;;
-      *) echo "SIGE PreU: PREU_DATA_DIR queda fuera del volumen. Verifica la ruta de datos original." >&2 ;;
-    esac
-  fi
-fi
+# VolumeStorage verifica el montaje real antes de abrir SQLite.
 exec java -Djava.awt.headless=true -jar /app/sige.jar

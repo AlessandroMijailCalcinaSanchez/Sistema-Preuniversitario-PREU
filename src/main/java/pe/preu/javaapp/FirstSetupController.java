@@ -19,7 +19,10 @@ public class FirstSetupController {
     private final boolean cloud="1".equals(System.getenv("PREU_HTTPS")) || "0.0.0.0".equals(System.getenv("PREU_BIND_ADDRESS"));
     private boolean tokenEnabled(){return cloud && "1".equals(System.getenv("PREU_HTTPS")) && token!=null && token.matches("[a-fA-F0-9]{64}");}
     static boolean matchesToken(String expected,String supplied){return expected!=null && expected.matches("[a-fA-F0-9]{64}") && supplied!=null && java.security.MessageDigest.isEqual(expected.getBytes(java.nio.charset.StandardCharsets.UTF_8),supplied.getBytes(java.nio.charset.StandardCharsets.UTF_8));}
-    FirstSetupController(JdbcTemplate db){this.db=db;}
+    private final org.springframework.context.ApplicationEventPublisher events;
+    FirstSetupController(JdbcTemplate db, org.springframework.context.ApplicationEventPublisher events){
+        this.db=db; this.events=events;
+    }
     @GetMapping("/status")
     public Map<String,Object> status(HttpServletRequest req){
         boolean available=totalUsers()==0;
@@ -51,6 +54,7 @@ public class FirstSetupController {
         Long id=db.queryForObject("SELECT id FROM users WHERE username=?",Long.class,username);
         AuditTrail.record(db,Map.of("id",id,"username",username,"role",AccessRules.ADMIN),null,
                 "CONFIGURACION_INICIAL","usuario:"+id,"Creación del primer Administrador General");
+        events.publishEvent(new AutomaticBackups.Installed());
         return Map.of("ok",true,"message","Administrador creado por el operador. Ahora inicia sesión.");
     }
 }

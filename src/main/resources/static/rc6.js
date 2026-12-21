@@ -91,26 +91,72 @@ function staffEditor(row,refresh,dialog){
  box.append(form);return box;
 }
 async function backupSection(area){
- const box=r6Box('r6-stack'),status=lineText('p',''),list=r6Box();
+ const box=r6Box('r6-stack backup-center'),status=lineText('p',''),list=r6Box(),summary=r6Box('backup-summary');
  status.setAttribute('role','status');
- const create=btn('Crear y verificar copia',()=>check(),'primary');
- const reload=btn('Actualizar lista',()=>load().catch(e=>status.textContent=e.message));
+ const create=btn('Crear y verificar copia',()=>run('create'),'primary');
+ const reload=btn('Actualizar',()=>run('refresh'));
  const bar=r6Box('r6-tools');bar.append(create,reload);
+ const date=new Intl.DateTimeFormat('es-PE',{dateStyle:'medium',timeStyle:'short',timeZone:'America/Lima'});
+ function size(bytes){
+  const gb=bytes>=1073741824;
+  return (bytes/(gb?1073741824:1048576)).toLocaleString('es-PE',{maximumFractionDigits:1})+(gb?' GiB':' MiB');
+ }
+ function item(title,value,note,tone='neutral'){
+  const card=r6Box('backup-item');card.dataset.tone=tone;
+  card.append(lineText('span',title),lineText('strong',value),lineText('small',note));
+  return card;
+ }
+ let busy=false;
  async function load(){
-  const names=await api('backups');
-  list.replaceChildren(actionTable(names.map(n=>({Archivo:n,Tipo:n.startsWith('SIGE-AUTO-')?'Automático':'Manual'})),
-   [{label:'Verificar',click:r=>check(r.Archivo)}]));
+  const result=await api('backups/status');
+  const {copies,storage,free,total,low,automatic}=result;
+  const host=storage==='railway'?item('Almacenamiento','Volumen conectado','Datos y copias en Railway.','ok'):
+    storage==='local'?item('Almacenamiento','Disco del servidor','Comprueba que el disco conserve los datos al actualizar.'):
+    item('Almacenamiento','Revisar volumen','Comprueba la conexión antes de reiniciar.','bad');
+  const states={
+   verified:['Verificada hoy','Se conservan hasta 90 días.','ok'],
+   pending:['Pendiente','El servidor revisa las copias cada hora.','warn'],
+   missing:['No disponible','Falta la copia de hoy. Crea una copia manual.','bad'],
+   disabled:['Desactivada','Crea una copia manual antes de actualizar.','warn'],
+   error:['Falló la copia','Revisa el almacenamiento. Se reintentará en una hora.','bad']
+  };
+  const disk=item('Espacio libre',size(free),low?'Queda poco espacio. Revisa el disco antes de crear más copias.':'De '+size(total)+' en el disco de datos.',low?'warn':'neutral');
+  if(total>0){
+   const meter=document.createElement('progress');meter.max=total;meter.value=total-free;
+   meter.setAttribute('aria-label','Espacio ocupado');disk.append(meter);
+  }
+  summary.replaceChildren(host,item('Copia automática',...states[automatic]),disk);
+  list.replaceChildren();
+  if(!copies.length){
+   list.append(lineText('p','Aún no hay copias guardadas. Pulsa «Crear y verificar copia» para guardar la primera.'));
+   return;
+  }
+  const rows=copies.map(c=>({Fecha:date.format(c.created),Tipo:c.automatic?'Automática':'Manual',Archivo:c.name}));
+  list.append(lineText('h3','Historial de copias'),lineText('p','Más reciente primero · Hora de Lima'),
+   actionTable(rows,[{label:'Verificar',click:r=>run('verify',r.Archivo)}]));
  }
- async function check(name){
-  if(create.disabled)return;
-  create.disabled=reload.disabled=true;status.textContent=name?'Comprobando integridad…':'Creando copia de los datos y archivos…';
+ async function run(action,name){
+  if(busy)return;
+  busy=true;create.disabled=reload.disabled=true;
+  box.setAttribute('aria-busy','true');
+  status.textContent=action==='verify'?'Comprobando integridad…':action==='create'?'Guardando la base y los archivos…':'Actualizando…';
   try{
-   const result=await formAPI(name?'backups/verify':'backups')(name?{name}:{});
-   status.textContent='Copia verificada · '+(name||result.name);await load();
-  }catch(e){status.textContent=e.message}finally{create.disabled=reload.disabled=false}
+   let message='';
+   if(action==='create'){
+    const result=await formAPI('backups')({});
+    message='Copia creada y verificada · '+result.name;
+   }else if(action==='verify'){
+    await formAPI('backups/verify')({name});
+    message='Integridad comprobada · '+name;
+   }
+   try{await load();status.textContent=message}
+   catch(e){summary.replaceChildren();list.replaceChildren();status.textContent=message+' No se pudo actualizar el estado. '+e.message}
+  }catch(e){status.textContent=e.message}
+  finally{busy=false;create.disabled=reload.disabled=false;box.setAttribute('aria-busy','false')}
  }
- box.append(bar,status,list,lineText('p','Las copias se guardan en la carpeta respaldos del servidor. Para restaurar, detén la aplicación y usa el asistente de restauración de Windows.'));
- area.append(panel('Copias de seguridad',box,'El respaldo incluye la base, las fotos, los materiales y la clave de firma QR. Consérvalo en un lugar privado.'));await load();
+ box.append(summary,bar,status,list,lineText('p','Guarda también una copia privada fuera del servidor. Si pierdes el disco, puedes perder los datos y sus respaldos. Las copias manuales se conservan hasta que las retires.'));
+ area.append(panel('Protección de datos',box,'Cada copia incluye la base, las fotos, los documentos y la clave QR. Solo el administrador puede gestionar los respaldos.'));
+ await run('refresh');
 }
 async function scholarshipsSection(area){
  const rows=await api('scholarships'),box=r6Box('r6-stack'),list=r6Box(),editor=r6Box(),bar=r6Box('r6-tools');
