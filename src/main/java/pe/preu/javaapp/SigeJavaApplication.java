@@ -18,6 +18,7 @@ public class SigeJavaApplication {
             return;
         }
         // El bloqueo pertenece al proceso y se libera cuando termina la JVM.
+        VolumeStorage.prepare();
         var data = DataFolderLock.directory();
         runningLock = DataFolderLock.acquire(data);
         try {

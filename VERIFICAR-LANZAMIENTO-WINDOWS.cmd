@@ -1,9 +1,9 @@
 @echo off
 setlocal
 cd /d "%~dp0"
-title SIGE PreU 1.0 RC8 - Pruebas Java 21
+title SIGE PreU 1.0 RC9 - Pruebas Java 21
 echo.
-echo SIGE PreU 1.0 RC8 - Compilacion y pruebas Maven
+echo SIGE PreU 1.0 RC9 - Compilacion y pruebas Maven
 call "%~dp0mvnw.cmd" clean verify
 if errorlevel 1 (
   echo.
@@ -12,13 +12,13 @@ if errorlevel 1 (
   pause
   exit /b 1
 )
-if not exist "%~dp0target\sige-preu-java-1.0.0-RC8.jar" (
+if not exist "%~dp0target\sige-preu-java-1.0.0-RC9.jar" (
   echo ERROR: Maven no genero el JAR esperado.
   pause
   exit /b 1
 )
 echo.
-echo OK: Pruebas Maven y paquete Java 1.0 RC8 finalizados.
+echo OK: Pruebas Maven y paquete Java 1.0 RC9 finalizados.
 echo Abre INICIAR-JAVA-WINDOWS.cmd para utilizar el sistema.
 pause
 exit /b 0

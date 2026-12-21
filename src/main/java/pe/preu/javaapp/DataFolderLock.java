@@ -29,7 +29,7 @@ final class DataFolderLock implements AutoCloseable {
     }
 
     static DataFolderLock acquire(Path data) throws IOException {
-        Path marker = data.resolveSibling("." + data.getFileName() + ".sige.lock");
+        Path marker = VolumeStorage.lockFile(data);
         FileChannel channel = FileChannel.open(marker, StandardOpenOption.CREATE, StandardOpenOption.WRITE);
         try {
             FileLock lock = channel.tryLock();

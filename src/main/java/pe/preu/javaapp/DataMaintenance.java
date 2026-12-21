@@ -76,22 +76,18 @@ final class DataMaintenance {
         }
     }
 
-    static void automaticBackup(Path data, LocalDate day) throws IOException, SQLException {
+    static synchronized void automaticBackup(Path data, LocalDate day) throws IOException, SQLException {
         requireReady(data);
         validateFiles(data);
-        Path parent = data.resolveSibling("respaldos").resolve("automaticos");
-        if (parent.startsWith(data)) throw new IOException("La carpeta de respaldos debe estar fuera de los datos.");
+        Path parent = VolumeStorage.backups(data).resolve("automaticos");
+
         Files.createDirectories(parent);
         Path root = parent.toRealPath();
-        if (root.startsWith(data)) throw new IOException("La carpeta de respaldos debe estar fuera de los datos.");
+        if (!root.equals(parent)) throw new IOException("Ruta de respaldo no válida.");
         Path destination = root.resolve(AUTOMATIC_PREFIX + day);
         if (Files.exists(destination, LinkOption.NOFOLLOW_LINKS)) {
-            // Una copia publicada solo existe después de pasar la validación.
-            // El nombre no basta si falta el manifiesto o la base.
-            validateFiles(destination);
-            if (!Files.isRegularFile(destination.resolve(MANIFEST), LinkOption.NOFOLLOW_LINKS)) {
-                throw new IOException("La copia automática de hoy requiere revisión.");
-            }
+            if (!Files.isDirectory(destination,LinkOption.NOFOLLOW_LINKS)) throw new IOException("Copia automática inválida.");
+            check(destination);
             return;
         }
 
@@ -103,16 +99,35 @@ final class DataMaintenance {
         Path data=DataFolderLock.directory().toRealPath();
         requireReady(data);
         validateFiles(data);
-        Path parent=data.resolveSibling("respaldos");
+        Path parent=VolumeStorage.backups(data);
         Files.createDirectories(parent);
         Path root=parent.toRealPath();
-        if(root.startsWith(data)||Files.isSymbolicLink(parent))throw new IOException("Carpeta de copias inválida.");
+        if(!root.equals(parent))throw new IOException("Carpeta de copias inválida.");
         Path destination=root.resolve("SIGE-PreU-"+suffix());
         snapshot(data,root,destination);
         return destination.getFileName().toString();
     }
 
+    // Estimación conservadora. No eliminar copias anteriores para hacer sitio.
+    static void requireSpace(Path data,long free) throws IOException {
+        final long reserve=32L*1024*1024;
+        long[] needed={reserve};
+        Files.walkFileTree(data,new SimpleFileVisitor<>() {
+            @Override public FileVisitResult preVisitDirectory(Path dir,BasicFileAttributes attrs) {
+                return dir.equals(data.resolve(VolumeStorage.LEGACY_BACKUPS))?
+                    FileVisitResult.SKIP_SUBTREE:FileVisitResult.CONTINUE;
+            }
+            @Override public FileVisitResult visitFile(Path file,BasicFileAttributes attrs) throws IOException {
+                needed[0]+=attrs.size()+4096;
+                if (needed[0]>free) throw new java.nio.file.FileSystemException(null,null,
+                        "No hay espacio para el respaldo y la reserva de 32 MiB.");
+                return FileVisitResult.CONTINUE;
+            }
+        });
+    }
+
     private static void snapshot(Path data,Path root,Path destination) throws IOException, SQLException {
+        requireSpace(data,Files.getFileStore(root).getUsableSpace());
         Path staging = Files.createTempDirectory(root, ".sige-automatico-");
         try {
             var properties = new java.util.Properties();
@@ -220,7 +235,7 @@ final class DataMaintenance {
     }
 
     private static String suffix() {
-        return LocalDateTime.now().format(STAMP) + "-" + UUID.randomUUID().toString().substring(0, 8);
+        return LocalDateTime.now(LIMA).format(STAMP) + "-" + UUID.randomUUID().toString().substring(0, 8);
     }
 
     static void check(Path directory) throws IOException, SQLException {
@@ -275,6 +290,7 @@ final class DataMaintenance {
     private static void copy(Path source, Path target, boolean dataFolder, boolean databaseAlreadyCopied) throws IOException {
         Files.walkFileTree(source, new SimpleFileVisitor<>() {
             @Override public FileVisitResult preVisitDirectory(Path dir,BasicFileAttributes attrs) throws IOException {
+                if (dataFolder && dir.equals(source.resolve(VolumeStorage.LEGACY_BACKUPS))) return FileVisitResult.SKIP_SUBTREE;
                 if (!dir.equals(source)) Files.createDirectory(target.resolve(source.relativize(dir)));
                 return FileVisitResult.CONTINUE;
             }
@@ -283,7 +299,7 @@ final class DataMaintenance {
                 Path relative = source.relativize(file);
                 String name = relative.toString();
                 if (!attrs.isRegularFile()) throw new IOException("El respaldo admite únicamente archivos regulares: " + relative);
-                if (dataFolder && (name.equals(DATABASE + "-shm") || name.equals(MANIFEST))) return FileVisitResult.CONTINUE;
+                if (dataFolder && (name.equals(".sige.lock") || name.equals(VolumeStorage.MARKER) || name.equals(DATABASE + "-shm") || name.equals(MANIFEST))) return FileVisitResult.CONTINUE;
                 if (databaseAlreadyCopied && (name.equals(DATABASE) || name.equals(DATABASE + "-wal")
                         || name.equals(DATABASE + "-journal"))) return FileVisitResult.CONTINUE;
                 Files.copy(file, target.resolve(relative));

@@ -232,3 +232,20 @@ body:not([data-read=normal]) #section .stat-title{flex-wrap:wrap}
 @media(forced-colors:active){
  #workspace [aria-current=page],button[aria-pressed=true],#pu-nav a[aria-current]{outline:2px solid Highlight;outline-offset:-3px}
 }
+
+/* Protección de datos */
+#section .backup-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));gap:12px}
+#section .backup-item{display:flex;flex-direction:column;gap:7px;background:var(--soft);border:1px solid var(--line);padding:16px;border-radius:14px;min-width:0}
+#section .backup-item span{font-weight:700;color:var(--muted);font-size:calc(13px * var(--scale))}
+#section .backup-item strong{color:var(--ink);font-size:calc(18px * var(--scale));line-height:1.3;overflow-wrap:anywhere}
+#section .backup-item small{color:var(--muted);font-size:calc(14px * var(--scale));line-height:1.45}
+#section .backup-item[data-tone=ok] strong{color:var(--ok-ink)}
+#section .backup-item[data-tone=warn]{background:var(--warn-bg)}
+#section .backup-item[data-tone=bad]{background:var(--bad-bg)}
+#section .backup-item[data-tone=warn] :is(span,strong,small){color:var(--warn-ink)}
+#section .backup-item[data-tone=bad] :is(span,strong,small){color:var(--bad-ink)}
+#section .backup-item progress{margin-top:auto;height:8px}
+#section .backup-center [role=status]{overflow-wrap:anywhere;color:var(--ink);background:var(--accent-soft);padding:12px;border-radius:10px}
+#section .backup-center [role=status]:empty{display:none}
+#section .backup-center p{line-height:1.5;margin:0}
+#section .backup-center h3+p{margin:5px 0 12px;color:var(--muted)}

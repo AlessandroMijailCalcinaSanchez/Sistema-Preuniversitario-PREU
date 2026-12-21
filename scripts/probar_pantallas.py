@@ -11,6 +11,9 @@ CATALOG = json.loads((RES/'admission-catalog.json').read_text(encoding='utf-8'))
 USER = dict(username='cuenta.de.prueba', site='PUNO')
 PROGRAM = dict(modality='Preuniversitario',site='PUNO',start_date='2025-01-01',end_date='2099-12-31')
 API = {
+    'backups/status': dict(storage='railway',free=224000000,total=536870912,low=False,automatic='verified',
+        copies=[dict(name='SIGE-PreU-20261221-142031-2118caa3',automatic=False,created=1797880831000),
+                dict(name='SIGE-AUTO-2026-12-21',automatic=True,created=1797833300000)]),
     'public/programs': CATALOG,
     'public/presentation': dict(templates=[],fees=[],images=[],videos=[],programImages={},video=''),
     'public/academy': dict(sites=[]),
@@ -223,6 +226,17 @@ with sync_playwright() as client:
             if 'No se pudo cargar este módulo' in page.locator('#section').inner_text():
                 failures.append((role,route,page.locator('#section').inner_text()[:150]))
                 print('REVISAR',failures[-1],flush=True)
+            if route=='Respaldos':
+                assert 'Volumen conectado' in page.locator('#section').inner_text()
+                preview('respaldos',1366,870)
+                preview('respaldos-movil')
+                page.get_by_role('button',name='Verificar',exact=True).first.click()
+                page.wait_for_selector('.backup-center:not([aria-busy=true])')
+                assert 'Integridad comprobada' in page.locator('.backup-center').inner_text()
+                API['backups/status'].update(low=True,automatic='error')
+                page.locator('.backup-center').get_by_role('button',name='Actualizar',exact=True).click()
+                page.wait_for_selector('.backup-item[data-tone=bad]')
+                assert 'Queda poco espacio' in page.locator('#section').inner_text()
             widths(role+' / '+route)
         if page.locator('body.dark').count():
             settings('auto')

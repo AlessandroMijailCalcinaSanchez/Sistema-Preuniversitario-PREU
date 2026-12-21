@@ -1,7 +1,7 @@
 name: Navegación adaptable
 on:
   push:
-    branches: [pruebas/navegacion-rc7, mejoras/identidad-rc8]
+    branches: [pruebas/navegacion-rc7, mejoras/identidad-rc8, mejoras/persistencia-rc9]
   workflow_dispatch:
 permissions:
   contents: read
@@ -21,3 +21,15 @@ jobs:
           name: vistas
           path: vistas/*.png
           retention-days: 2
+  almacenamiento:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: mvn -B -ntp verify
