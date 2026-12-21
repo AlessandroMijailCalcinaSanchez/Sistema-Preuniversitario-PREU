@@ -192,17 +192,3 @@ async function attendanceLog(){
  await refresh();
  return section;
 }
-
-function updateCourses(program){
- const picker=document.querySelector('#course-level');
- const options=coursePlans[program];
- if(picker.dataset.program!==program){
-  picker.dataset.program=program;
-  picker.replaceChildren(...options.map(([label])=>new Option(label,label)));
- }
- picker.closest('label').hidden=options.length===1;
- document.querySelector('#course-label').textContent=program==='Preuniversitario'?'Área':'Grado';
- document.querySelector('#course-text').textContent=options[picker.selectedIndex][1]+'.';
- priceStrip(document.querySelector('#guide-prices'),sitePicker.value,program);
- return options.length>1?' · '+picker.value:'';
-}

@@ -2,11 +2,81 @@
 let current=null,csrf='',menu=[],active='';
 const $=s=>document.querySelector(s), t=s=>document.createTextNode(String(s??''));
 const menuMap={
-'ADMINISTRADOR':['Centro de mando','Estudiantes y validación','Control acceso y mora','Nueva matrícula','Matriculados','Exportar Excel','Salones y vacantes','Horarios','Asignar cursos','Plana docente','Ciclos académicos','Gestión de simulacros','Auditoría en vivo','Usuarios y accesos','Configuración de sedes'],
-'SECRETARÍA':['Centro de mando','Estudiantes y validación','Control acceso y mora','Nueva matrícula','Matriculados','Exportar Excel','Salones y vacantes','Escanear QR / Asistencia','Horarios','Asignar cursos','Plana docente','Ciclos académicos','Gestión de simulacros','Auditoría en vivo','Usuarios y accesos','Configuración de sedes'],
-'AUXILIAR':['Matrícula y seguimiento','Escanear QR / Asistencia','Horarios por salón','Asistencia y alertas','Mi carné QR auxiliar'],
-'DOCENTE':['Mi horario semanal','Pagos quincenales (15d)','Subir material didáctico','Ejercicios de simulacro','Mi carné QR docente'],
-'ESTUDIANTE':['Inicio y vigencia','Mis simulacros y meta','Material didáctico','Mi horario semanal','Mi carné digital QR','Mi información']
+ "ADMINISTRADOR": [
+  "Centro de mando",
+  "Estudiantes y validación",
+  "Nueva matrícula",
+  "Matriculados",
+  "Exportar Excel",
+  "Becas",
+  "Finanzas",
+  "Pagos a docentes",
+  "Reportes",
+  "Salones y vacantes",
+  "Ciclos académicos",
+  "Horarios",
+  "Asignar cursos",
+  "Plana docente",
+  "Gestión de simulacros",
+  "Biblioteca virtual",
+  "Auditoría en vivo",
+  "Usuarios y accesos",
+  "Portada",
+  "Configuración de sedes",
+  "Respaldos"
+ ],
+ "SECRETARÍA": [
+  "Centro de mando",
+  "Estudiantes y validación",
+  "Nueva matrícula",
+  "Matriculados",
+  "Exportar Excel",
+  "Escanear QR / Asistencia",
+  "Deudas y vigencia",
+  "Pagos",
+  "Comprobantes",
+  "Cierre de caja",
+  "Reportes",
+  "Salones y vacantes",
+  "Ciclos académicos",
+  "Horarios",
+  "Asignar cursos",
+  "Plana docente",
+  "Gestión de simulacros",
+  "Biblioteca virtual",
+  "Auditoría en vivo",
+  "Usuarios y accesos",
+  "Configuración de sedes"
+ ],
+ "AUXILIAR": [
+  "Asistencia en vivo",
+  "Escanear QR / Asistencia",
+  "Asistencia y alertas",
+  "Horarios por salón",
+  "Matrícula y seguimiento",
+  "Mi carné QR auxiliar"
+ ],
+ "DOCENTE": [
+  "Mi horario semanal",
+  "Rendimiento de mis alumnos",
+  "Pagos quincenales (15d)",
+  "Historial de pagos",
+  "Subir material didáctico",
+  "Ejercicios de simulacro",
+  "Mi carné QR docente"
+ ],
+ "ESTUDIANTE": [
+  "Inicio y vigencia",
+  "Mi progreso",
+  "Historial de notas",
+  "Calendario de exámenes",
+  "Mis simulacros y meta",
+  "Material didáctico",
+  "Mi horario semanal",
+  "Mis mensualidades",
+  "Mi carné digital QR",
+  "Mi información"
+ ]
 };
 const navIcons={
  'Centro de mando': `<svg aria-hidden="true"
@@ -467,6 +537,16 @@ navIcons['Matriculados']=menuGlyph('M4 5h16v15H4z M8 3v4 M16 3v4 M8 13l3 3 5-6')
 navIcons['Exportar Excel']=menuGlyph('M13 3H4v18h16V9l-6-6z M14 3v6h6 M8 12l5 6 M13 12l-5 6');
 navIcons['Horarios']=menuGlyph('M3 5h18v16H3z M7 3v4 M17 3v4 M3 10h18 M9 10v11 M15 10v11 M3 15h18');
 navIcons['Usuarios y accesos']=navIcons['Estudiantes y validación'];
+navIcons['Finanzas']=navIcons['Control acceso y mora'];
+navIcons['Biblioteca virtual']=navIcons['Material didáctico'];
+navIcons['Calendario de exámenes']=navIcons['Horarios'];
+navIcons['Portada']=menuGlyph('M3 4h18v16H3z M3 17l6-6 4 4 3-3 5 5 M14 8h2v2h-2z');
+navIcons['Respaldos']=menuGlyph('M4 4h14l3 3v14H3V4z M7 4v6h10V4 M7 21v-7h10v7');
+navIcons['Becas']=menuGlyph('M2 9l10-5 10 5-10 5z M6 12v5l6 3 6-3v-5 M22 9v7');
+navIcons['Asistencia en vivo']=menuGlyph('M2 12h5l3-9 4 18 3-9h5');
+for(const k of ['Pagos a docentes','Pagos','Historial de pagos','Mis mensualidades','Deudas y vigencia'])navIcons[k]=menuGlyph('M2 5h20v14H2z M2 9h20 M6 15h4');
+for(const k of ['Reportes','Rendimiento de mis alumnos','Mi progreso','Historial de notas'])navIcons[k]=menuGlyph('M3 3v18h18 M8 16v-4 M13 16V6 M18 16V9');
+for(const k of ['Comprobantes','Cierre de caja'])navIcons[k]=menuGlyph('M5 3h14v18l-4-2-3 2-3-2-4 2z M9 8h6 M9 12h6');
 const cacheNames={'Centro de mando':'dashboard','Inicio y vigencia':'dashboard','Estudiantes y validación':'students','Matrícula y seguimiento':'enrollments','Nueva matrícula':'enrollments','Control acceso y mora':'payments','Salones y vacantes':'classrooms','Asignar cursos':'schedules','Horarios por salón':'schedules','Mi horario semanal':'schedules','Plana docente':'teachers','Ciclos académicos':'cycles','Auditoría en vivo':'audit','Asistencia y alertas':'attendance','Mi información':'students','Mi carné digital QR':'attendance','Mi carné QR docente':'attendance','Mi carné QR auxiliar':'attendance','Escanear QR / Asistencia':'attendance','Configuración de sedes':'sites'};
 async function api(path,opts={}){
  const headers=csrf?{'X-CSRF-Token':csrf}:{};
@@ -484,105 +564,20 @@ function showAuth(name){
  $('#workspace').hidden=true;
  for(const id of ['login-view','setup-view','password-view'])$('#'+id).hidden=(id!==name);
  window.scrollTo(0,0);
- $('#'+name).querySelector('input')?.focus();
+ $('#'+name).querySelector('input:enabled')?.focus();
 }
 function showApp(data){
  current=data.user;csrf=data.csrf;menu=menuMap[current.role]||[];
  if(data.must_change){showAuth('password-view');return}
  frontCarousel.setVisible(false);
  $('#public-portal').hidden=true;$('#auth-screen').hidden=true;$('#workspace').hidden=false;
- if(['#inicio','#sedes','#sede-puno','#sede-juliaca','#programas','#identidad'].includes(location.hash))history.replaceState(null,'',location.pathname+location.search);
+ if(location.hash)history.replaceState(null,'',location.pathname+location.search);
  $('#account-name').textContent=current.username;
  $('#account-role').textContent=current.role+' · '+(current.site||'Todas las sedes');
  $('#avatar').textContent=current.username[0].toUpperCase();
  renderNav();showMenu(menu[0]);
 }
-function displayWhatsApp(number){
- const digits=String(number??'').replace(/[^0-9]/g,'');
- return digits.match(/^(?:51)?(9[0-9]{2})([0-9]{3})([0-9]{3})$/);
-}
-function initializeIdentityCarousel(){
- const carousel=$('#identidad');
- const slides=[...carousel.querySelectorAll('.identity-slides article')];
- const tabs=[...carousel.querySelectorAll('[data-slide]')];
- let activeSlide=0;
- function select(index){
-  activeSlide=(index+slides.length)%slides.length;
-  for(const [position,slide] of slides.entries()){
-   const selected=position===activeSlide;
-   slide.classList.toggle('is-inactive',!selected);
-   slide.setAttribute('aria-hidden',String(!selected));
-   tabs[position].setAttribute('aria-pressed',String(selected));
-  }
- }
- carousel.classList.add('is-ready');
- for(const panel of carousel.querySelectorAll('[hidden]'))panel.hidden=false;
- for(const button of tabs)button.onclick=()=>select(Number(button.dataset.slide));
- for(const button of carousel.querySelectorAll('[data-step]')){
-  button.onclick=()=>select(activeSlide+Number(button.dataset.step));
- }
- carousel.addEventListener('keydown',event=>{
-  if(event.key!=='ArrowLeft'&&event.key!=='ArrowRight')return;
-  event.preventDefault();
-  select(activeSlide+(event.key==='ArrowRight'?1:-1));
-  if(tabs.includes(event.target))tabs[activeSlide].focus();
- });
- select(0);
-}
-function updateOfficePhoto(card,site){
- const expected='/api/public/academy/'+site.code+'/photo';
- if(site.office_photo_url!==expected)return;
- const figure=card.querySelector('figure');
- const image=figure.querySelector('img');
- const reference=image.src;
- const originalAlt=image.alt;
- const caption=figure.querySelector('figcaption');
- const referenceCaption=caption.textContent;
- image.addEventListener('error',()=>{
-  figure.classList.remove('office-published');
-  image.src=reference;
-  image.alt=originalAlt;
-  caption.textContent=referenceCaption;
- },{once:true});
- figure.classList.add('office-published');
- image.src=expected;
- image.alt='Oficina de atención · '+site.name;
- caption.textContent='Oficina de atención · '+site.name;
-}
-async function loadPublicContacts(){
- try{
-  const result=await api('public/academy');
-  for(const site of result.sites){
-   const card=document.querySelector('#portal-sites [data-site="'+(site.code==='PUNO'?'PUNO':site.code==='JULIACA'?'JULIACA':'')+'"]');
-   if(!card)continue;
-   card.querySelector('[data-contact-name]').textContent=site.name;
-   card.querySelector('[data-contact-address]').textContent=site.address||'Dirección por confirmar';
-   const directions=card.querySelector('[data-office-directions]');
-   const city=site.code==='PUNO'?'Puno':'Juliaca';
-   directions.hidden=!site.address;
-   if(site.address)directions.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(site.address+', '+city+', Perú');
-   updateOfficePhoto(card,site);
-   const contact=card.querySelector('[data-contact-link]');
-   contact.replaceChildren();
-   const phone=displayWhatsApp(site.whatsapp);
-   if(!phone){
-    contact.textContent='WhatsApp por confirmar';
-    continue;
-   }
-   const link=document.createElement('a');
-   link.href='https://wa.me/51'+phone.slice(1).join('');
-   link.target='_blank';
-   link.rel='noopener noreferrer';
-   link.textContent='WhatsApp +51 '+phone.slice(1).join(' ');
-   contact.append(link);
-  }
- }catch{
-  // Los contactos institucionales iniciales están disponibles desde la portada aun si la consulta falla.
- }
-}
 async function initialize(){
- initializeIdentityCarousel();
- loadPublicContacts();
  try{showApp(await api('me'))}catch{if(location.hash==='#acceso')document.querySelector('[data-portal-access]').click()}
 }
 document.querySelectorAll('[data-portal-access]').forEach(button=>{
@@ -605,9 +600,11 @@ document.querySelectorAll('[data-portal-access]').forEach(button=>{
  });
 });
 $('#portal-back').onclick=()=>{
- if(location.hash==='#acceso')history.replaceState(null,'',location.pathname);
+ if(location.hash)history.replaceState(null,'',location.pathname+location.search);
  $('#auth-screen').hidden=true;
  $('#public-portal').hidden=false;
+ document.querySelectorAll('#auth-screen form').forEach(f=>{ f.reset(); clearAccessError(f); });
+ document.querySelectorAll('[data-password-toggle][aria-pressed=true]').forEach(b=>b.click());
  frontCarousel.setVisible(true);
  window.scrollTo(0,0);
  document.querySelector('[data-portal-access]').focus();
@@ -767,7 +764,7 @@ function renderNav(){
  nav.replaceChildren();
  const groups={
   'Centro de mando':'General','Estudiantes y validación':'Gestión estudiantil',
-  'Salones y vacantes':'Organización académica','Auditoría en vivo':'Administración'
+  'Finanzas':'Tesorería','Deudas y vigencia':'Tesorería','Salones y vacantes':'Organización académica','Auditoría en vivo':'Administración'
  };
  for(const label of menu){
   if(groups[label]||label===menu[0]){
@@ -1052,8 +1049,8 @@ async function enrollmentsSection(){
  }
  controls.cycle_id.addEventListener('change',suggestFees);
  function refreshCycles(){
-  const available=cycles.filter(item=>item.site===controls.site.value&&item.status==='ACTIVO');
-  setSelectOptions(controls.cycle_id,'Seleccionar ciclo',available.map(cycle=>[String(cycle.id),cycle.name+' · '+cycle.modality]));
+  const available=cycles.filter(item=>item.site===controls.site.value&&item.status==='ACTIVO'&&item.end_date>=limaDay());
+  setSelectOptions(controls.cycle_id,'Seleccionar ciclo',available.map(cycle=>[String(cycle.id),cycle.name+' · '+cycle.modality+' · Hasta '+formatAcademicDate(cycle.end_date)]));
   controls.cycle_id.disabled=available.length===0;
   if(available.length===1)controls.cycle_id.value=String(available[0].id);
   refreshShifts();suggestFees();
@@ -1153,7 +1150,7 @@ async function materialsSection(){
   return item;
  });
  if(role!=='DOCENTE'){
-  area.append(dataPanel('Biblioteca institucional',labels,'',actions));
+  area.append(searchablePanel('Biblioteca institucional',labels,actions,'Busca por título, área, sede, curso o estado.'));
   return;
  }
 
@@ -1350,6 +1347,19 @@ async function examsSection(){
   if (sequence !== loadSequence) return;
   holder.replaceChildren();const val=panel('Validación para publicación',table([validation]),'Todos los alumnos elegibles deben tener una calificación real o ausencia registrada.');holder.append(val);
   const drafted=exams.find(x=>String(x.id)===String(id))?.status==='BORRADOR';
+  if(drafted){
+   let announced=Number(exams.find(x=>String(x.id)===String(id)).announced)===1;
+   const label=()=>announced?'Retirar fecha del calendario':'Anunciar fecha en el calendario';
+   const toggle=btn(label(),async()=>{
+    toggle.disabled=true;
+    try{
+     const res=await formAPI('exams/'+id+'/announce')({visible:!announced});
+     announced=res.announced;exams.find(x=>String(x.id)===String(id)).announced=Number(announced);
+     toggle.textContent=label();msg(announced?'Fecha visible para el salón.':'Fecha retirada del calendario.');
+    }catch(e){msg(e.message,true)}finally{toggle.disabled=false}
+   });
+   val.append(lineText('p','El salón verá la fecha y el título. Las preguntas y claves siguen reservadas.'),toggle);
+  }
   if(drafted){const pub=btn('Publicar resultados',()=>confirmAction('¿Publicar resultados oficiales? Ya no se podrán editar directamente.','exams/'+id+'/publish'),'primary');pub.disabled=!validation.publishable;val.append(pub)}
   if (drafted) {
    holder.append(dataPanel('Participantes del ciclo y salón', participants));
@@ -1383,30 +1393,9 @@ async function examsSection(){
  }}
  await loadExam();
 }
-async function cardSection(){
- const area=$('#section');try{
-  let card;
-  if(current.role==='ESTUDIANTE'){
-   const students=await api('students');if(!students.length)throw Error('No hay expediente estudiantil activo.');card=await api('cards/students/'+students[0].id);
-  }else card=await api('cards/my');
-  const node=document.createElement('div');node.className='id-card';const inner=document.createElement('div');inner.className='id-card-inner';
-  const pic=document.createElement('img');pic.src=card.qr_url;pic.alt='Código QR institucional';pic.className='credential-qr';
-  const info=document.createElement('div');info.innerHTML='<div class="kicker">IDENTIFICACIÓN DIGITAL · PREU</div><h2></h2><p></p><small></small>';
-  info.querySelector('h2').textContent=card.name||current.username;info.querySelector('p').textContent=[card.code,card.role,card.site].filter(Boolean).join(' · ');info.querySelector('small').textContent=card.purpose||'Credencial institucional con QR firmado';
-  if(current.role==='ESTUDIANTE'){
-   const portrait=document.createElement('img');
-   portrait.className='student-portrait';
-   portrait.alt='Foto del estudiante';
-   portrait.onerror=()=>portrait.remove();
-   portrait.src='/api/students/'+current.student_id+'/photo';
-   info.prepend(portrait);
-  }
-  inner.append(pic,info);node.append(inner);area.append(panel('Mi carné digital',node,'La vigencia depende de las reglas del servidor; el QR de personal no marca asistencia.'));
-  if(current.role==='ESTUDIANTE'){area.append(await listPanel('Mi historial de asistencias','attendance'));area.append(await listPanel('Mis faltas','attendance/absences'));}
- }catch(e){area.append(panel('Carné no disponible',placeholder(e.message)))}
-}
 async function payrollSection(){const area=$('#section'),rows=await api('payroll/my');const enhanced=rows.map(x=>({...x,pago_estimado_semanal:money(x.pago_estimado_semanal_cents),pago_estimado_quincenal:money(x.pago_estimado_semanal_cents*2)}));area.append(dataPanel('Proyección de honorarios',enhanced,'Cálculo orientativo por bloques asignados. «Pagado» requiere comprobante financiero real; no se asigna automáticamente.'))}
 async function cashSection(area){
+ const source=active;
  const [payments, billing, closures] = await Promise.all(['payments','balances','cash/closures'].map(path => api(path)));
  const actions = [
   {label:'Comprobante', when:r=>!Number(r.voided), click:r=>printRecord('Comprobante de pago · '+r.reference,r)},
@@ -1445,7 +1434,11 @@ async function cashSection(area){
    confirmAction('¿Cerrar la caja de '+current.site+' por hoy?', 'cash/close', {confirm:true}), 'primary'));
  }
  const log=current.role==='ADMINISTRADOR'?await attendanceLog():null;
- if(active==='Control acceso y mora'){const records=await api('student-enrollment-desk');accessOverview(area,records);financeDesk(area,billing,payments,actions,closurePanel,paymentPanel,log,today);}
+ if(source!==active)return;
+ if(['Finanzas','Deudas y vigencia'].includes(source)){
+  const records=await api('student-enrollment-desk');if(source!==active)return;accessOverview(area,records);
+ }
+ financeDesk(area,billing,payments,actions,closurePanel,paymentPanel,log,today);
 }
 
 async function attendanceControlSection(configurable=false){
@@ -1509,7 +1502,7 @@ function officePhotoForm(site){
 }
 
 async function siteSettings(area){
- if(current.role==='ADMINISTRADOR')area.append(await priceEditor(),await coverEditor(),await promoEditor());
+ if(current.role==='ADMINISTRADOR')area.append(await priceEditor(),panel('Fotos y videos',btn('Editar portada',()=>showMenu('Portada'))));
  const sites=await api('sites');
  area.append(dataPanel('Datos publicados por sede',sites));
  for(const site of sites){
@@ -1556,9 +1549,9 @@ function formatAcademicDate(value){
 }
 
 async function renderSection(name){
- const area=$('#section');area.replaceChildren();if(!current)return;
+ stopLive();const area=$('#section');area.replaceChildren();if(!current)return;
  try{
- if(name==='Centro de mando')return commandCenter(area);
+ if(name==='Centro de mando')return await commandCenter(area);
  if(name==='Inicio y vigencia'){
   const data=await api('dashboard');const cards=document.createElement('div');cards.className='cards';
   for(const [i,[k,v]] of Object.entries(data).filter(([key,value])=>typeof value==='number').entries()){
@@ -1584,20 +1577,29 @@ async function renderSection(name){
  if(name==='Salones y vacantes'){area.append(await listPanel('Salones y capacidad','classrooms'));area.append(formSheet('Crear salón','El turno completo permite programar bloques de mañana y tarde para el mismo salón.',[['site','Sede',sitesForUser()],['name','Nombre'],['capacity','Capacidad máxima','number',true,30],['shift','Turno',shiftOptions],['modality','Modalidad',[["Preuniversitario","Preuniversitario"],["Dirimencia","Dirimencia"],["Secundaria","Secundaria"],["Primaria","Primaria"],["COAR","COAR"]]]],formAPI('classrooms')));return}
  if(name==='Ciclos académicos'){
   const cycles=await api('cycles');
-  area.append(cycleForm(),dataPanel('Ciclos registrados',groupCycles(cycles)));
+  area.append(cycleForm(),cycleList(cycles));
   return;
  }
  if(name==='Configuración de sedes'){await siteSettings(area);return}
  if(['Matriculados','Exportar Excel'].includes(name))return rosterView(area,name);
  if(name==='Usuarios y accesos'){await accountSection(area);return}
- if(name==='Control acceso y mora'){return await cashSection(area)}
+ if(['Finanzas','Deudas y vigencia','Pagos','Comprobantes','Cierre de caja'].includes(name))return await cashSection(area);
+ if(name==='Reportes'){area.append(operationsReport(),panel('Padrón de estudiantes',btn('Exportar Excel',()=>showMenu('Exportar Excel'))));return}
+ if(name==='Portada'){area.append(await programEditor(),await coverEditor(),await promoEditor());return}
+ if(name==='Respaldos')return await backupSection(area);
+ if(name==='Becas')return await scholarshipsSection(area);
+ if(name==='Asistencia en vivo')return await liveSection(area);
+ if(name==='Calendario de exámenes')return await calendarSection(area);
+ if(name==='Mis mensualidades')return await studentBills(area);
+ if(['Historial de pagos','Pagos a docentes'].includes(name))return await teacherPayments(area);
+ if(['Mi progreso','Historial de notas','Rendimiento de mis alumnos'].includes(name))return await gradesSection(area,name);
  if(name==='Escanear QR / Asistencia'){area.append(makeScanner());area.append(await attendanceLog());await attendanceControlSection(true);return}
  if(name==='Asistencia y alertas'){area.append(await attendanceLog());await attendanceControlSection();return}
  if(['Horarios','Asignar cursos','Horarios por salón','Mi horario semanal'].includes(name))return await schedulesSection();
  if(name==='Plana docente'){area.append(await listPanel('Plana docente','teachers'));area.append(formSheet('Registrar docente','La cuenta se crea con contraseña inicial.',[['site','Sede',sitesForUser()],['name','Nombre completo'],['dni','DNI'],['phone','Celular','text',false],['level','Nivel','text',false],['area','Área','text',false],['courses','Cursos','text',false],['rate_soles','Pago por hora (S/)','number',true,25]],data=>{const amount=Number(data.rate_soles);if(!Number.isFinite(amount)||amount<0||amount>1000000)throw Error('Importe por hora inválido.');return formAPI('teachers')({...data,rate_cents:Math.round(amount*100)})}));return}
  if(name==='Gestión de simulacros')return await examsSection();
  if(name==='Mis simulacros y meta')return await resultsSection();
- if(['Subir material didáctico','Material didáctico','Revisión de biblioteca'].includes(name))return await materialsSection();
+ if(['Subir material didáctico','Material didáctico','Biblioteca virtual'].includes(name))return await materialsSection();
  if(name==='Ejercicios de simulacro')return await exercisesSection();
  if(['Mi carné digital QR','Mi carné QR docente','Mi carné QR auxiliar'].includes(name))return await cardSection();
  if(name==='Pagos quincenales (15d)')return await payrollSection();
@@ -1688,55 +1690,6 @@ function stopCamera(){
  if(window._stream)window._stream.getTracks().forEach(t=>t.stop());window._stream=null;const camera=$('#camera');if(camera)camera.srcObject=null}
 window.addEventListener('beforeunload',stopCamera);
 initialize();
-
-const programPicker=$('#guide-program');
-const sitePicker=$('#guide-site');
-function updateGuide(){
- const level=updateCourses(programPicker.value);
- const card=document.querySelector('[data-site="'+sitePicker.value+'"]');
- const link=card.querySelector('[data-contact-link] a');
- const action=$('#guide-link');
- action.hidden=!link;
- if(!link)return;
- const url=new URL(link.href);
- url.searchParams.set('text','Hola, quisiera consultar horarios, vacantes y costos para '+programPicker.value+level+' en la sede de '+sitePicker.selectedOptions[0].text+'.');
- action.href=url.href;
-}
-for(const card of document.querySelectorAll('.portal-program-grid article')){
- const program=card.querySelector('h3').textContent;
- programPicker.append(new Option(program,program));
- const link=document.createElement('a');
- link.href='#guide-program';
- link.textContent='Consultar ↗';
- link.setAttribute('aria-label','Consultar por '+program);
- link.onclick=()=>{programPicker.value=program;updateGuide()};
- const more=btn('Más información',()=>programDetails(program,more),'program-more');
- more.setAttribute('aria-label','Más información de '+program);
- card.append(more,link);
-}
-$('#course-level').onchange=programPicker.onchange=sitePicker.onchange=updateGuide;
-const finder=$('#find-plan');
-for(const name of ['Preuniversitario','Primaria','Secundaria','COAR','Dirimencia'])finder.elements.program.append(new Option(name,name));
-finder.onsubmit=event=>{
- event.preventDefault();
- programPicker.value=finder.elements.program.value;
- sitePicker.value=finder.elements.city.value;
- updateGuide();
- programDetails(programPicker.value,finder.querySelector('button'));
-};
-function refreshContacts(){
- for(const anchor of document.querySelectorAll('[data-quick]')){
-  const link=document.querySelector('#portal-sites [data-site="'+anchor.dataset.quick+'"] [data-contact-link] a');
-  if(!link){anchor.hidden=true;continue}
-  anchor.hidden=false;anchor.href=link.href;
-  anchor.target='_blank';anchor.rel='noopener noreferrer';
-  anchor.setAttribute('aria-label','WhatsApp '+anchor.textContent.trim()+' '+link.textContent.replace('WhatsApp ',''));
- }
- updateGuide();
-}
-new MutationObserver(refreshContacts).observe($('#portal-sites'),{childList:true,subtree:true});
-refreshContacts();
-updateGuide();
 
 async function accountSection(area){
 
@@ -1859,39 +1812,9 @@ async function accountSection(area){
  await refresh();
 }
 
-async function careerExplorer(){
- const university=$('#uni-public'),area=$('#area-public');
- const title=$('#career-title'),list=$('#career-options');
- try{
-  const catalog=await api('public/programs');
-  for(const item of catalog)university.append(new Option(item.name,item.code));
-  function showCareers(){
-   const selected=catalog[university.selectedIndex].areas[area.selectedIndex];
-   title.textContent='Preparación PreU · '+selected.institutionalArea;
-   list.replaceChildren(...selected.careers.map(name=>{
-    const li=document.createElement('li');
-    li.textContent=name;
-    return li;
-   }));
-  }
-  function showAreas(){
-   area.replaceChildren(...catalog[university.selectedIndex].areas.map(item=>new Option(item.name,item.name)));
-   showCareers();
-  }
-  university.onchange=showAreas;
-  area.onchange=showCareers;
-  showAreas();
- }catch{
-  university.disabled=area.disabled=true;
-  title.textContent='Consulta el catálogo de carreras con Secretaría de tu sede.';
- }
-}
-careerExplorer();
-
 function showPromo(id){
  frontCarousel.setVideo(id);
 }
-api('public/presentation').then(data=>{feeSettings=data.fees;updateGuide();frontCarousel.setImages(data.images);showPromo(data.video)}).catch(()=>showPromo(''));
 async function promoEditor(){
  const box=document.createElement('div');box.className='promo-library';
  box.innerHTML='<div class="promo-upload"><label>Seleccionar videos MP4 (hasta 100 MB por archivo)<input type="file" accept="video/mp4,.mp4" multiple></label><p>Los videos publicados se eligen al azar en cada visita a la portada. Se recomienda MP4 con H.264.</p><p role="status" aria-live="polite"></p><div class="actions"></div></div><div class="promo-grid"></div>';

@@ -95,6 +95,24 @@ final class DataMaintenance {
             return;
         }
 
+        snapshot(data,root,destination);
+        expireAutomaticBackups(root, day.minusDays(90));
+    }
+
+    static synchronized String manualSnapshot() throws IOException, SQLException {
+        Path data=DataFolderLock.directory().toRealPath();
+        requireReady(data);
+        validateFiles(data);
+        Path parent=data.resolveSibling("respaldos");
+        Files.createDirectories(parent);
+        Path root=parent.toRealPath();
+        if(root.startsWith(data)||Files.isSymbolicLink(parent))throw new IOException("Carpeta de copias inválida.");
+        Path destination=root.resolve("SIGE-PreU-"+suffix());
+        snapshot(data,root,destination);
+        return destination.getFileName().toString();
+    }
+
+    private static void snapshot(Path data,Path root,Path destination) throws IOException, SQLException {
         Path staging = Files.createTempDirectory(root, ".sige-automatico-");
         try {
             var properties = new java.util.Properties();
@@ -111,11 +129,10 @@ final class DataMaintenance {
             Files.write(staging.resolve(MANIFEST), signatures(staging));
             check(staging);
             Files.move(staging, destination, StandardCopyOption.ATOMIC_MOVE);
-            System.out.println("Respaldo automático verificado: " + destination);
+            System.out.println("Respaldo verificado: " + destination);
         } finally {
             removeStaging(staging);
         }
-        expireAutomaticBackups(root, day.minusDays(90));
     }
 
     private static void expireAutomaticBackups(Path root, LocalDate cutoff) throws IOException {
@@ -206,7 +223,7 @@ final class DataMaintenance {
         return LocalDateTime.now().format(STAMP) + "-" + UUID.randomUUID().toString().substring(0, 8);
     }
 
-    private static void check(Path directory) throws IOException, SQLException {
+    static void check(Path directory) throws IOException, SQLException {
         validateFiles(directory);
         Path manifest = directory.resolve(MANIFEST);
         if (!Files.isRegularFile(manifest, LinkOption.NOFOLLOW_LINKS)

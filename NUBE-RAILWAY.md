@@ -1,8 +1,36 @@
-# SIGE PreU 1.0 RC2 — Railway
+# Publicar SIGE PreU RC6 en Railway
 
-1. Conserva el repositorio Git existente. Copia los archivos de esta entrega sobre él, sin reemplazar .git ni datos locales. Revisa git status y git diff --cached antes de publicar.
-2. En Railway configura un volumen persistente. Si ya existe información remota, respáldala antes de cambiar rutas. Para una instalación nueva se recomienda montar /app/persistencia y usar PREU_DATA_DIR=/app/persistencia/datos (así los respaldos hermanos también quedan en el volumen). Si ya montaste /app/datos, puedes conservarlo con PREU_DATA_DIR=/app/datos; los respaldos hermanos no serán persistentes.
-3. Variables: PREU_BIND_ADDRESS=0.0.0.0, PREU_JAVA_PORT=8081, PORT=8081, PREU_HTTPS=1, PREU_DATA_DIR según el volumen. Una sola réplica. Dominio HTTPS con puerto destino 8081.
-4. Genera una clave aleatoria de 32 bytes en Git Bash: openssl rand -hex 32. Guarda el resultado en PREU_SETUP_TOKEN en Railway, nunca en GitHub. Aplica los cambios.
-5. Abre el dominio HTTPS, pulsa Ingresar al sistema y crea el administrador con la clave de instalación. No se importan cuentas locales. Tras crear la cuenta, elimina PREU_SETUP_TOKEN de Railway y aplica los cambios. Verifica que la cuenta siga funcionando tras reiniciar.
-6. No uses datos reales hasta verificar permisos, respaldos externos, restauración y autorización institucional. El Dockerfile ejecuta Maven verify antes de empaquetar. Esta entrega no ha sido compilada integralmente en el entorno de edición.
+## Si el servicio ya existe
+
+1. En [Railway](https://railway.com/dashboard), abre el servicio de la academia y revisa **Settings → Source**. El repositorio debe ser [Sistema-Preuniversitario-PREU](https://github.com/AlessandroMijailCalcinaSanchez/Sistema-Preuniversitario-PREU) y la rama de esta entrega es `main`. Si aparece otro origen o una rama distinta, comprueba primero que estés en el proyecto correcto.
+2. Antes de actualizar, verifica la copia de seguridad del volumen, su ruta y el valor de `PREU_DATA_DIR`. Mantén los valores que usa la instalación actual. Una ruta vacía puede hacer que el sistema parezca recién instalado. Si nunca hubo volumen y hay datos importantes, exporta esos datos antes de volver a desplegar.
+3. El código se compila desde la raíz con el Dockerfile. Conserva una réplica para SQLite. Si el servicio ya tiene el despliegue automático habilitado para esa rama, al actualizar GitHub empezará la compilación. Revisa **Deployments** y los registros de compilación.
+4. Conserva tu dominio. El puerto al que apunta debe coincidir con `PORT`. Si usabas el puerto fijo 8081, conserva `PORT=8081`. La aplicación usa el puerto de Railway y acepta conexiones en 0.0.0.0.
+5. Verifica la versión y tus registros siguiendo la última sección. Para actualizar una instalación que tiene administrador, no necesitas crear otro ni generar una nueva clave de instalación.
+
+## Si es la primera vez
+
+1. En [Railway](https://railway.com/dashboard), entra en **New Project → Deploy from GitHub repo**. Concede acceso al repositorio de la academia y elige **Sistema-Preuniversitario-PREU**. Selecciona la rama `main` y la raíz del repositorio. Railway leerá `Dockerfile` y `railway.toml`.
+2. Añade un volumen al servicio web. Para una instalación nueva, móntalo en `/app/persistencia`. La carpeta de datos y la de respaldos quedarán dentro de ese volumen. Evita el alta del administrador hasta que esté montado.
+3. En **Variables** configura las siguientes opciones para esta instalación nueva.
+
+| Variable | Valor |
+|---|---|
+| PREU_DATA_DIR | /app/persistencia/datos |
+| PORT | 8081 |
+| PREU_SETUP_TOKEN | Una clave de instalación privada de 64 dígitos hexadecimales |
+
+El contenedor ya activa `PREU_HTTPS=1` y escucha en `0.0.0.0`. Al ejecutar localmente con Java se mantienen los ajustes de escritorio.
+
+4. Para crear la clave, abre Git Bash en tu computadora y ejecuta `openssl rand -hex 32`. Pega el resultado en la variable privada de Railway. Evita guardarlo en commits, capturas o chats.
+5. Aplica los cambios y espera a que termine el despliegue. En **Settings → Networking → Public Networking** genera un dominio para el puerto 8081. Si ya tienes un dominio configurado, utiliza el existente.
+6. Abre el dominio con HTTPS, pulsa **Ingresar** y crea el primer administrador con la clave de instalación. Elimina únicamente la variable `PREU_SETUP_TOKEN` de Railway tras el alta y aplica el cambio. Confirma que puedes iniciar sesión de nuevo.
+
+## Verificación
+
+- Abre el dominio con la ruta `/api/health`. El resultado debe indicar `"ok":true` y `"version":"1.0.0-RC6"`. El control HTTP se ejecuta durante el despliegue.
+- Revisa la portada, el acceso, el padrón, las fotos y un carné. Si había cuentas y ahora pide el alta inicial, revisa el volumen y la ruta antes de crear cuentas o escribir datos.
+- Guarda una copia externa de los respaldos. En instalaciones antiguas con el volumen montado directamente en `/app/datos`, el directorio hermano `/app/respaldos` queda fuera de ese volumen.
+- GitHub lleva los archivos de la aplicación. La base, documentos, fotos privadas, claves y copias locales se mantienen fuera del repositorio. Para migrar una base local se necesita una operación aparte que incluya la clave QR original.
+
+[Volúmenes de Railway](https://docs.railway.com/volumes) · [Despliegues desde GitHub](https://docs.railway.com/deployments/github-autodeploys) · [Control de estado](https://docs.railway.com/deployments/healthchecks)

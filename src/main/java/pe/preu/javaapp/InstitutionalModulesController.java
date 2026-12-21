@@ -512,26 +512,8 @@ public class InstitutionalModulesController {
     @PostMapping("/cover-images") @Transactional(rollbackFor=Exception.class)
     public Map<String,Object> uploadCoverImage(HttpServletRequest req,@RequestParam("file") MultipartFile file,@RequestParam("title") String title)throws java.io.IOException{
         var user=actor(req,true);AuthService.role(user,AccessRules.ADMIN);
-        if(file.isEmpty()||file.getSize()>10L*1024*1024)bad("Selecciona una imagen JPG o PNG de hasta 10 MB.");
         title=title.strip();if(title.isEmpty()||title.length()>120)bad("Escribe un título de 1 a 120 caracteres.");
-        java.awt.image.BufferedImage image;
-        try(var input=javax.imageio.ImageIO.createImageInputStream(file.getInputStream())){
-            if(input==null)throw new ApiProblem(HttpStatus.BAD_REQUEST,"Imagen inválida.");
-            var readers=javax.imageio.ImageIO.getImageReaders(input);
-            if(!readers.hasNext())throw new ApiProblem(HttpStatus.BAD_REQUEST,"Imagen inválida.");
-            var reader=readers.next();
-            try{reader.setInput(input,true,true);String format=reader.getFormatName();
-                if(!format.equalsIgnoreCase("JPEG")&&!format.equalsIgnoreCase("PNG"))bad("Solo se admiten JPG y PNG.");
-                if((long)reader.getWidth(0)*reader.getHeight(0)>24000000L)bad("Imagen demasiado grande: máximo 24 megapíxeles.");
-                image=reader.read(0);
-            }finally{reader.dispose();}
-        }
-        double scale=Math.min(1,1920.0/Math.max(image.getWidth(),image.getHeight()));
-        var output=new java.awt.image.BufferedImage(Math.max(1,(int)(image.getWidth()*scale)),Math.max(1,(int)(image.getHeight()*scale)),java.awt.image.BufferedImage.TYPE_INT_RGB);
-        var g=output.createGraphics();try{g.setColor(java.awt.Color.WHITE);g.fillRect(0,0,output.getWidth(),output.getHeight());g.setRenderingHint(java.awt.RenderingHints.KEY_INTERPOLATION,java.awt.RenderingHints.VALUE_INTERPOLATION_BICUBIC);g.drawImage(image,0,0,output.getWidth(),output.getHeight(),null);}finally{g.dispose();}
-        String id=UUID.randomUUID()+".jpg";Files.createDirectories(filesRoot());Path path=filesRoot().resolve(id);
-        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization(){public void afterCompletion(int status){if(status==STATUS_ROLLED_BACK)deletePromoFile(path);}});
-        if(!javax.imageio.ImageIO.write(output,"jpg",path.toFile()))throw new java.io.IOException("No se pudo guardar la imagen.");
+        String id=storeImage(file);
         db.update("INSERT INTO settings(key,site,value) VALUES (?,'',?)","COVER_IMAGE:"+id,title);
         audit(user,"","PUBLICAR_IMAGEN","portada",id);return Map.of("id",id);
     }
@@ -550,11 +532,95 @@ public class InstitutionalModulesController {
         TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization(){public void afterCommit(){deletePromoFile(filesRoot().resolve(id));}});
         return Map.of("ok",true);
     }
+    @PostMapping("/cards/staff/{id}") @Transactional(rollbackFor=Exception.class)
+    public Map<String,Boolean> staffProfile(@PathVariable long id,@RequestParam("name") String name,
+            @RequestParam(value="file",required=false) MultipartFile file,@RequestParam(defaultValue="false") boolean clear,HttpServletRequest req) throws java.io.IOException{
+        var u=actor(req,true);AuthService.role(u,AccessRules.ADMIN);
+        name=name.strip();
+        if(name.isBlank()||name.length()>130)bad("Escribe el nombre completo del titular.");
+        var found=db.queryForList("SELECT site,card_picture FROM users WHERE id=? AND role IN ('DOCENTE','AUXILIAR') AND deleted_at IS NULL",id);
+        if(found.isEmpty())bad("Elige un docente o auxiliar.");
+        String prior=txt(found.getFirst().get("card_picture"));
+        String next=clear?"":file!=null&&!file.isEmpty()?storeImage(file):prior;
+        db.update("UPDATE users SET card_name=?,card_picture=? WHERE id=?",name,next,id);
+        if(!prior.equals(next)&&prior.matches("[a-f0-9-]{36}[.]jpg"))
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization(){public void afterCommit(){deletePromoFile(filesRoot().resolve(prior));}});
+        audit(u,found.getFirst().get("site"),"EDITAR_CARNE","usuario:"+id,"Datos de identificación");
+        return Map.of("ok",true);
+    }
+    @GetMapping("/cards/my/photo")
+    public ResponseEntity<Resource> staffPhoto(HttpServletRequest req){
+        var u=actor(req,false);AuthService.role(u,AccessRules.DOCENTE,AccessRules.AUXILIAR);
+        String file=txt(u.get("card_picture"));
+        if(!file.matches("[a-f0-9-]{36}[.]jpg")||!Files.isRegularFile(filesRoot().resolve(file),LinkOption.NOFOLLOW_LINKS))
+            return ResponseEntity.notFound().build();
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).contentType(MediaType.IMAGE_JPEG).body(new FileSystemResource(filesRoot().resolve(file)));
+    }
+    private String storeImage(MultipartFile file) throws java.io.IOException{
+        if(file.isEmpty()||file.getSize()>10L*1024*1024)bad("Selecciona una imagen JPG o PNG de hasta 10 MB.");
+        java.awt.image.BufferedImage image;
+        try(var input=javax.imageio.ImageIO.createImageInputStream(file.getInputStream())){
+            if(input==null)throw new ApiProblem(HttpStatus.BAD_REQUEST,"Imagen inválida.");
+            var readers=javax.imageio.ImageIO.getImageReaders(input);
+            if(!readers.hasNext())throw new ApiProblem(HttpStatus.BAD_REQUEST,"Imagen inválida.");
+            var reader=readers.next();
+            try{reader.setInput(input,true,true);String format=reader.getFormatName();
+                if(!format.equalsIgnoreCase("JPEG")&&!format.equalsIgnoreCase("PNG"))bad("Solo se admiten JPG y PNG.");
+                if((long)reader.getWidth(0)*reader.getHeight(0)>24000000L)bad("Imagen demasiado grande: máximo 24 megapíxeles.");
+                image=reader.read(0);
+            }finally{reader.dispose();}
+        }
+        double scale=Math.min(1,1920.0/Math.max(image.getWidth(),image.getHeight()));
+        var output=new java.awt.image.BufferedImage(Math.max(1,(int)(image.getWidth()*scale)),Math.max(1,(int)(image.getHeight()*scale)),java.awt.image.BufferedImage.TYPE_INT_RGB);
+        var g=output.createGraphics();try{g.setColor(java.awt.Color.WHITE);g.fillRect(0,0,output.getWidth(),output.getHeight());g.setRenderingHint(java.awt.RenderingHints.KEY_INTERPOLATION,java.awt.RenderingHints.VALUE_INTERPOLATION_BICUBIC);g.drawImage(image,0,0,output.getWidth(),output.getHeight(),null);}finally{g.dispose();}
+        String id=UUID.randomUUID()+".jpg";Files.createDirectories(filesRoot());Path path=filesRoot().resolve(id);
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization(){public void afterCompletion(int status){if(status==STATUS_ROLLED_BACK)deletePromoFile(path);}});
+        if(!javax.imageio.ImageIO.write(output,"jpg",path.toFile()))throw new java.io.IOException("No se pudo guardar la imagen.");
+        return id;
+    }
+    private static final Set<String> PROGRAMS=Set.of("Primaria","Secundaria","COAR","Preuniversitario","Dirimencia");
+    private Map<String,String> programImages(){
+        Map<String,String> photos=new HashMap<>();
+        for(var row:db.queryForList("SELECT key,value FROM settings WHERE site='' AND key GLOB 'PROGRAM_IMAGE:*'")){
+            String program=txt(row.get("key")).substring("PROGRAM_IMAGE:".length()), id=txt(row.get("value"));
+            if(PROGRAMS.contains(program)&&id.matches("[a-f0-9-]{36}[.]jpg")&&Files.isRegularFile(filesRoot().resolve(id),LinkOption.NOFOLLOW_LINKS))
+                photos.put(program,"/api/public/program-image/"+id);
+        }
+        return photos;
+    }
+    @GetMapping("/public/program-image/{id}")
+    public ResponseEntity<Resource> programImage(@PathVariable String id){
+        if(!programImages().containsValue("/api/public/program-image/"+id))return ResponseEntity.notFound().build();
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).header("X-Content-Type-Options","nosniff")
+            .contentType(MediaType.IMAGE_JPEG).body(new FileSystemResource(filesRoot().resolve(id)));
+    }
+    @PostMapping("/program-images/{name}") @Transactional(rollbackFor=Exception.class)
+    public Map<String,String> updateProgramImage(@PathVariable String name,HttpServletRequest req,@RequestParam("file") MultipartFile file) throws java.io.IOException{
+        var u=actor(req,true);AuthService.role(u,AccessRules.ADMIN);
+        if(!PROGRAMS.contains(name))bad("Modalidad inválida.");
+        return replaceImage(name,storeImage(file),u);
+    }
+    @DeleteMapping("/program-images/{name}") @Transactional
+    public Map<String,String> resetProgramImage(@PathVariable String name,HttpServletRequest req){
+        var u=actor(req,true);AuthService.role(u,AccessRules.ADMIN);
+        if(!PROGRAMS.contains(name))bad("Modalidad inválida.");
+        return replaceImage(name,"",u);
+    }
+    private Map<String,String> replaceImage(String name,String id,Map<String,Object> u){
+        String key="PROGRAM_IMAGE:"+name;
+        var old=db.queryForList("SELECT value FROM settings WHERE key=? AND site=''",String.class,key);
+        if(id.isEmpty())db.update("DELETE FROM settings WHERE key=? AND site=''",key);
+        else db.update("INSERT INTO settings(key,site,value) VALUES (?,'',?) ON CONFLICT(key,site) DO UPDATE SET value=excluded.value",key,id);
+        for(String prior:old)if(prior.matches("[a-f0-9-]{36}[.]jpg"))
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization(){public void afterCommit(){deletePromoFile(filesRoot().resolve(prior));}});
+        audit(u,"",id.isEmpty()?"RESTAURAR_FOTO_PROGRAMA":"PUBLICAR_FOTO_PROGRAMA",name,id);
+        return programImages();
+    }
     @GetMapping("/public/presentation")
     public Map<String,Object> presentation(){
         var ids=new ArrayList<>(promos().keySet());
         Collections.shuffle(ids);
-        return Map.of("video",ids.isEmpty()?"":ids.getFirst(),"videos",ids,"images",coverImages(),
+        return Map.of("video",ids.isEmpty()?"":ids.getFirst(),"videos",ids,"images",coverImages(),"programImages",programImages(),
             "fees",db.queryForList("SELECT site,substr(key,5) AS program,value FROM settings WHERE key LIKE 'FEE:%'"),
             "templates",db.queryForList("SELECT site,key AS name,value FROM settings WHERE key LIKE 'WEEK:%'"));
     }

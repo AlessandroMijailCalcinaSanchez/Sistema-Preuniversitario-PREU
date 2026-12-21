@@ -143,19 +143,6 @@ async function confirmedSchedule(){
  return panel('Horario semanal',root);
 }
 
-const filters=document.querySelectorAll('.program-filter button');
-filters.forEach((button,index)=>{
- button.onclick=()=>{
-  filters.forEach(other=>other.setAttribute('aria-pressed',String(other===button)));
-  const grid=document.querySelector('.portal-program-grid');
-  grid.classList.toggle('filtered',index!==0);
-  for(const card of grid.children){
-   const school=['Primaria','Secundaria'].includes(card.querySelector('h3').textContent);
-   card.hidden=index===1?!school:index===2?school:false;
-  }
- };
-});
-
 function clock12(time){
  const [h,m]=time.split(':');
  return (Number(h)%12||12)+':'+m+(Number(h)<12?' a. m.':' p. m.');
@@ -336,20 +323,32 @@ function financeDesk(area,bills,payments,actions,closure,payment,log,today){
  });
  bar.append(btn('Limpiar' ,()=>{controls.forEach(c=>c.value='');draw()}));
  main.append(cards,bar,results);
- const history=actionTable(payments.map(p=>({
-  Estudiante:p.last_name+', '+p.first_name,Código:p.student_code,Sede:p.site,Referencia:p.reference,
-  Concepto:p.kind.replace('MENSUALIDAD_MES_','Mes ').replace('MATRICULA','Matrícula'),
-  Importe:money(p.amount_cents),Fecha:displayTime(p.at),Estado:Number(p.voided)?'Anulado':'Registrado'
- })),[]);
- const trs=history.querySelectorAll('tbody tr');
- if(trs.length){
-  history.querySelector('thead tr').append(lineText('th','Acciones'));
-  trs.forEach((tr,i)=>{
-   const td=tr.insertCell();
-   for(const a of actions)if(a.when(payments[i]))td.append(btn(a.label,()=>a.click(payments[i]),'micro-btn'));
+ const receiptBox=r6Box('r6-stack'),receiptSearch=r6Find('Nombre, código o referencia'),view=r6Box(),barReceipts=r6Box('r6-tools');
+ const first=btn('Buscar',()=>query(true)),more=btn('Ver más',()=>query(false));
+ let shown=payments,term='';
+ receiptSearch.maxLength=120;
+ function receipts(){
+  const rows=shown.map(p=>{
+   const row={Estudiante:p.last_name+', '+p.first_name,Código:p.student_code,Sede:p.site,Referencia:p.reference,
+    Concepto:p.kind.replace('MENSUALIDAD_MES_','Mes ').replace('MATRICULA','Matrícula'),Importe:money(p.amount_cents),
+    Fecha:displayTime(p.at),Estado:Number(p.voided)?'Anulado':'Registrado'};
+   Object.defineProperty(row,'payment',{value:p});return row;
   });
+  view.replaceChildren(actionTable(rows,actions.map(a=>({label:a.label,when:r=>a.when(r.payment),click:r=>a.click(r.payment)}))));
  }
- const sections=[['Saldos',main],['Registrar pago',payment],['Últimos 100 cobros',history],['Caja',closure]];
+ async function query(reset){
+  if(first.disabled)return;
+  first.disabled=more.disabled=true;
+  try{
+   const q=reset?receiptSearch.value.trim():term;
+   const data=await api('payments?'+new URLSearchParams({search:q,before:reset?0:shown.at(-1)?.id||0}));
+   term=q;shown=reset?data:shown.concat(data);more.hidden=data.length<100;receipts();
+  }catch(e){msg(e.message,true)}finally{first.disabled=more.disabled=false}
+ }
+ receiptSearch.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();query(true)}};
+ barReceipts.append(receiptSearch,first,btn('Limpiar',()=>{receiptSearch.value='';query(true)}));
+ more.hidden=shown.length<100;receiptBox.append(barReceipts,view,more);receipts();
+ const sections=[['Saldos',main],['Registrar pago',payment],['Comprobantes',receiptBox],['Caja',closure]];
  if(log)sections.push(['Asistencia',log]);
  function open(index){
   sections.forEach(([,node],i)=>{
@@ -360,8 +359,13 @@ function financeDesk(area,bills,payments,actions,closure,payment,log,today){
  const shell=document.createElement('div');
  shell.append(tabs);
  sections.forEach(([title,node],i)=>{tabs.append(btn(title,()=>open(i)));shell.append(node)});
- area.append(panel('Control de pagos',shell));
- open(0);
+ const secretary=current.role==='SECRETARÍA';
+ const start=['Deudas y vigencia','Pagos','Comprobantes','Cierre de caja'].indexOf(active);
+ tabs.hidden=secretary;
+ if(start===0)payment.prepend(btn('Volver a los saldos',()=>open(0),'micro-btn'));
+ if(start===1)payment.prepend(btn('Buscar por estudiante',()=>showMenu('Deudas y vigencia'),'micro-btn'));
+ area.append(panel(secretary?active:'Control de pagos',shell));
+ open(Math.max(0,start));
  const clean=v=>v.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
  const data=bills.map(r=>{
   const remaining=Math.max(0,r.amount_cents-r.paid_cents);
@@ -404,7 +408,7 @@ function financeDesk(area,bills,payments,actions,closure,payment,log,today){
 function accessOverview(area,records){
  const bar=document.createElement('div'),cards=document.createElement('div'),results=document.createElement('div');bar.className='toolbar';
  const search=document.createElement('input');search.type='search';search.placeholder='Buscar estudiante, DNI o código';search.setAttribute('aria-label','Buscar vigencia');
- const state=document.createElement('select');state.append(new Option('Todos los estados',''),...['VIGENTE','POR VENCER','VENCIDA','NO HABILITADA','REVOCADA','CICLO NO ACTIVO'].map(x=>new Option(x,x)));
+ const state=document.createElement('select');state.append(new Option('Todos los estados',''),...['VIGENTE','POR INICIAR','POR VENCER','VENCIDA','NO HABILITADA','REVOCADA','CICLO NO ACTIVO'].map(x=>new Option(x,x)));
  const site=document.createElement('select');site.append(new Option('Todas las sedes',''),...sitesForUser().map(s=>new Option(s[1],s[0])));site.hidden=current.role!=='ADMINISTRADOR';bar.append(search,state,site);
  const shell=document.createElement('div');shell.append(cards,bar,results);area.append(panel('Vigencia de matrículas',shell,'Cobertura de mensualidades por mes calendario, limitada al fin del ciclo. Aviso desde siete días antes del vencimiento.'));
  function draw(){const scoped=records.filter(r=>(!site.value||r.site===site.value)&&[r.first_name,r.last_name,r.dni,r.code,r.cycle].join(' ').toLowerCase().includes(search.value.toLowerCase()));

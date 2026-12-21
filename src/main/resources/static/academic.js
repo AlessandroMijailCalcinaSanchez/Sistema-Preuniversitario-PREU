@@ -70,105 +70,72 @@ function weekSettings(){
  };
  return panel;
 }
-function programDetails(name,card){
- const dialog=document.createElement('dialog');
- dialog.className='program-dialog';dialog.setAttribute('aria-labelledby','program-name');
- dialog.innerHTML=`<header><h2 id="program-name"></h2><button type="button" aria-label="Cerrar información">×</button></header>
- <div class="program-body"><p></p><div class="course-filters">
- <label>Sede<select><option value="PUNO">Puno</option><option value="JULIACA">Juliaca</option></select></label>
- <label><span></span><select></select></label></div>
- <h3>Inversión referencial</h3><div class="price-strip" aria-live="polite"></div>
- <small>Importes por programa. Confirma la tarifa para tu ciclo en Secretaría.</small>
- <h3 class="plan-caption">Cursos</h3><div class="subjects"></div>
- <h3 class="extra-title"></h3><div class="subjects extras"></div>
- <h3>Horario por sede</h3><div class="published-hours" aria-live="polite"></div>
- <a href="#orientacion" class="portal-button">Consultar por este programa</a></div>`;
- const info=brochures[name],plans=coursePlans[name];
- dialog.querySelector('h2').textContent=name==='Primaria'?'Primaria · Prekids':name;
- dialog.querySelector('p').textContent=info.intro;
- dialog.querySelector('.extra-title').textContent=info.extra;
- dialog.querySelector('.extras').append(...info.activities.map(v=>lineText('span',v)));
- const [site,level]=dialog.querySelectorAll('select');
- site.value=sitePicker.value;
- level.closest('label').hidden=plans.length===1;
- dialog.querySelector('span').textContent=name==='Preuniversitario'?'Área':'Grado';
- for(const [label] of plans)level.append(new Option(label,label));
- if(programPicker.value===name)level.value=$('#course-level').value;
- const hours=dialog.querySelector('.published-hours');
- let published=null;
- function display(){
-  const courses=plans[level.selectedIndex][1].split(', ');
-  dialog.querySelector('.plan-caption').textContent='Cursos · '+courses.length;
-  dialog.querySelector('.subjects').replaceChildren(...courses.map(course=>lineText('span',course)));
-  priceStrip(dialog.querySelector('.price-strip'),site.value,name);
-  const blocks=templateBlocks(name,'COMPLETO',site.value);
-  hours.replaceChildren();
-  for(const type of new Set(blocks.map(b=>b.type))){
-   const group=blocks.filter(b=>b.type===type);
-   const line=lineText('div','');line.className='hours-row';
-   const days=group[0].days;
-   line.append(lineText('strong',type==='Clase'?'Mañana':type),lineText('span',days.join('')==='01234'?'Lunes a viernes':days.map(i=>weekDays[i]).join(' · ')),lineText('b',period12(group[0].start,group.at(-1).end)));
-   hours.append(line);
-  }
-  hours.append(lineText('small','Horario orientativo · Receso de '+period12(recessFor(name).start,recessFor(name).end)));
-  const matching=(published||[]).filter(row=>row.site===site.value&&row.modality===name&&(!row.audience||row.audience===level.value));
-  if(matching.length)hours.append(lineText('h3','Clases publicadas'));
-  for(const r of matching)hours.append(lineText('p',weekDays[r.weekday]+' · '+period12(r.start_time,r.end_time)+' · '+r.course+' · '+(r.audience||'General')+' · '+formatAcademicDate(r.start_date)+' al '+formatAcademicDate(r.end_date)));
- }
- site.onchange=level.onchange=display;
- display();
- Promise.all([api('public/timetable'),api('public/presentation')]).then(([rows,config])=>{
-  if(!dialog.open)return;
-  weekPlans=config.templates;feeSettings=config.fees;published=rows;display();
- }).catch(()=>hours.append(lineText('p','Consulta los horarios vigentes en tu sede.')));
- dialog.querySelector('button').onclick=()=>dialog.close();
- dialog.querySelector('a').onclick=()=>{
-  programPicker.value=name;sitePicker.value=site.value;updateGuide();
-  $('#course-level').value=level.value;updateGuide();dialog.close();
- };
- dialog.onclose=()=>{dialog.remove();if(location.hash!=='#orientacion')card.focus({preventScroll:true})};
- document.body.append(dialog);dialog.showModal();
-}
-
 function cycleForm(){
- const sheet=formSheet('Crear ciclo académico','Comparte fechas y sede entre las modalidades seleccionadas.',[
-  ['site','Sede',sitesForUser()],['name','Nombre del ciclo'],['start_date','Inicio','date'],
-  ['end_date','Fin','date'],['payment_due','Primer vencimiento','date']
+ const sheet=formSheet('Crear ciclo académico','Indica cuándo empieza el ciclo. Al elegir las modalidades aparecerá la fecha final de cada grupo.',[
+  ['site','Sede',sitesForUser()],['name','Nombre del ciclo (opcional)','text',false,'','Ej. Verano 2027'],['start_date','Inicio común','date']
  ],data=>{
-  data.modalities=checks.filter(input=>input.checked).map(input=>input.value);
-  if(!data.modalities.length)throw Error('Elige por lo menos una modalidad.');
+  data.modalities=checks.filter(el=>el.checked).map(el=>el.value);
+  if(!data.modalities.length)throw Error('Elige al menos una modalidad.');
   return formAPI('cycles')(data);
  });
- const form=sheet.querySelector('form');
- const box=document.createElement('fieldset');
- box.className='modes';
- box.innerHTML='<legend>Modalidades del ciclo</legend>';
- const checks=Object.keys(brochures).map(name=>{
-  const label=document.createElement('label');
-  const input=document.createElement('input');
-  input.type='checkbox';input.value=name;
-  label.append(input,t(name));box.append(label);return input;
- });
+ const form=sheet.querySelector('form'),submit=form.querySelector('button'),checks=[],groups=[];
+ const choices=lineText('div',''),hint=lineText('output','');choices.className='r6-cycles';hint.className='r6-summary';
  const all=btn('Seleccionar todas',()=>{
-  const select=!checks.every(input=>input.checked);
-  checks.forEach(input=>input.checked=select);
-  update();
- });
- function update(){all.textContent=checks.every(input=>input.checked)?'Quitar selección':'Seleccionar todas'}
- box.onchange=update;
- box.append(all);
- form.insertBefore(box,form.querySelector('button'));
+  const on=!checks.every(box=>box.checked);checks.forEach(box=>box.checked=on);update();
+ },'micro-btn');
+ for(const [key,label,list] of [['end_school','Escolar y COAR',['Primaria','Secundaria','COAR']],['end_admission','Admisión',['Preuniversitario','Dirimencia']]]){
+  const box=document.createElement('fieldset'),modes=document.createElement('div'),day=document.createElement('input');
+  box.append(lineText('legend',label),modes);
+  const group=list.map(name=>{
+   const input=document.createElement('input');input.type='checkbox';input.value=name;
+   const row=lineText('label','');row.append(input,t(name));modes.append(row);return input;
+  });
+  const end=lineText('label','Fin del grupo');end.append(day);day.type='date';day.name=key;
+  checks.push(...group);groups.push({group,day,end});box.append(end);choices.append(box);
+ }
+ function update(){
+  let summary=[];
+  for(const {group,day,end} of groups){
+   const names=group.filter(x=>x.checked).map(x=>x.value);
+   day.min=form.elements.start_date.value;day.required=names.length>0;day.disabled=end.hidden=!names.length;
+   if(names.length)summary.push(names.join(', ')+' · '+(day.value?'hasta el '+formatAcademicDate(day.value):'elige la fecha final'));
+  }
+  all.textContent=checks.every(x=>x.checked)?'Quitar selección':'Seleccionar todas';
+  hint.textContent=summary.join('\n')||'Elige una o más modalidades para continuar.';
+  submit.disabled=!summary.length;
+ }
+ submit.textContent='Crear ciclo';submit.before(all,choices,hint);form.addEventListener('input',update);update();
  return sheet;
 }
 
 function groupCycles(cycles){
  const groups=new Map();
  for(const c of cycles){
-  const key=c.cycle_group||c.id;
-  if(!groups.has(key))groups.set(key,{Sede:c.site,Ciclo:c.name,Modalidades:[],Inicio:formatAcademicDate(c.start_date),Fin:formatAcademicDate(c.end_date),Estado:c.status});
-  groups.get(key).Modalidades.push(c.modality+' (#'+c.id+')');
+  const key=[c.cycle_group||c.id,c.start_date,c.end_date,c.status,['Primaria','Secundaria','COAR'].includes(c.modality)].join('|');
+  if(!groups.has(key))groups.set(key,{Sede:c.site,Ciclo:c.name,Modalidades:[],Inicio:formatAcademicDate(c.start_date),Fin:formatAcademicDate(c.end_date),Estado:c.status==='ACTIVO'?(c.end_date<limaDay()?'Finalizado':c.start_date>limaDay()?'Por iniciar':'En curso'):c.status});
+  const row=groups.get(key);
+  if(!row.record)Object.defineProperty(row,'record',{value:c});
+  row.Modalidades.push(c.modality);
  }
- return [...groups.values()].map(row=>({...row,Modalidades:row.Modalidades.join(' · ')}));
+ return [...groups.values()].map(row=>{row.Modalidades=row.Modalidades.join(' · ');return row});
+}
+function cycleList(cycles){
+ const holder=r6Box('r6-stack'),editor=r6Box();
+ function edit(row){
+  const c=row.record;
+  const sheet=formSheet('Cambiar fecha de fin',c.name+' · '+c.site+' · '+row.Modalidades,[
+   ['end_date','Nueva fecha final','date',true,c.end_date]
+  ],async data=>{
+   if(data.end_date===c.end_date)throw Error('Elige una nueva fecha de fin.');
+   if(!confirm('¿Aplicar el cierre del '+formatAcademicDate(data.end_date)+' a '+row.Modalidades+'?'))throw Error('Se conserva la fecha anterior.');
+   return formAPI('cycles/'+c.id+'/end')({...data,previous:c.end_date});
+  });
+  const end=sheet.querySelector('input');end.min=c.start_date;
+  sheet.append(btn('Cancelar',()=>editor.replaceChildren()));
+  editor.replaceChildren(sheet);end.focus();
+ }
+ holder.append(editor,actionTable(groupCycles(cycles),[{label:'Cambiar fin',when:r=>r.record.status==='ACTIVO',click:edit}]));
+ return panel('Ciclos registrados',holder,'Cada fila comparte un mismo cierre. Cambiarlo conserva las fechas de los demás grupos.');
 }
 
 function weeklyEditor(cycles,rooms,teachers){
@@ -190,7 +157,7 @@ function weeklyEditor(cycles,rooms,teachers){
  const help=root.querySelector('.week-help'),grid=root.querySelector('.week-grid');
  const tools=root.querySelector('.plan-toolbar');
  const publish=root.querySelector('input'),save=root.querySelector('button'),status=root.querySelector('[role=status]');
- const activeCycles=cycles.filter(c=>c.status==='ACTIVO');
+ const activeCycles=cycles.filter(c=>c.status==='ACTIVO'&&c.end_date>=limaDay());
  for(const c of activeCycles)cycle.append(new Option(c.name+' · '+c.modality+' · '+c.site+' #'+c.id,c.id));
  let version=0,entries=[];
  function update(){

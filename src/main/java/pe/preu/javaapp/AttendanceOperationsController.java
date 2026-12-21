@@ -154,7 +154,7 @@ public class AttendanceOperationsController {
                 JOIN students s ON s.id=e.student_id
                 JOIN cycles c ON c.id=e.cycle_id
                 JOIN schedules h ON h.classroom_id=e.classroom_id AND h.cycle_id=e.cycle_id
-                WHERE s.site=? AND h.weekday=? AND e.status='VALIDADA' AND e.revoked=0
+                WHERE s.site=? AND h.weekday=? AND (h.audience='' OR h.audience=e.area OR h.audience=e.grade_snapshot||'.º') AND e.status='VALIDADA' AND e.revoked=0
                   AND s.archived_at IS NULL AND c.status='ACTIVO' AND ? BETWEEN c.start_date AND c.end_date
                   AND substr(e.created_at,1,10)<=?
                   AND COALESCE(substr(NULLIF(e.validated_at,''),1,10),substr(e.created_at,1,10))<=?

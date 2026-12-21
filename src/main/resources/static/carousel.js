@@ -8,7 +8,7 @@ const frontCarousel = (()=>{
  const track=root.querySelector('.gallery-track');
  const toggle=root.querySelector('[data-gallery-toggle]');
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
- const photoTime=5000;
+ const photoTime=8000;
  const cover={src:image.src,alt:image.alt,title:'Academia PreU'};
  const offices=Array.from(document.querySelectorAll('#portal-sites figure'),figure=>{
   const photo=figure.querySelector('img');
@@ -17,7 +17,7 @@ const frontCarousel = (()=>{
   return {photo,caption,fallback};
  });
  let custom=[],items=[cover,...offices],current=cover,videoItem=null;
- let running=!reduced.matches,visible=true,inView=false,frame=0,started=0,elapsed=0;
+ let running=false,visible=true,inView=false,frame=0,started=0,elapsed=0;
  let stall=0,session=0;
  const showingVideo=()=>Boolean(current&&current===videoItem);
  const active=()=>running&&visible&&inView&&!document.hidden;
@@ -37,12 +37,15 @@ const frontCarousel = (()=>{
   }
  }
  function update(){
-  const label=running?'Pausar carrusel':'Reanudar carrusel';
+  const label=running?'Pausar carrusel':'Reproducir carrusel';
   toggle.title=label;
   toggle.setAttribute('aria-label',label);
   toggle.querySelector('path').setAttribute('d',running?'M9 6v12M15 6v12':'M8 5l11 7-11 7z');
   title.setAttribute('aria-live',running?'off':'polite');
   title.textContent=describe(current);
+  root.classList.toggle('on-cover',current===cover);
+  root.classList.toggle('on-video',showingVideo());
+  root.classList.toggle('on-custom',custom.includes(current));
   Array.from(track.children).forEach((button,i)=>{
    button.setAttribute('aria-current',String(items[i]===current));
    button.title=describe(items[i]);
@@ -110,7 +113,7 @@ const frontCarousel = (()=>{
    image.alt=photo.alt;
    image.src=photo.src;
   }
-  if(!reduced.matches)(isVideo?video:image).animate([{opacity:.4},{opacity:1}],{duration:300});
+  if(!reduced.matches&&image.animate)(isVideo?video:image).animate([{opacity:.4},{opacity:1}],{duration:300});
   resume();progress(0);
  }
  function setVideo(id){
@@ -119,7 +122,6 @@ const frontCarousel = (()=>{
   video.removeAttribute('src');video.load();
   videoItem=id?{id,title:'Conoce la academia · Video',src:new URL('/api/public/promo?v='+encodeURIComponent(id),location.href).href}:null;
   rebuild();
-  buttons();update();
  }
  function rebuild(){
   const photos=custom.length?custom:[cover];
@@ -161,7 +163,9 @@ const frontCarousel = (()=>{
   if(current.fallback&&image.src!==current.fallback.src){
    image.src=current.fallback.src;image.alt=current.fallback.alt;
    title.textContent=current.fallback.title;
-  }else if(current!==cover)select(cover);
+  }else if(current!==cover){
+   if(!items.includes(cover)){items.unshift(cover);buttons()}select(cover);
+  }
  };
  video.onplaying=()=>{
   if(video.paused)return;

@@ -79,7 +79,7 @@ async function priceEditor(){
   try{
    await formAPI('program-fees','PUT')({site:site.value,mode:mode.value,registration,monthly,cycle,restore});
    feeSettings=(await api('public/presentation')).fees;
-   show();updateGuide();msg('Tarifas actualizadas · '+mode.value+' · '+site.value);
+   show();window.dispatchEvent(new Event("preu:fees"));msg('Tarifas actualizadas · '+mode.value+' · '+site.value);
   }catch(e){msg(e.message,true)}finally{form.inert=false}
  }
  form.onsubmit=e=>{e.preventDefault();save(false)};
@@ -191,6 +191,7 @@ function accountCard(row,refresh){
  const self=row.id===current.id;
  const allowed=row.state==='ACTIVO'&&(self||current.role==='ADMINISTRADOR'||['ESTUDIANTE','DOCENTE','AUXILIAR'].includes(row.role));
  dlg.append(title,body,lineText('p',Number(row.must_change)?'Cambio de contraseña pendiente.':'La contraseña actual está protegida y no se puede consultar.'));
+ if(current.role==='ADMINISTRADOR'&&['DOCENTE','AUXILIAR'].includes(row.role))dlg.append(staffEditor(row,refresh,dlg));
  if(allowed){
   const form=document.createElement('form');
   form.innerHTML=`<label>Contraseña<select name="password_mode"><option value="AUTO">Generar nueva</option><option value="MANUAL">Definir manualmente</option></select></label>

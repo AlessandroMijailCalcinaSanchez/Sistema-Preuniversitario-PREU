@@ -16,12 +16,12 @@ public class CoreContractSelfTest {
     ck(CoreCrypto.sha256("abc").equals("ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"),"sha256");
     ck(CoreCrypto.token(40).length()>40,"token seguro");
     ck(AccessRules.MENUS.size()==5,"cinco roles");
-    ck(AccessRules.MENUS.values().stream().mapToInt(List::size).sum()==47,"47 menus");
-    ck(AccessRules.MENUS.get(AccessRules.ADMIN).size()==15,"admin 15");
-    ck(AccessRules.MENUS.get(AccessRules.SECRETARIA).size()==16,"secret 16");
-    ck(AccessRules.MENUS.get(AccessRules.AUXILIAR).size()==5,"aux 5");
-    ck(AccessRules.MENUS.get(AccessRules.DOCENTE).size()==5,"docente 5");
-    ck(AccessRules.MENUS.get(AccessRules.ESTUDIANTE).size()==6,"estudiante 6");
+    ck(AccessRules.MENUS.values().stream().mapToInt(List::size).sum()==65,"65 menús");
+    ck(AccessRules.MENUS.get(AccessRules.ADMIN).size()==21,"ADMIN · cantidad");
+    ck(AccessRules.MENUS.get(AccessRules.SECRETARIA).size()==21,"SECRETARIA · cantidad");
+    ck(AccessRules.MENUS.get(AccessRules.AUXILIAR).size()==6,"AUXILIAR · cantidad");
+    ck(AccessRules.MENUS.get(AccessRules.DOCENTE).size()==7,"DOCENTE · cantidad");
+    ck(AccessRules.MENUS.get(AccessRules.ESTUDIANTE).size()==10,"ESTUDIANTE · cantidad");
     ck(!AccessRules.canMarkAttendance(AccessRules.ADMIN),"admin no marca");
     ck(AccessRules.canMarkAttendance(AccessRules.AUXILIAR),"aux marca");
     ck(AccessRules.canMarkAttendance(AccessRules.SECRETARIA),"secret marca");

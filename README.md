@@ -1,0 +1,15 @@
+# SIGE PreU · Java 21 · RC6
+
+Sistema de gestión de la Academia Preuniversitaria PreU para Puno y Juliaca. Incluye portada, gestión de ciclos y matrículas, asistencia QR, pagos, biblioteca y simulacros.
+
+- [Guía de publicación en Railway](NUBE-RAILWAY.md)
+- [Instalación en Windows](LEEME_PRIMERO.md)
+- [Cambios y validaciones de la RC6](documentacion/CAMBIOS-RC6.md)
+
+## Desarrollo
+
+Usa JDK 21 y Maven 3.9. Desde la raíz ejecuta `mvn clean verify` y después `java -jar target/sige-preu-java-1.0.0-RC6.jar`. Abre [la aplicación local](http://127.0.0.1:8081/). En Windows puedes ejecutar `INICIAR-JAVA-WINDOWS.cmd` con JDK 21 y conexión para la primera compilación.
+
+## Despliegue
+
+El contenedor compila las fuentes, ejecuta las pruebas de Maven y sirve la aplicación. Railway consulta `/api/health`. Utiliza una réplica y un volumen para SQLite y los archivos de la academia. Revisa la guía antes de publicar los primeros datos. Los archivos de datos y las claves privadas no forman parte del repositorio.

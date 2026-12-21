@@ -53,7 +53,20 @@ public class CardQrController {
     }
     @GetMapping("/cards/students/{id}")
     public Map<String,Object> studentCard(@PathVariable long id,HttpServletRequest req){
-        var c=allowed(id,req);return Map.of("code",c.get("code"),"name",c.get("first_name")+" "+c.get("last_name"),"site",c.get("site"),"qr_url","/api/cards/students/"+id+"/qr.png");
+        var c=allowed(id,req);
+        String today=java.time.LocalDate.now(java.time.ZoneId.of("America/Lima")).toString();
+        var result=new LinkedHashMap<String,Object>();
+        result.put("code",c.get("code"));result.put("name",c.get("first_name")+" "+c.get("last_name"));
+        result.put("site",c.get("site"));result.put("role",AccessRules.ESTUDIANTE);
+        result.put("qr_url","/api/cards/students/"+id+"/qr.png");result.put("photo_url","/api/students/"+id+"/photo");
+        var enrolled=db.queryForList("""
+            SELECT c.name AS cycle,c.modality,c.start_date,c.end_date,r.name AS room,r.shift,e.grade_snapshot,e.area
+            FROM enrollments e JOIN cycles c ON c.id=e.cycle_id JOIN classrooms r ON r.id=e.classroom_id
+            WHERE e.student_id=? AND e.status='VALIDADA' AND e.revoked=0 AND c.status='ACTIVO' AND c.end_date>=?
+            ORDER BY CASE WHEN c.start_date<=? THEN 0 ELSE 1 END,e.id DESC LIMIT 1
+            """,id,today,today);
+        if(!enrolled.isEmpty())result.putAll(enrolled.getFirst());
+        return result;
     }
     @GetMapping(value="/cards/students/{id}/qr.png",produces=MediaType.IMAGE_PNG_VALUE)
     public ResponseEntity<byte[]> studentQr(@PathVariable long id,HttpServletRequest req) throws Exception {
@@ -71,7 +84,15 @@ public class CardQrController {
         if(AccessRules.ESTUDIANTE.equals(role)){
             return studentCard(AuthService.num(u.get("student_id")),req);
         }
-        return Map.of("name",Objects.toString(u.get("username")),"role",role,"site",Objects.toString(u.get("site")),"qr_url","/api/cards/my/qr.png","purpose","Identificación institucional, no habilita marcación de asistencia");
+        var row=db.queryForMap("""
+            SELECT COALESCE(NULLIF(u.card_name,''),t.name,u.username) AS name,
+                COALESCE(t.code,printf('AUX-%05d',u.id)) AS code,u.site,u.role,t.courses,
+                CASE WHEN u.card_picture<>'' THEN '/api/cards/my/photo' ELSE '' END AS photo_url
+            FROM users u LEFT JOIN teachers t ON t.id=u.teacher_id WHERE u.id=?
+            """,u.get("id"));
+        row.put("qr_url","/api/cards/my/qr.png");
+        row.put("purpose","Identificación del personal. Este QR no registra asistencia de estudiantes.");
+        return row;
     }
     @GetMapping(value="/cards/my/qr.png",produces=MediaType.IMAGE_PNG_VALUE)
     public ResponseEntity<byte[]> staffQr(HttpServletRequest req) throws Exception {
@@ -80,6 +101,23 @@ public class CardQrController {
         var matrix=new QRCodeWriter().encode(value,BarcodeFormat.QR_CODE,360,360,Map.of(EncodeHintType.MARGIN,2));
         var out=new ByteArrayOutputStream();MatrixToImageWriter.writeToStream(matrix,"PNG",out);
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(out.toByteArray());
+    }
+    @GetMapping(value="/cards/my/credential.png",produces=MediaType.IMAGE_PNG_VALUE)
+    public ResponseEntity<byte[]> credential(HttpServletRequest req) throws Exception {
+        var u=auth.current(req,false);
+        var data=personalCard(req);
+        boolean student=AccessRules.ESTUDIANTE.equals(u.get("role"));
+        long id=AuthService.num(u.get("student_id"));
+        byte[] qr=student?studentQr(id,req).getBody():staffQr(req).getBody();
+        byte[] photo=null;
+        if(student){
+            try{photo=media.studentPhoto(id,req).getBody();}
+            catch(ApiProblem missing){if(missing.status.value()!=404)throw missing;}
+        }else if(!Objects.toString(data.get("photo_url"),"").isBlank()){
+            var resource=media.staffPhoto(req).getBody();
+            if(resource!=null)try(var stream=resource.getInputStream()){photo=stream.readAllBytes();}
+        }
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(IdentityCard.render(data,photo,qr));
     }
     @PostMapping("/attendance/scan")
     public Map<String,Object> scan(@RequestBody Map<String,Object> data,HttpServletRequest req){
@@ -92,6 +130,7 @@ public class CardQrController {
         // Las reglas de mensualidad, orden entrada/salida y matrícula se comprueban en mark.
         return manual.markQr(studentCode,Objects.toString(data.get("action"),"ENTRADA"),req);
     }
+    private final InstitutionalModulesController media;
     private final InstitutionalWriteController manual;
-    CardQrController(JdbcTemplate db,AuthService auth,InstitutionalWriteController manual) throws Exception {this.db=db;this.auth=auth;this.manual=manual;this.key=loadKey();}
+    CardQrController(JdbcTemplate db,AuthService auth,InstitutionalWriteController manual,InstitutionalModulesController media) throws Exception {this.media=media;this.db=db;this.auth=auth;this.manual=manual;this.key=loadKey();}
 }

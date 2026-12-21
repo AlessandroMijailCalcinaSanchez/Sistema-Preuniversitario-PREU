@@ -45,8 +45,9 @@ public class InstitutionalWriteController {
     public Map<String,Object> createCycle(@RequestBody Map<String,Object> p,HttpServletRequest req){
         var u=user(req);AuthService.role(u,AccessRules.ADMIN,AccessRules.SECRETARIA);
         String place=site(u,s(p,"site"));if(place.isEmpty())bad("Selecciona sede.");
-        String start=nonempty(p,"start_date",10),end=nonempty(p,"end_date",10),due=nonempty(p,"payment_due",10);
-        try{if(LocalDate.parse(start).isAfter(LocalDate.parse(end)))bad("Las fechas no son válidas.");LocalDate.parse(due);}catch(Exception ex){bad("Utiliza fechas AAAA-MM-DD válidas.");}
+        String start=nonempty(p,"start_date",10);
+        String due=p.containsKey("payment_due")?nonempty(p,"payment_due",10):start;
+        try{LocalDate.parse(start);LocalDate.parse(due);}catch(java.time.DateTimeException ex){bad("Revisa la fecha de inicio.");}
         var supported=Set.of("Primaria","Secundaria","COAR","Preuniversitario","Dirimencia");
         var selected=new LinkedHashSet<String>();
         if(p.containsKey("modalities")){
@@ -55,9 +56,16 @@ public class InstitutionalWriteController {
             for(Object item:items)selected.add(Objects.toString(item,"").strip());
         }else selected.add(nonempty(p,"modality",64));
         if(!supported.containsAll(selected))bad("Revisa las modalidades seleccionadas.");
-        String name=nonempty(p,"name",90),group=UUID.randomUUID().toString();
+        String name=s(p,"name").isEmpty()?"Ciclo "+start:nonempty(p,"name",90),group=UUID.randomUUID().toString();
         var ids=new ArrayList<Long>();
         for(String modality:selected){
+            String field=Set.of("Primaria","Secundaria","COAR").contains(modality)?"end_school":"end_admission";
+            String end=(p.containsKey("end_school")||p.containsKey("end_admission"))?s(p,field):s(p,"end_date");
+            try{
+                if(!end.matches("[0-9]{4}-[0-9]{2}-[0-9]{2}")||!start.matches("[0-9]{4}-[0-9]{2}-[0-9]{2}")||
+                    LocalDate.parse(start).getYear()<1||LocalDate.parse(end).isBefore(LocalDate.parse(start)))
+                    bad("El fin de "+modality+" debe ser igual o posterior al inicio.");
+            }catch(java.time.DateTimeException ex){bad("Revisa la fecha final para "+modality+".");}
             if(one("SELECT id FROM cycles WHERE site=? AND name=? COLLATE NOCASE AND modality=? AND start_date=? AND end_date=? AND status='ACTIVO'",
                     place,name,modality,start,end)!=null)conflict("El ciclo ya existe para "+modality+".");
             long id=insert("""
@@ -68,6 +76,38 @@ public class InstitutionalWriteController {
             audit(u,place,"CREAR_CICLO","ciclo:"+id);
         }
         return Map.of("id",ids.getFirst(),"ids",ids,"status","ACTIVO","cycle_group",group);
+    }
+    @PostMapping("/cycles/{id}/end") @Transactional
+    public Map<String,Object> correctEnd(@PathVariable long id,@RequestBody Map<String,Object> p,HttpServletRequest req){
+        var u=user(req);AuthService.role(u,AccessRules.ADMIN,AccessRules.SECRETARIA);
+        var anchor=one("SELECT * FROM cycles WHERE id=?",id);
+        if(anchor==null)throw new ApiProblem(HttpStatus.NOT_FOUND,"Ciclo inexistente.");
+        String place=site(u,s(anchor,"site")),end=nonempty(p,"end_date",10),group=s(anchor,"cycle_group");
+        try{
+            var date=LocalDate.parse(end);
+            if(date.isBefore(LocalDate.parse(s(anchor,"start_date"))))bad("El final no puede ser anterior al inicio.");
+        }catch(java.time.DateTimeException ex){bad("Elige una fecha final válida.");}
+        var school=Set.of("Primaria","Secundaria","COAR");
+        var rows=group.isBlank()?List.of(anchor):db.queryForList("SELECT * FROM cycles WHERE cycle_group=? AND site=?",group,place);
+        var changed=new ArrayList<Long>();
+        for(var c:rows){
+            if(school.contains(s(c,"modality"))!=school.contains(s(anchor,"modality")))continue;
+            if(!"ACTIVO".equals(s(c,"status")))conflict("No se puede cambiar un grupo cerrado.");
+            if(!s(c,"end_date").equals(s(p,"previous")))conflict("Las fechas cambiaron. Actualiza la lista antes de continuar.");
+            long key=ident(c.get("id"));
+            if(one("SELECT id FROM exams WHERE cycle_id=? AND exam_date>? LIMIT 1",key,end)!=null||
+               one("SELECT a.id FROM attendance a JOIN enrollments e ON e.id=a.enrollment_id WHERE e.cycle_id=? AND a.day>? LIMIT 1",key,end)!=null||
+               one("SELECT f.id FROM attendance_absences f JOIN enrollments e ON e.id=f.enrollment_id WHERE e.cycle_id=? AND f.day>? LIMIT 1",key,end)!=null||
+               one("SELECT id FROM enrollments WHERE cycle_id=? AND revoked=0 AND substr(created_at,1,10)>? LIMIT 1",key,end)!=null)
+                conflict("Hay matrículas, simulacros o asistencias posteriores en "+s(c,"modality")+". Revisa la fecha.");
+            if(one("SELECT id FROM cycles WHERE id<>? AND site=? AND name=? COLLATE NOCASE AND modality=? AND start_date=? AND end_date=? AND status='ACTIVO'",
+                key,place,c.get("name"),c.get("modality"),c.get("start_date"),end)!=null)
+                conflict("Ya existe otro ciclo con esas fechas.");
+            db.update("UPDATE cycles SET end_date=? WHERE id=?",end,key);
+            changed.add(key);
+            AuditTrail.record(db,u,place,"CAMBIAR_FIN_CICLO","ciclo:"+key,s(c,"end_date")+" a "+end);
+        }
+        return Map.of("ids",changed,"end_date",end);
     }
     @PostMapping("/classrooms") @Transactional
     public Map<String,Object> createClassroom(@RequestBody Map<String,Object> p,HttpServletRequest req){
@@ -114,6 +154,7 @@ public class InstitutionalWriteController {
         var cycle=one("SELECT * FROM cycles WHERE id=?",cycleId);var room=one("SELECT * FROM classrooms WHERE id=?",roomId);
         if(cycle==null||room==null||!place.equals(cycle.get("site"))||!place.equals(room.get("site"))||!
            Objects.equals(cycle.get("modality"),room.get("modality"))||!"ACTIVO".equals(cycle.get("status"))||!AuthService.isTrue(room.get("active")))bad("El ciclo y el salón deben estar activos y pertenecer a la misma sede y modalidad.");
+        if(LocalDate.parse(s(cycle,"end_date")).isBefore(LocalDate.now(ZoneId.of("America/Lima"))))bad("El ciclo ya terminó para esta modalidad.");
         String shift=s(room,"shift").toUpperCase(Locale.ROOT);
         if(!s(p,"shift").isEmpty()&&(!CLASSROOM_SHIFTS.contains(s(p,"shift"))||!shift.equals(s(p,"shift"))))
             bad("El salón no corresponde al turno seleccionado.");
@@ -121,7 +162,7 @@ public class InstitutionalWriteController {
         int base=integer(p,"monthly_cents",1,100_000_000);
         int discount=s(p,"discount_percent").isBlank()?0:integer(p,"discount_percent",0,100);
         int registration=p.containsKey("enrollment_fee_cents")?integer(p,"enrollment_fee_cents",0,100_000_000):0;
-        int firstAmount=(int)Math.round(base*(100-discount)/100.0);
+        int firstAmount=(int)Math.round((long)base*(100-discount)/100.0);
         String reason=discount==0?"":s(p,"discount_reason");if(discount>0&&reason.isBlank())bad("Registra motivo de la beca.");
         var existing=one("SELECT * FROM students WHERE dni=?",dni);
         long studentId;String code;
@@ -253,7 +294,7 @@ public class InstitutionalWriteController {
         String scope=site(actor,"");
         return db.queryForList("""
                 SELECT u.id,u.username,u.role,u.site,u.state,u.must_change,u.last_access,u.created_at,
-                       COALESCE(t.name,s.first_name || ' ' || s.last_name,'') AS person
+                       COALESCE(NULLIF(u.card_name,''),t.name,s.first_name || ' ' || s.last_name,'') AS person
                 FROM users u LEFT JOIN students s ON u.student_id=s.id
                 LEFT JOIN teachers t ON u.teacher_id=t.id
                 WHERE u.deleted_at IS NULL AND (?='' OR (u.site=? AND u.role<>'ADMINISTRADOR'))
@@ -474,9 +515,9 @@ public class InstitutionalWriteController {
         String code=nonempty(p,"student_code",48),action=nonempty(p,"action",12).toUpperCase(Locale.ROOT);
         if(!Set.of("ENTRADA","SALIDA").contains(action))bad("Acción debe ser ENTRADA o SALIDA.");
         String place=Objects.toString(u.get("site"),"");
-        var e=one("SELECT e.id,e.status,e.revoked,e.cycle_id,e.classroom_id,e.created_at,s.code,s.site,s.first_name,s.guardian_phone FROM enrollments e JOIN students s ON s.id=e.student_id WHERE s.code=? AND s.site=? AND s.archived_at IS NULL ORDER BY e.id DESC LIMIT 1",code,place);
+        var e=one("SELECT e.id,e.status,e.revoked,e.cycle_id,e.classroom_id,e.created_at,s.code,s.site,s.first_name,s.guardian_phone FROM enrollments e JOIN students s ON s.id=e.student_id JOIN cycles c ON c.id=e.cycle_id WHERE s.code=? AND s.site=? AND s.archived_at IS NULL AND e.revoked=0 AND e.status='VALIDADA' AND c.status='ACTIVO' AND ? BETWEEN c.start_date AND c.end_date ORDER BY e.id DESC LIMIT 1",code,place,LocalDate.now(ZoneId.of("America/Lima")).toString());
         if(e==null||!"VALIDADA".equals(e.get("status"))||AuthService.isTrue(e.get("revoked")))throw new ApiProblem(HttpStatus.FORBIDDEN,"Matrícula no habilitada para asistencia.");
-        var cycle=one("SELECT status,end_date FROM cycles WHERE id=?",e.get("cycle_id"));
+        var cycle=one("SELECT status,start_date,end_date FROM cycles WHERE id=?",e.get("cycle_id"));
         if(cycle==null||!"ACTIVO".equals(cycle.get("status"))||LocalDate.parse(Objects.toString(cycle.get("end_date"))).isBefore(LocalDate.now(ZoneId.of("America/Lima"))))
             throw new ApiProblem(HttpStatus.FORBIDDEN,"Ciclo académico no vigente.");
         var stamp=ZonedDateTime.now(ZoneId.of("America/Lima"));
@@ -487,6 +528,7 @@ public class InstitutionalWriteController {
         Integer closure=db.queryForObject("SELECT COUNT(*) FROM attendance_closed_days WHERE site=? AND day=?",Integer.class,place,day);
         if(closure!=null&&closure>0)conflict("Asistencia del día cerrada por el personal autorizado.");
         LocalDate enrolled=LocalDate.parse(Objects.toString(e.get("created_at")).substring(0,10));
+        var begins=LocalDate.parse(s(cycle,"start_date"));if(enrolled.isBefore(begins))enrolled=begins;
         int period=(int)Math.max(1,1+ChronoUnit.MONTHS.between(enrolled.withDayOfMonth(1), LocalDate.now(ZoneId.of("America/Lima")).withDayOfMonth(1)));
         var billed=one("SELECT amount_cents,paid_cents FROM billing_periods WHERE enrollment_id=? AND month_number=?",eid,period);
         if(billed==null||ident(billed.get("paid_cents"))<ident(billed.get("amount_cents")))

@@ -3,13 +3,13 @@ package pe.preu.javaapp;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
-class AccessRulesR5Test {
+class AccessRulesRC6Test {
     @Test void roleMenusRemainExact(){
-        assertEquals(15,AccessRules.MENUS.get(AccessRules.ADMIN).size());
-        assertEquals(16,AccessRules.MENUS.get(AccessRules.SECRETARIA).size());
-        assertEquals(5,AccessRules.MENUS.get(AccessRules.AUXILIAR).size());
-        assertEquals(5,AccessRules.MENUS.get(AccessRules.DOCENTE).size());
-        assertEquals(6,AccessRules.MENUS.get(AccessRules.ESTUDIANTE).size());
+        assertEquals(21,AccessRules.MENUS.get(AccessRules.ADMIN).size());
+        assertEquals(21,AccessRules.MENUS.get(AccessRules.SECRETARIA).size());
+        assertEquals(6,AccessRules.MENUS.get(AccessRules.AUXILIAR).size());
+        assertEquals(7,AccessRules.MENUS.get(AccessRules.DOCENTE).size());
+        assertEquals(10,AccessRules.MENUS.get(AccessRules.ESTUDIANTE).size());
     }
     @Test void rosterVisibility(){ AccessRules.MENUS.forEach((role,items)->assertEquals(role.equals(AccessRules.ADMIN)||role.equals(AccessRules.SECRETARIA),items.contains("Matriculados"))); }
     @Test void operationalRestrictionsHold(){

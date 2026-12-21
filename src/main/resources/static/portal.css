@@ -1,71 +1,9 @@
+/* Acceso y espacio de trabajo. La portada se define en admision.css. */
 [hidden]{display:none!important}
-.public-portal{color:#112347;background:#f3f5f9;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
-.portal-wrap{width:min(1160px,calc(100% - 48px));margin-inline:auto}
-.portal-header{display:flex;align-items:center;justify-content:space-between;gap:24px;min-height:80px}
-.portal-brand{display:flex;gap:12px;align-items:center;color:#112347;text-decoration:none;font-size:19px;font-weight:800;line-height:1.2}
-.portal-brand img{width:60px;height:45px;object-fit:contain}
-.portal-brand small{font-size:12px;font-weight:600;display:block;margin-top:4px;color:#475777}
-.portal-header nav{display:flex;gap:24px}
-.portal-header nav a{color:#112347;text-decoration:none;font-weight:650}
-.portal-header nav a:hover,.portal-site a:hover{text-decoration:underline}
-.portal-button{min-height:44px;display:inline-flex;align-items:center;justify-content:center;background:#ffda38;color:#15224b;border:1px solid transparent;border-radius:9px;padding:11px 19px;font:inherit;font-size:14px;font-weight:760;cursor:pointer;text-decoration:none}
-.portal-button:hover{background:#ffe680}
-.portal-button--nav{background:#152d62;color:white}
-.portal-button--nav:hover{background:#203f82}
-.portal-button--outline{color:white;background:transparent;border-color:#a9b9dc}
-.portal-button--outline:hover{background:#ffffff1a}
-.portal-hero{background:#101e49;color:#fff}
-.portal-hero-grid{display:grid;grid-template-columns:1.15fr 1fr;gap:clamp(28px,6vw,75px);align-items:center;padding-block:clamp(44px,7vw,86px)}
-.portal-location{color:#ffe568;font-size:14px;font-weight:750;letter-spacing:.1em;text-transform:uppercase}
-.portal-hero h1{font-size:clamp(35px,5vw,66px);line-height:1.02;letter-spacing:-.045em;margin:12px 0 18px;color:inherit}
-.portal-hero h1 em{color:#ffdf51;font-style:normal}
-.portal-intro{font-size:clamp(15px,2vw,18px);line-height:1.65;max-width:46ch;color:#e4eafa}
-.portal-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:25px}
-.portal-section{padding-block:32px}
-.portal-section h2{font-size:clamp(24px,3vw,33px);letter-spacing:-.035em;margin:0 0 10px}
-.portal-section p{color:#465779;line-height:1.55}
-.portal-sedes,.portal-program-grid{display:grid;gap:16px;margin-top:18px}
-.portal-sedes{grid-template-columns:repeat(2,minmax(0,1fr))}
-.portal-site,.portal-program-grid article{background:#fff;padding:20px 22px;border-radius:13px;border:1px solid #dbe3f1}
-.portal-site h3,.portal-program-grid h3{margin:0 0 7px;font-size:17px}
-.portal-site p,.portal-program-grid p{margin:0 0 12px}
-.portal-site a{display:inline-block;color:#174a3b;background:#e9f8f1;border-radius:8px;padding:8px 13px;font-weight:700;text-decoration:none}
-.portal-program-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
-.portal-programs{padding-top:6px;padding-bottom:45px}
-.portal-footer{background:#101e49;color:#ecf2ff;padding:22px 0}
-.portal-footer .portal-wrap{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .portal-back{display:block;margin:0 0 16px;padding:0;color:#f7e58e;background:transparent;border:0;font:inherit;font-size:13px;cursor:pointer;text-align:left}
 .public-portal :focus-visible,.portal-back:focus-visible{outline:3px solid #2874ed;outline-offset:3px}
-@media(max-width:760px){
- .portal-header{flex-wrap:wrap;padding-block:14px;gap:12px}
- .portal-header nav{order:3;width:100%;gap:18px;padding-top:5px;border-top:1px solid #dbe3f1}
- .portal-hero-grid{grid-template-columns:1fr;gap:28px}
- .portal-program-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-}
-@media(max-width:490px){
- .portal-wrap{width:calc(100% - 30px)}
- .portal-sedes{grid-template-columns:1fr}
- .portal-brand{font-size:16px}.portal-brand small{font-size:10px}
- .portal-brand img{width:45px}
- .portal-button--nav{padding-inline:10px;font-size:12px}
-}
-
-/* Portada, sedes y acceso */
-.public-portal{background:#f8fafc}
-.portal-header{min-height:76px}
-.portal-hero{background:linear-gradient(128deg,#0c1a3d,#152f69);border-bottom:5px solid #ffd748}
-.portal-hero-grid{grid-template-columns:minmax(0,1.35fr) minmax(250px,.65fr);padding-block:clamp(34px,5.6vw,72px)}
-.portal-section{padding-block:42px}
-.portal-programs{padding-top:5px}
-.portal-sedes{gap:22px}
-.portal-site{padding:0;overflow:hidden}
 .portal-site figure,.access-photo{margin:0}
 .portal-site img,.access-photo img{display:block;width:100%;height:auto;object-fit:contain}
-.portal-site figcaption{font-size:12px;color:#425472;padding:10px 22px;background:#eef3fa}
-.portal-site-info{padding:20px 22px}
-.portal-site-info p:last-child{margin-bottom:0}
-.portal-credits{padding-top:12px;font-size:12px;color:#c4d3ec}
-.portal-credits a{color:#f7e58e}
 #auth-screen{grid-template-columns:minmax(285px,.9fr) minmax(410px,1.1fr);min-height:100dvh;background:#f3f6fc}
 #auth-screen .auth-art{display:flex;flex-direction:column;justify-content:center;gap:22px;background:linear-gradient(140deg,#0d1c46,#173775);padding:clamp(26px,5vw,76px);color:#fff}
 #auth-screen .auth-art:before{height:4px}
@@ -105,107 +43,17 @@ body.dark #workspace input[type="date"]{color-scheme:dark}
 .enrollment-form .primary{justify-self:start;min-height:44px}
 .enrollment-form .hint:empty{display:none}
 @media(max-width:800px){
- .portal-hero-grid{grid-template-columns:1fr}
  #auth-screen{grid-template-columns:1fr}
  #auth-screen .auth-art{display:none}
 }
-
-@media(max-width:490px){
- .portal-brand small{display:none}
- .portal-program-grid article{padding:14px}
- .portal-program-grid h3{font-size:16px;overflow-wrap:anywhere}
-}
-
-
-/* Identidad institucional y oficinas */
-.portal-header nav{font-size:14px;gap:clamp(11px,2vw,26px)}
-.portal-hero{background:radial-gradient(ellipse at 87% 8%,#244589 0,transparent 58%),#101e49}
-.portal-hero-grid{grid-template-columns:minmax(0,1.15fr) minmax(310px,.85fr);align-items:center}
-.portal-intro{max-width:48ch}
-.identity-carousel{width:100%;min-width:0;padding:clamp(18px,3.1vw,32px);border:1px solid #6681bf66;border-radius:18px;background:#102352d9;box-shadow:0 18px 36px #0917354d}
-.identity-tabs{display:flex;gap:8px;margin-bottom:18px}
-.identity-tabs button,.identity-controls button{min-height:44px;font:inherit;font-weight:700;cursor:pointer}
-.identity-tabs button{border:1px solid #8da9dd77;border-radius:999px;padding:0 16px;background:transparent;color:#eaf0ff}
-.identity-tabs button[aria-pressed="true"]{color:#192b4d;background:#ffda38;border-color:#ffda38}
-.identity-slides{display:grid}
-.identity-slides article{grid-area:1/1;min-width:0}
-.identity-slides article.is-inactive{visibility:hidden}
-.identity-carousel:not(.is-ready) .identity-slides article{grid-area:auto}
-.identity-slides h2{margin:0 0 10px;font-size:clamp(23px,3vw,36px);letter-spacing:-.04em;color:#fff}
-.identity-slides p{margin:0;color:#e1e9fc;font-size:clamp(14px,1.35vw,16px);line-height:1.7}
-.identity-controls{display:flex;gap:9px;justify-content:flex-end;margin-top:20px;border-top:1px solid #96afe047;padding-top:14px}
-.identity-controls button{width:44px;border:1px solid #8da9dd77;border-radius:10px;background:#ffffff10;color:#fff;font-size:20px}
-.identity-controls button:hover,.identity-tabs button:hover:not([aria-pressed="true"]){background:#ffffff24}
-.identity-carousel :focus-visible{outline-color:#ffdc55}
-.portal-site figure.office-published{background:#e6edf8}
-.portal-site figure.office-published img{aspect-ratio:4/3;object-fit:contain}
-.portal-site-info{padding:22px}
-.portal-site-info h3{font-size:clamp(20px,2.4vw,26px);letter-spacing:-.03em}
-.office-actions{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-top:17px}
-.office-actions p{margin:0}
-.portal-site .office-directions{background:#edf3fb;color:#21467f}
-.portal-site,.identity-carousel{scroll-margin-top:18px}
-@media(max-width:800px){
- .portal-hero-grid{grid-template-columns:1fr}
- .identity-carousel{max-width:none}
-}
-@media(max-width:360px){
- .portal-header nav{font-size:13px}
- .office-actions a{font-size:13px}
-}
 .enrollment-form fieldset .hint:not(:empty){margin-top:12px}
-
-.portal-program-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
-.portal-program-grid article{padding:0;overflow:hidden;box-shadow:0 6px 20px #10234b0c}
-.program-photo{aspect-ratio:1;background:url('/programas.png') no-repeat;background-size:300% 200%}
-.portal-program-grid h3{padding:16px 14px 0;color:#142e60;overflow-wrap:anywhere}
-.portal-program-grid p{padding:0 14px 10px;font-size:15px;line-height:1.55}
-@media(max-width:1050px){.portal-program-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:680px){.portal-program-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}
-@media(max-width:410px){.portal-program-grid{grid-template-columns:1fr}}
 .enrollment-form .fee-summary{padding:16px;border-radius:12px;background:var(--soft);color:var(--ink);font-weight:650;line-height:1.65}
-
-/* Portada y orientación */
-.portal-hero-grid{grid-template-columns:1fr 1.16fr;gap:5%;padding-block:clamp(36px,5vw,68px)}
-.hero-photo{display:block;width:100%;height:auto;border-radius:28px 28px 80px 28px;box-shadow:8px 8px #ffce48}
-.portal-hero h1{font-size:clamp(36px,4.7vw,65px);line-height:1.08;text-wrap:balance}
-.portal-header nav{flex-wrap:wrap;justify-content:center}
-.portal-programs{padding-block:48px}
-.portal-program-grid article{display:flex;flex-direction:column}
-.portal-program-grid article a{margin:auto 14px 18px;color:#174b98;font-weight:700;font-size:14px;text-decoration:none}
-.portal-program-grid article a:hover{text-decoration:underline}
-.guidance{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:5%;padding:clamp(22px,4vw,52px);background:#102653;border-radius:24px;color:white}
-.guide-copy{display:grid;grid-template-columns:1fr 1fr;gap:16px;min-width:0}
-.guide-copy h2,.guide-copy p,.guide-copy a{grid-column:1/-1;margin:0}
-.guide-copy h2,.questions h2{font-size:clamp(25px,3vw,36px);letter-spacing:-.035em}
-.guide-copy h2,.guide-copy label{color:white}
-.guide-copy p{color:#d8e7ff;line-height:1.65}
-.guide-copy label{min-width:0;display:grid;gap:7px}
-.guide-copy select{width:100%;min-width:0;color:#102653;background:white;min-height:46px;border-radius:10px;padding:8px}
-.questions{padding-block:24px 64px;color:#112957}
-.questions details{border-bottom:1px solid #ced9ec;padding:18px 0}
-.questions summary{cursor:pointer;font-weight:700}
-.questions p{line-height:1.65;max-width:75ch}
-.questions a{color:#174b98}
 .password-field{position:relative;display:block}
 .auth-card .password-field input{width:100%;padding-right:54px}
 .auth-card .password-field button{position:absolute;right:2px;top:50%;transform:translateY(-50%);width:44px;height:44px;display:grid;place-items:center;background:transparent;border:0;padding:0;color:#38527d}
 .password-field button svg{width:21px;height:21px}
 .password-field button[aria-pressed=false] svg:last-child,.password-field button[aria-pressed=true] svg:first-child{display:none}
 .password-field input::-ms-reveal{display:none}
-@media(max-width:900px){
- .portal-header{flex-wrap:wrap;gap:12px;padding-block:14px}
- .portal-header nav{order:3;width:100%;justify-content:space-between}
- .guidance,.portal-hero-grid{grid-template-columns:1fr;gap:30px}
- .hero-photo{max-width:600px;justify-self:center;box-shadow:4px 4px #ffce48}
-}
-@media(max-width:540px){
- .guide-copy{grid-template-columns:1fr}
- .portal-header nav{gap:8px;font-size:12px}
- .portal-brand small{display:none}
- .portal-hero h1{font-size:clamp(32px,9vw,46px)}
- .portal-actions{flex-wrap:wrap}
-}
 @media screen{
  #sidebar{background:linear-gradient(165deg,#102b57,#091b39 65%);height:100dvh;min-height:0;max-height:100dvh;z-index:30}
  #sidebar .brand{padding:19px 20px;background:transparent}
@@ -225,52 +73,10 @@ body.dark #workspace input[type="date"]{color-scheme:dark}
  #section{padding-top:12px}
 }
 
-/* Identidad institucional */
-.public-portal{--indigo:#30266b;--citrus:#ff982b;--leaf:#457919;background:#fffefa;color:#282445}
-.portal-brand,.portal-header nav a,.portal-program-grid h3,.questions,.steps h2,.career-layout h2{color:var(--indigo)}
-.portal-header nav a:hover,.portal-program-grid article a{color:#a74709}
-.portal-hero{background:radial-gradient(ellipse at 90% 5%,#504492,transparent 60%),linear-gradient(125deg,#21194c,#37297c);border-bottom:5px solid var(--citrus)}
-.portal-hero h1 em,.portal-location{color:#ffb557}
-.hero-photo{box-shadow:8px 8px var(--citrus)}
-.portal-button:not(.portal-button--outline),.identity-tabs button[aria-pressed=true]{background:var(--citrus);border-color:var(--citrus);color:#271948}
-.portal-header .portal-button--nav{background:var(--indigo);color:white;border-color:var(--indigo)}
-.portal-button:not(.portal-button--outline):hover{background:#ffb45b;color:#251746}
-.portal-program-grid article{border-color:#e9e5f2;border-radius:18px}
-.portal-program-grid article a{padding-block:8px}
-.portal-program-grid article:hover{box-shadow:0 12px 26px #34266b20}
-.career-band{background:#f1effa;border-block:1px solid #e4dff2}
-.career-layout,.steps{padding-block:clamp(34px,5vw,66px)}
-.career-layout{display:grid;grid-template-columns:1fr 1fr;gap:6%;align-items:center}
-.career-layout h2,.steps h2{font-size:clamp(27px,3vw,38px);margin:0 0 14px;line-height:1.14;letter-spacing:-.035em}
-.career-layout p,.step-grid p{line-height:1.65}
-.career-layout .brand-label{color:#a44708;font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.08em}
-.career-selects{display:grid;gap:14px}
-.career-selects label{display:grid;gap:6px;color:#312663}
-.career-selects select{background:white;color:#29204d;border:1px solid #ccc5df;min-height:46px;border-radius:10px;padding:10px;min-width:0;width:100%}
-.career-results{background:#fff;border-radius:20px;padding:24px;box-shadow:0 8px 28px #37297c0e}
-.career-results strong{color:var(--indigo);font-size:18px}
-.career-results ul{max-height:245px;overflow:auto;padding-left:22px;margin-bottom:0;scrollbar-color:#aea3d6 transparent}
-.career-results li{padding:7px 0;line-height:1.45}
-.career-results li::marker{color:var(--leaf)}
-.step-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
-.step-grid article{border-top:4px solid var(--citrus)}
-.step-grid article:nth-child(2){border-color:var(--indigo)}
-.step-grid article:last-child{border-color:var(--leaf)}
-.step-grid h3{margin:18px 0 8px;color:var(--indigo)}
-.step-grid p{margin:0}
-.guidance,.portal-footer{background:#241d54}
-.identity-carousel{background:#372e72;border-color:#675c9b}
 .account-form .account-note{grid-column:1/-1;color:var(--muted);line-height:1.6}
 .access-guide{display:grid;gap:14px;justify-items:start;overflow-wrap:anywhere}
 .access-guide code{white-space:pre-wrap;font-size:16px;line-height:1.7;color:var(--ink)}
 .access-guide a{color:var(--ink);text-decoration:underline}
-@media(max-width:850px){
- .career-layout,.step-grid{grid-template-columns:minmax(0,1fr);gap:22px}
- .career-selects,.career-selects label,.career-layout>div{min-width:0}
-}
-@media(max-width:520px){
- .portal-header nav{justify-content:center;gap:12px;row-gap:6px}
-}
 .scanner-panel .scanner{width:min(100%,390px,48dvh);aspect-ratio:3/4;background:#0f1d39}
 .scanner #camera{position:absolute;width:1px;height:1px;opacity:0}
 .scanner canvas{display:block;width:100%;height:100%}
@@ -283,27 +89,6 @@ body.dark #workspace input[type="date"]{color-scheme:dark}
 .crop-tools canvas,.id-card .student-portrait{width:min(165px,100%);height:auto;aspect-ratio:3/4;object-fit:cover;border-radius:12px}
 .crop-tools>div{min-width:0;flex:1 1 220px}
 .crop-tools input{width:100%}
-.course-list{grid-column:1/-1;background:#ffffff12;border-radius:12px;padding:16px;line-height:1.55}
-.course-list small{color:#dfddfc}
-
-.portal-program-grid .program-more{margin:auto 12px 6px;padding:12px 6px;border:0;border-radius:10px;background:#33276d;color:white;font-weight:700;cursor:pointer}
-.portal-program-grid .program-more:hover{background:#4e3f98}
-.portal-program-grid article a{margin:0 0 12px;text-align:center}
-.program-dialog{padding:0;border:none;border-radius:22px;width:min(670px,94vw);max-height:90dvh;background:#fff;color:#282445;box-shadow:0 24px 84px #100b3a55}
-.program-dialog::backdrop{background:#100931a6}
-.program-dialog header{background:#30266b;color:white;display:flex;align-items:center;justify-content:space-between;padding:16px 24px;position:sticky;top:0;border-bottom:4px solid #ff982b}
-.program-dialog h2{color:white;margin:0;font-size:clamp(21px,5vw,30px)}
-.program-dialog header button{background:#ffffff20;border:0;border-radius:50%;width:40px;height:40px;color:white;font-size:26px;cursor:pointer}
-.program-body{padding:0 clamp(16px,4vw,30px) 26px;line-height:1.6}
-.program-body h3{color:#30266b;margin:22px 0 8px}
-.program-body p{margin:14px 0}
-.course-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:14px}
-.course-filters label{color:#30266b;display:grid;gap:6px}
-.course-filters select{background:#fff;color:#31265b;border:1px solid #cfcbe1;border-radius:9px;padding:12px;width:100%}
-.subjects{display:flex;gap:7px;flex-wrap:wrap}
-.subjects span{background:#f0edfc;color:#38276f;padding:5px 12px;border-radius:9px;font-size:14px}
-.published-hours{border-left:4px solid #ff982b;padding:12px 16px;background:#fff5e9;margin-bottom:16px;font-size:14px}
-.published-hours p:last-child{margin-bottom:0}
 .modes,.week-actions{display:flex;gap:12px;flex-wrap:wrap;align-items:center;min-width:0}
 .modes{grid-column:1/-1;border:1px solid var(--line);border-radius:12px;padding:16px}
 .modes label,.week-actions label{display:flex;align-items:center;gap:8px;cursor:pointer}

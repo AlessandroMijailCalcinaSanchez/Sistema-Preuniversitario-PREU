@@ -1,0 +1,61 @@
+/* Componentes del espacio de trabajo */
+#section [hidden],.r6-staff [hidden]{display:none!important}
+#section :is(.r6-stack,.r6-plot){display:grid;grid-template-columns:minmax(0,1fr);gap:16px;min-width:0}
+#section .r6-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#section .r6-tools :is(input,select),#section .r6-stack>select{flex:1 1 180px;width:auto;max-width:100%;min-width:0}
+#section .r6-tools button{flex:0 1 auto;min-height:40px}
+#section .r6-cycles,#section .r6-summary{grid-column:1/-1}
+#section .r6-cycles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,315px),1fr));gap:18px}
+#section .r6-cycles fieldset{margin:0;padding:17px;border-radius:17px;min-width:0;border:1px solid var(--stroke,#c4c1df);border-top:3px solid #815cd6}
+#section .r6-cycles fieldset+fieldset{border-top-color:#1a9b89}
+#section .r6-cycles legend{padding:0 9px;font-size:1rem;font-weight:800;color:inherit}
+#section .r6-cycles fieldset>div{display:flex;gap:9px;flex-wrap:wrap;margin:4px 0 14px}
+#section .r6-cycles fieldset>div label{margin:0;display:flex;align-items:center;gap:8px;cursor:pointer;border:1px solid var(--stroke,#c4c1df);border-radius:12px;padding:10px;font-size:.88rem}
+#section .r6-cycles label:has(:checked){background:#e8e2ff;color:#3b207a;border-color:#987ada}
+#section .r6-cycles input[type=checkbox],.r6-staff input[type=checkbox]{accent-color:#5929b5;width:18px!important;height:18px!important;min-height:0;margin:0;padding:0}
+#section .r6-summary{font-size:.93rem;line-height:1.5;font-weight:600;padding:12px 18px;border-radius:10px;background:#8073bd19}
+#section .r6-programs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:18px}
+#section .r6-program{display:flex;flex-direction:column;gap:10px;border-radius:15px;border:1px solid var(--stroke,#ccc);overflow:hidden;padding:14px;min-width:0}
+#section .r6-program .pu-card-photo{width:100%;border-radius:10px;position:relative;isolation:isolate;aspect-ratio:1.44;overflow:hidden}
+#section .r6-program h3,#section .r6-stack h3{margin:0}
+#section .r6-program small{min-height:1.5em;font-size:.9rem}
+#section .r6-program .r6-tools{margin-top:auto}
+#section .r6-program .r6-tools button{font-size:.86rem;padding:9px 12px}
+.pu-card-photo>.r6-cover,#section .pu-card-photo>.r6-cover,#public-portal .pu-card-photo>.r6-cover{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;z-index:-1}
+.r6-staff{padding:14px;border-radius:12px;background:#7e6bc21a}
+.r6-staff summary{font-weight:700;cursor:pointer}
+.r6-staff form{margin-top:15px}
+#section .r6-plot{border:1px solid var(--stroke,#cdcbe4);padding:20px;border-radius:16px}
+#section .r6-mark{display:grid;grid-template-columns:minmax(150px,1fr) 2fr 85px;gap:16px;align-items:center}
+#section .r6-mark strong{font-variant-numeric:tabular-nums;text-align:right}
+#section .r6-part{padding:15px 19px;border-radius:15px;background:#8073bd13;flex:1 1 130px}
+#section .r6-stack progress{width:100%;height:16px;accent-color:#8355d7;border:0;border-radius:12px;overflow:hidden;background:#a28fc331}
+#section .r6-stack progress::-webkit-progress-bar{background:#a28fc31e}
+#section .r6-stack progress::-webkit-progress-value{background:linear-gradient(90deg,#6744c5,#9981ee);border-radius:10px}
+#section .r6-part progress::-webkit-progress-value{background:#128076}
+#section .r6-part:nth-child(2) progress::-webkit-progress-value{background:#cf526d}
+#section .r6-part:nth-child(3) progress::-webkit-progress-value{background:#8693ad}
+#section .r6-id{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(220px,1fr);gap:clamp(22px,3vw,45px);align-items:center;padding:14px 0}
+#section .r6-credential{width:100%;height:auto;max-width:760px;border-radius:3.3% / 5.2%;box-shadow:0 12px 28px #1c0c4936}
+#section .r6-id .r6-download{display:block;text-align:center;background:#5427a6;color:white;padding:13px 18px;border-radius:12px;text-decoration:none;font-weight:700}
+#section .r6-id p{font-size:.9rem;line-height:1.55;margin:0}
+#section .r6-id .r6-stack{overflow-wrap:anywhere}
+#r6-print{display:none}
+@media(max-width:900px){
+ #section .r6-id{grid-template-columns:minmax(0,1fr)}
+ #section .r6-mark{grid-template-columns:1fr auto;gap:8px}
+ #section .r6-mark progress{grid-column:1/-1;grid-row:2}
+}
+@media print{
+ body:has(#r6-print)>:not(#r6-print){display:none!important}
+ html:has(#r6-print),body:has(#r6-print){display:block!important;height:auto!important;width:auto!important;overflow:visible!important;background:#fff!important;margin:0!important;padding:0!important}
+ #r6-print{display:block!important;break-inside:avoid}
+ #r6-print img{display:block!important;width:85.6mm!important;height:54mm!important;max-width:none!important}
+}
+
+#section :is(.r6-mark,.r6-part,.r6-id) :is(small,strong){display:block;overflow-wrap:anywhere}
+#section :is(.r6-mark,.r6-part,.r6-id) small{margin-top:4px;font-size:.88rem}
+#section .r6-part strong{font-size:1.3rem}
+#section .r6-part progress{margin-top:12px}
+#section .r6-summary{white-space:pre-line}
+#section .r6-tools .micro-btn,.r6-stack .outline{white-space:normal}

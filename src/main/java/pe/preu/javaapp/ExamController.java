@@ -56,8 +56,8 @@ public class ExamController {
         if(AccessRules.ESTUDIANTE.equals(u.get("role")))return db.queryForList("SELECT DISTINCT x.id,x.title,x.exam_date,x.modality,x.area,x.exam_type,x.question_count,x.max_score,x.status FROM exams x JOIN enrollments e ON e.cycle_id=x.cycle_id AND e.classroom_id=x.classroom_id WHERE e.student_id=? AND e.status='VALIDADA' AND e.revoked=0 AND x.status='PUBLICADO' ORDER BY x.exam_date DESC LIMIT 120",u.get("student_id"));
         AuthService.role(u,AccessRules.ADMIN,AccessRules.SECRETARIA);
         String place=AuthService.scope(u,"");
-        return place.isBlank()?db.queryForList("SELECT id,cycle_id,classroom_id,title,exam_date,modality,area,exam_type,question_count,max_score,status,site FROM exams WHERE question_count>0 ORDER BY id DESC LIMIT 150"):
-             db.queryForList("SELECT id,cycle_id,classroom_id,title,exam_date,modality,area,exam_type,question_count,max_score,status,site FROM exams WHERE site=? AND question_count>0 ORDER BY id DESC LIMIT 150",place);
+        return place.isBlank()?db.queryForList("SELECT id,cycle_id,classroom_id,title,exam_date,modality,area,exam_type,question_count,max_score,status,site,announced FROM exams WHERE question_count>0 ORDER BY id DESC LIMIT 150"):
+             db.queryForList("SELECT id,cycle_id,classroom_id,title,exam_date,modality,area,exam_type,question_count,max_score,status,site,announced FROM exams WHERE site=? AND question_count>0 ORDER BY id DESC LIMIT 150",place);
     }
     @PostMapping @Transactional
     public Map<String,Object> create(@RequestBody Map<String,Object> p,HttpServletRequest req){
@@ -72,6 +72,8 @@ public class ExamController {
         String area=require(p,"area",70),examType=require(p,"exam_type",2).toUpperCase(Locale.ROOT);
         if(!Set.of("S","Q","R","T").contains(examType))bad("Tipo válido: S, Q, R o T. No se asume equivalencia por área.");
         String date=require(p,"exam_date",10);try{LocalDate.parse(date);}catch(Exception x){bad("Fecha inválida");}
+        if(date.compareTo(s(c.get("start_date")))<0||date.compareTo(s(c.get("end_date")))>0)
+            bad("La fecha debe estar dentro del ciclo de "+modality+".");
         List<Una2026.Slot> slots;
         try{slots=una?Una2026.allocate(area,count):new ArrayList<>();}catch(IllegalArgumentException x){bad(x.getMessage());return Map.of();}
         if(!una)for(int i=1;i<=count;i++)slots.add(new Una2026.Slot(i,"General",BigDecimal.ONE));

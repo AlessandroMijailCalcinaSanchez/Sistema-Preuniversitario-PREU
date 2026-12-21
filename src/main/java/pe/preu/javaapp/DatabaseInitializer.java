@@ -75,6 +75,19 @@ public class DatabaseInitializer {
         addColumn("exams","status","TEXT NOT NULL DEFAULT 'BORRADOR'");
         addColumn("exams","question_count","INTEGER NOT NULL DEFAULT 0");
         addColumn("exams","created_by","INTEGER");
+        addColumn("users","card_name","TEXT NOT NULL DEFAULT ''");
+        addColumn("users","card_picture","TEXT NOT NULL DEFAULT ''");
+        addColumn("exams","announced","INTEGER NOT NULL DEFAULT 0");
+        db.execute("""
+            CREATE TABLE IF NOT EXISTS teacher_payments(
+              id INTEGER PRIMARY KEY AUTOINCREMENT,teacher_id INTEGER NOT NULL REFERENCES teachers(id),
+              site TEXT NOT NULL REFERENCES sites(code), period_from TEXT NOT NULL,period_to TEXT NOT NULL,
+              paid_on TEXT NOT NULL,amount_cents INTEGER NOT NULL CHECK(amount_cents>0),
+              reference TEXT NOT NULL UNIQUE COLLATE NOCASE, created_by INTEGER NOT NULL REFERENCES users(id),
+              voided INTEGER NOT NULL DEFAULT 0,void_reason TEXT)
+            """);
+        db.execute("CREATE INDEX IF NOT EXISTS idx_teacher_payments ON teacher_payments(teacher_id,paid_on)");
+        db.execute("CREATE INDEX IF NOT EXISTS idx_rc6_schedule ON schedules(cycle_id,classroom_id,weekday,teacher_id)");
         addColumn("exams","published_at","TEXT");
         db.execute("CREATE TABLE IF NOT EXISTS exam_questions(id INTEGER PRIMARY KEY AUTOINCREMENT,exam_id INTEGER NOT NULL REFERENCES exams(id),number INTEGER NOT NULL,course TEXT NOT NULL,topic TEXT NOT NULL DEFAULT '',statement TEXT NOT NULL DEFAULT '',alternative_a TEXT NOT NULL DEFAULT '',alternative_b TEXT NOT NULL DEFAULT '',alternative_c TEXT NOT NULL DEFAULT '',alternative_d TEXT NOT NULL DEFAULT '',alternative_e TEXT NOT NULL DEFAULT '',answer TEXT NOT NULL DEFAULT '',explanation TEXT NOT NULL DEFAULT '',factor REAL NOT NULL DEFAULT 1.0,annulled INTEGER NOT NULL DEFAULT 0,annul_reason TEXT NOT NULL DEFAULT '',UNIQUE(exam_id,number))");
         db.execute("CREATE TABLE IF NOT EXISTS exam_submissions(id INTEGER PRIMARY KEY AUTOINCREMENT,exam_id INTEGER NOT NULL REFERENCES exams(id),student_id INTEGER NOT NULL REFERENCES students(id),answers TEXT NOT NULL DEFAULT '',absent INTEGER NOT NULL DEFAULT 0,correct INTEGER NOT NULL DEFAULT 0,incorrect INTEGER NOT NULL DEFAULT 0,blank INTEGER NOT NULL DEFAULT 0,score REAL NOT NULL DEFAULT 0,max_score REAL NOT NULL DEFAULT 0,graded_at TEXT NOT NULL,graded_by INTEGER NOT NULL REFERENCES users(id),UNIQUE(exam_id,student_id))");

@@ -24,10 +24,10 @@ public final class AccessRules {
         return ADMIN.equals(role) || (requestedSite != null && requestedSite.equals(ownSite));
     }
     public static final Map<String,List<String>> MENUS = Map.of(
-       ADMIN, List.of("Centro de mando","Estudiantes y validación","Control acceso y mora","Nueva matrícula","Matriculados","Exportar Excel","Salones y vacantes","Horarios","Asignar cursos","Plana docente","Ciclos académicos","Gestión de simulacros","Auditoría en vivo","Usuarios y accesos","Configuración de sedes"),
-       SECRETARIA, List.of("Centro de mando","Estudiantes y validación","Control acceso y mora","Nueva matrícula","Matriculados","Exportar Excel","Salones y vacantes","Escanear QR / Asistencia","Horarios","Asignar cursos","Plana docente","Ciclos académicos","Gestión de simulacros","Auditoría en vivo","Usuarios y accesos","Configuración de sedes"),
-       AUXILIAR, List.of("Matrícula y seguimiento","Escanear QR / Asistencia","Horarios por salón","Asistencia y alertas","Mi carné QR auxiliar"),
-       DOCENTE, List.of("Mi horario semanal","Pagos quincenales (15d)","Subir material didáctico","Ejercicios de simulacro","Mi carné QR docente"),
-       ESTUDIANTE, List.of("Inicio y vigencia","Mis simulacros y meta","Material didáctico","Mi horario semanal","Mi carné digital QR","Mi información")
+       ADMIN, List.of("Centro de mando","Estudiantes y validación","Nueva matrícula","Matriculados","Exportar Excel","Becas","Finanzas","Pagos a docentes","Reportes","Salones y vacantes","Ciclos académicos","Horarios","Asignar cursos","Plana docente","Gestión de simulacros","Biblioteca virtual","Auditoría en vivo","Usuarios y accesos","Portada","Configuración de sedes","Respaldos"),
+       SECRETARIA, List.of("Centro de mando","Estudiantes y validación","Nueva matrícula","Matriculados","Exportar Excel","Escanear QR / Asistencia","Deudas y vigencia","Pagos","Comprobantes","Cierre de caja","Reportes","Salones y vacantes","Ciclos académicos","Horarios","Asignar cursos","Plana docente","Gestión de simulacros","Biblioteca virtual","Auditoría en vivo","Usuarios y accesos","Configuración de sedes"),
+       AUXILIAR, List.of("Asistencia en vivo","Escanear QR / Asistencia","Asistencia y alertas","Horarios por salón","Matrícula y seguimiento","Mi carné QR auxiliar"),
+       DOCENTE, List.of("Mi horario semanal","Rendimiento de mis alumnos","Pagos quincenales (15d)","Historial de pagos","Subir material didáctico","Ejercicios de simulacro","Mi carné QR docente"),
+       ESTUDIANTE, List.of("Inicio y vigencia","Mi progreso","Historial de notas","Calendario de exámenes","Mis simulacros y meta","Material didáctico","Mi horario semanal","Mis mensualidades","Mi carné digital QR","Mi información")
     );
 }

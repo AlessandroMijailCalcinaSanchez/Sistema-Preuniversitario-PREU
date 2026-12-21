@@ -25,7 +25,7 @@ public class ReadController {
     private List<Map<String,Object>> list(String sql,List<Object> args) {return jdbc.queryForList(sql,args.toArray());}
 
     @GetMapping("/health")
-    public Map<String,Object> health() {return Map.of("ok",true,"app","SIGE PreU Java","version","1.0.0-RC4","database","sqlite","runtime","java21","status","CANDIDATA_A_LANZAMIENTO");}
+    public Map<String,Object> health() {return Map.of("ok",true,"app","SIGE PreU Java","version","1.0.0-RC6","database","sqlite","runtime","java21","status","CANDIDATA_A_LANZAMIENTO");}
 
     @GetMapping("/migration/coverage")
     public Map<String,Object> coverage(HttpServletRequest req) {
@@ -98,6 +98,8 @@ public class ReadController {
         for(var row:rows){
             var start=java.time.LocalDate.parse(str(row.get("created_at")).substring(0,10));
             var end=java.time.LocalDate.parse(str(row.get("end_date")));
+            var begins=java.time.LocalDate.parse(str(row.get("start_date")));
+            if(start.isBefore(begins))start=begins;
             var until=start.withDayOfMonth(1).plusMonths(covered.getOrDefault(id(row.get("enrollment_id")),0)).minusDays(1);
             if(until.isAfter(end))until=end;
             long days=java.time.temporal.ChronoUnit.DAYS.between(today,until);
@@ -106,6 +108,7 @@ public class ReadController {
             else if(id(row.get("revoked"))!=0)state="REVOCADA";
             else if("CERRADO".equals(row.get("cycle_status"))||today.isAfter(end))state="VENCIDA";
             else if(!"ACTIVO".equals(row.get("cycle_status")))state="CICLO NO ACTIVO";
+            else if(today.isBefore(begins))state="POR INICIAR";
             else if(days<0)state="VENCIDA";
             else if(days<=7)state="POR VENCER";
             else state="VIGENTE";
@@ -119,23 +122,48 @@ public class ReadController {
         var user=auth.current(req,false);
         AuthService.role(user,AccessRules.ADMIN,AccessRules.SECRETARIA);
         String site=AuthService.scope(user,"");
+        return balances(site,0);
+    }
+    @GetMapping("/student/balances")
+    public List<Map<String,Object>> mine(HttpServletRequest req){
+        var user=auth.current(req,false);
+        AuthService.role(user,AccessRules.ESTUDIANTE);
+        long student=id(user.get("student_id"));
+        if(student<1)deny("Falta el vínculo con tu expediente.");
+        return balances(AuthService.scope(user,""),student);
+    }
+    // Calcula meses ya iniciados aunque todavía no exista el primer abono. No crea movimientos.
+    private List<Map<String,Object>> balances(String site,long student){
+        String today=java.time.LocalDate.now(java.time.ZoneId.of("America/Lima")).toString();
         return jdbc.queryForList("""
-            WITH concepts AS (
-              SELECT enrollment_id,month_number,amount_cents,paid_cents,scholarship FROM billing_periods
+            WITH RECURSIVE base AS (
+              SELECT e.id,e.enrollment_fee_cents,e.base_fee_cents,e.plan,c.name cycle,c.modality,c.payment_due,
+                     s.site,s.code,s.first_name,s.last_name,
+                     date(max(c.start_date,substr(e.created_at,1,10)),'start of month') first_month,
+                     date(min(c.end_date,?),'start of month') last_month
+              FROM enrollments e JOIN students s ON s.id=e.student_id JOIN cycles c ON c.id=e.cycle_id
+              WHERE e.status='VALIDADA' AND e.revoked=0 AND s.archived_at IS NULL AND c.site=s.site
+                AND (?='' OR s.site=?) AND (?=0 OR e.student_id=?)
+            ), months(n) AS (SELECT 1 UNION ALL SELECT n+1 FROM months WHERE n<60),
+            concepts AS (
+              SELECT b.enrollment_id,b.month_number,b.amount_cents,b.paid_cents,b.scholarship FROM billing_periods b JOIN base z ON z.id=b.enrollment_id
               UNION ALL
-              SELECT e.id,0,e.enrollment_fee_cents,COALESCE(p.total,0),0 FROM enrollments e
+              SELECT z.id,n,z.base_fee_cents,0,0 FROM base z CROSS JOIN months
+              WHERE n>1 AND z.plan='MENSUALIDAD' AND z.base_fee_cents>0
+                AND date(z.first_month,'+'||(n-1)||' months')<=z.last_month
+                AND NOT EXISTS(SELECT 1 FROM billing_periods b WHERE b.enrollment_id=z.id AND b.month_number=n)
+              UNION ALL
+              SELECT z.id,0,z.enrollment_fee_cents,COALESCE(p.total,0),0 FROM base z
               LEFT JOIN (SELECT enrollment_id,SUM(amount_cents) total FROM payments
-                         WHERE voided=0 AND kind='MATRICULA' GROUP BY enrollment_id) p ON p.enrollment_id=e.id
-              WHERE e.enrollment_fee_cents>0
+                         WHERE voided=0 AND kind='MATRICULA' GROUP BY enrollment_id) p ON p.enrollment_id=z.id
+              WHERE z.enrollment_fee_cents>0
             )
-            SELECT b.*,s.site,s.code,s.first_name,s.last_name,c.name AS cycle,
-                   CASE WHEN b.month_number=1 THEN c.payment_due END AS due
-            FROM concepts b JOIN enrollments e ON e.id=b.enrollment_id
-            JOIN students s ON s.id=e.student_id JOIN cycles c ON c.id=e.cycle_id
-            WHERE e.status='VALIDADA' AND e.revoked=0 AND s.archived_at IS NULL
-              AND c.site=s.site AND (?='' OR s.site=?)
-            ORDER BY s.last_name COLLATE NOCASE,s.first_name COLLATE NOCASE,e.id,b.month_number
-            """,site,site);
+            SELECT b.*,z.site,z.code,z.first_name,z.last_name,z.cycle,z.modality,
+                CASE WHEN b.month_number=1 THEN z.payment_due WHEN b.month_number>1
+                  THEN date(z.first_month,'+'||(b.month_number-1)||' months') END AS due
+            FROM concepts b JOIN base z ON z.id=b.enrollment_id
+            ORDER BY z.last_name COLLATE NOCASE,z.first_name COLLATE NOCASE,z.id,b.month_number
+            """,today,site,site,student,student);
     }
 
     @GetMapping("/roster")
@@ -245,12 +273,19 @@ public class ReadController {
         q.append(" ORDER BY e.id DESC LIMIT ?");a.add(bounded(limit));return list(q.toString(),a);
     }
     @GetMapping("/payments")
-    public List<Map<String,Object>> payments(HttpServletRequest req,@RequestParam(defaultValue="") String site,@RequestParam(defaultValue="100") int limit) {
+    public List<Map<String,Object>> payments(HttpServletRequest req,@RequestParam(defaultValue="") String site,@RequestParam(defaultValue="100") int limit,
+            @RequestParam(defaultValue="") String search,@RequestParam(defaultValue="0") long before) {
         var u=auth.current(req,false);requireRead(u,"payments");
         StringBuilder q=new StringBuilder("SELECT p.id,p.enrollment_id,p.amount_cents,p.kind,p.reference,p.at,p.voided,s.code AS student_code,s.first_name,s.last_name,s.site FROM payments p JOIN enrollments e ON e.id=p.enrollment_id JOIN students s ON s.id=e.student_id WHERE 1=1");
         List<Object> a=new ArrayList<>();
         if(AccessRules.ESTUDIANTE.equals(u.get("role"))){q.append(" AND e.student_id=?");a.add(id(u.get("student_id")));}
         else{String s=AuthService.scope(u,site);if(!s.isBlank()){q.append(" AND s.site=?");a.add(s);}}
+        if(before>0){q.append(" AND p.id<?");a.add(before);}
+        if(!search.isBlank()){
+            if(search.length()>120)throw new ApiProblem(HttpStatus.BAD_REQUEST,"Acorta la búsqueda a 120 caracteres.");
+            q.append(" AND (instr(lower(s.first_name||' '||s.last_name||' '||s.code||' '||p.reference),lower(?))>0 OR instr(lower(s.last_name||' '||s.first_name),lower(?))>0)");
+            a.add(search.strip());a.add(search.strip());
+        }
         q.append(" ORDER BY p.id DESC LIMIT ?");a.add(bounded(limit));return list(q.toString(),a);
     }
     @GetMapping("/attendance")
@@ -270,8 +305,8 @@ public class ReadController {
         var u=auth.current(req,false);requireRead(u,"cycles");
         String s=AuthService.scope(u,site);
         if(AccessRules.DOCENTE.equals(u.get("role")))return list("SELECT DISTINCT c.id,c.site,c.name,c.modality,c.start_date,c.end_date,c.status FROM cycles c JOIN schedules h ON h.cycle_id=c.id WHERE h.teacher_id=? ORDER BY c.id DESC",List.of(id(u.get("teacher_id"))));
-        return s.isBlank()?list("SELECT id,site,name,modality,start_date,end_date,status,cycle_group FROM cycles ORDER BY id DESC LIMIT 150",List.of())
-             :list("SELECT id,site,name,modality,start_date,end_date,status,cycle_group FROM cycles WHERE site=? ORDER BY id DESC LIMIT 150",List.of(s));
+        return s.isBlank()?list("SELECT id,site,name,modality,start_date,end_date,status,cycle_group FROM cycles ORDER BY id DESC",List.of())
+             :list("SELECT id,site,name,modality,start_date,end_date,status,cycle_group FROM cycles WHERE site=? ORDER BY id DESC",List.of(s));
     }
     @GetMapping("/classrooms")
     public List<Map<String,Object>> classrooms(HttpServletRequest req,@RequestParam(defaultValue="") String site) {
@@ -342,7 +377,8 @@ public class ReadController {
         result.put("estudiantes_activos",all?jdbc.queryForObject("SELECT COUNT(*) FROM students s WHERE s.archived_at IS NULL",Integer.class):jdbc.queryForObject("SELECT COUNT(*) FROM students s WHERE s.archived_at IS NULL"+s,Integer.class,scope));
         result.put("matriculas_validadas",all?jdbc.queryForObject("SELECT COUNT(*) FROM enrollments e JOIN students s ON s.id=e.student_id WHERE e.status='VALIDADA' AND e.revoked=0 AND s.archived_at IS NULL",Integer.class):jdbc.queryForObject("SELECT COUNT(*) FROM enrollments e JOIN students s ON s.id=e.student_id WHERE e.status='VALIDADA' AND e.revoked=0 AND s.archived_at IS NULL"+s,Integer.class,scope));
         result.put("matriculas_pendientes",all?jdbc.queryForObject("SELECT COUNT(*) FROM enrollments e JOIN students s ON s.id=e.student_id WHERE e.status='PENDIENTE DE VALIDACIÓN'",Integer.class):jdbc.queryForObject("SELECT COUNT(*) FROM enrollments e JOIN students s ON s.id=e.student_id WHERE e.status='PENDIENTE DE VALIDACIÓN'"+s,Integer.class,scope));
-        result.put("mensualidades_sin_cubrir",all?jdbc.queryForObject("SELECT COUNT(*) FROM billing_periods b JOIN enrollments e ON e.id=b.enrollment_id WHERE b.paid_cents<b.amount_cents AND e.status='VALIDADA' AND e.revoked=0",Integer.class):jdbc.queryForObject("SELECT COUNT(*) FROM billing_periods b JOIN enrollments e ON e.id=b.enrollment_id JOIN students s ON s.id=e.student_id WHERE b.paid_cents<b.amount_cents AND e.status='VALIDADA' AND e.revoked=0"+s,Integer.class,scope));
+        result.put("mensualidades_sin_cubrir",balances(scope,0).stream()
+            .filter(r->id(r.get("month_number"))>0&&id(r.get("paid_cents"))<id(r.get("amount_cents"))).count());
         result.put("docentes_registrados",all?jdbc.queryForObject("SELECT COUNT(*) FROM teachers",Integer.class):jdbc.queryForObject("SELECT COUNT(*) FROM teachers WHERE sites LIKE ?",Integer.class,"%\""+scope+"\"%"));
         result.put("simulacros_publicados",all?jdbc.queryForObject("SELECT COUNT(*) FROM exams WHERE status='PUBLICADO'",Integer.class):jdbc.queryForObject("SELECT COUNT(*) FROM exams WHERE status='PUBLICADO' AND site=?",Integer.class,scope));
         result.put("asistencias_hoy",all?jdbc.queryForObject("SELECT COUNT(*) FROM attendance WHERE day=? AND action='ENTRADA'",Integer.class,date):jdbc.queryForObject("SELECT COUNT(*) FROM attendance WHERE day=? AND site=? AND action='ENTRADA'",Integer.class,date,scope));

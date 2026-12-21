@@ -1,4 +1,4 @@
-# Acta de aceptación — SIGE PreU 1.0 RC1
+# Acta de aceptación — SIGE PreU 1.0 RC6
 
 Responsable: __________________ Fecha: __________ Equipo: __________
 
@@ -20,7 +20,7 @@ Ejecutar con una base de prueba separada, sin datos personales reales. Marcar so
 | Portada | Fotos múltiples, videos aleatorios, móvil y escritorio | Pendiente |
 | QR | Cámara vertical HTTPS, manual, duplicados, entradas y salidas | Pendiente |
 | Respaldo | Copia verificada y restauración en carpeta separada | Pendiente |
-| Actualización R33 | Comparar conteos, saldos y archivos antes/después | Pendiente |
+| Actualización desde la versión anterior | Comparar conteos, saldos y archivos antes/después | Pendiente |
 | Concurrencia | Dos operadores simultáneos sin duplicados ni pérdida de pagos | Pendiente |
 | Privacidad | Revisar publicación de datos, consentimiento de imágenes y acceso de menores | Pendiente |
 | Red | HTTPS válido, acceso restringido, sin puerto directo a Internet | Pendiente |

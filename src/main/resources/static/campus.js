@@ -137,7 +137,7 @@ async function commandCenter(area){
   showMenu(target);
  }
  const shortcuts=campusNode('div','campus-shortcuts');
- for(const [label,target] of [['Nueva matrícula','Nueva matrícula'],['Matriculados','Matriculados'],['Horarios','Horarios'],['Exportar Excel','Exportar Excel'],['Revisar materiales','Revisión de biblioteca']]){
+ for(const [label,target] of [['Nueva matrícula','Nueva matrícula'],['Matriculados','Matriculados'],['Horarios','Horarios'],['Exportar Excel','Exportar Excel'],['Revisar materiales','Biblioteca virtual']]){
   const button=btn(label,()=>['Matriculados','Exportar Excel'].includes(target)?openRoster(target):showMenu(target),target==='Nueva matrícula'?'primary':'outline');
   shortcuts.append(button);
  }
