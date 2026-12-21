@@ -1,4 +1,4 @@
-# Academia PreU | SIGE Java 21 · 1.0 RC7
+# Academia PreU | SIGE Java 21 · 1.0 RC8
 
 La edición para GitHub contiene el código fuente y la guía de los cinco roles. Al iniciar desde el repositorio se genera el ejecutable con Maven. Funciona con Java 21, Spring Boot y SQLite.
 
@@ -6,7 +6,7 @@ Consulta [la guía de navegación](documentacion/CAMBIOS-RC7.md) para ver los ac
 
 ## Para iniciar en Windows
 
-1. Extrae el ZIP completo en una carpeta nueva, por ejemplo `C:\PreU\RC7`.
+1. Extrae el ZIP completo en una carpeta nueva, por ejemplo `C:\PreU\RC8`.
 2. Comprueba tu instalación con `COMPROBAR-JDK21-WINDOWS.cmd`. El lanzador de Windows utiliza el JDK 21 completo.
 3. Ejecuta `INICIAR-JAVA-WINDOWS.cmd`. Mantén abierta la consola mientras usas el sistema.
 4. Abre [la portada local](http://127.0.0.1:8081/) en el mismo equipo.
@@ -17,14 +17,14 @@ Si ya compilaste el JAR puedes iniciar sin descargar dependencias. Si cambias el
 Desde una terminal situada en la raíz del proyecto también puedes ejecutar
 
 ```sh
-java -jar target/sige-preu-java-1.0.0-RC7.jar
+java -jar target/sige-preu-java-1.0.0-RC8.jar
 ```
 
 ## Si ya usas la academia en otra instalación
 
 1. Conserva la versión anterior. Detén su servidor y crea un respaldo con `RESPALDAR-DATOS-WINDOWS.cmd`. Compruébalo con `VERIFICAR-RESPALDO-WINDOWS.cmd`.
 2. Antes de iniciar la nueva versión, copia **toda** la carpeta `datos` de la instalación de trabajo a la nueva carpeta del proyecto. Incluye la base, la clave de firma QR y los archivos institucionales. Si tienes una ruta personalizada, verifica la variable `PREU_DATA_DIR`.
-3. Inicia RC7 y comprueba las cuentas, los registros y la configuración de las dos sedes. Si aparece la creación del administrador cuando esperabas tus cuentas, detén el servidor y revisa la ruta de datos antes de continuar.
+3. Inicia RC8 y comprueba las cuentas, los registros y la configuración de las dos sedes. Si aparece la creación del administrador cuando esperabas tus cuentas, detén el servidor y revisa la ruta de datos antes de continuar.
 
 La distribución limpia no contiene la base local, claves, respaldos ni el historial de Git de la entrega anterior. En una instalación nueva se crean la base y una clave QR propia.
 

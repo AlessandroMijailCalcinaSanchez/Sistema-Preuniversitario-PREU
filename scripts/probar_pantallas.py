@@ -6,7 +6,7 @@ from playwright.sync_api import sync_playwright
 
 RES = Path(__file__).resolve().parents[1] / 'src/main/resources'
 SIZES = [(320,568), (360,800), (390,844), (430,932), (768,1024), (844,390),
-         (1024,768), (1051,750), (1366,768), (1920,1080)]
+         (971,740), (1024,768), (1101,800), (1051,750), (1366,768), (1920,1080)]
 CATALOG = json.loads((RES/'admission-catalog.json').read_text(encoding='utf-8'))
 USER = dict(username='cuenta.de.prueba', site='PUNO')
 PROGRAM = dict(modality='Preuniversitario',site='PUNO',start_date='2025-01-01',end_date='2099-12-31')
@@ -95,9 +95,56 @@ with sync_playwright() as client:
         page.set_viewport_size(dict(width=width,height=height))
         page.evaluate("window.scrollTo(0,0)")
         page.screenshot(path='vistas/'+name+'.png',animations='disabled')
+    def settings(theme,scale='normal'):
+        page.locator('.appearance:visible').click()
+        page.locator(f'#appearance-panel [data-look="{theme}"]').click()
+        page.locator(f'#appearance-panel [data-read="{scale}"]').click()
+        page.locator('#appearance-panel footer .primary').click()
+        page.wait_for_selector('#appearance-panel',state='hidden')
+        assert page.locator('body').get_attribute('data-read')==scale
+
+    def check_contrast(*selectors):
+        # Colores sólidos calculados sobre el componente realmente visible.
+        for selector in selectors:
+            el=page.locator(selector).first
+            assert el.is_visible(),selector
+            ratio=el.evaluate('''el=>{
+              const rgb=s=>s.match(/[0-9.]+/g).map(Number);
+              const lum=arr=>arr.slice(0,3).reduce((n,v,i)=>{
+                const c=v/255;
+                return n+[.2126,.7152,.0722][i]*(c<=.04045?c/12.92:((c+.055)/1.055)**2.4);
+              },0);
+              let bg=el;
+              while(bg.parentElement && rgb(getComputedStyle(bg).backgroundColor)[3]===0)bg=bg.parentElement;
+              const fg=lum(rgb(getComputedStyle(el).color)),back=lum(rgb(getComputedStyle(bg).backgroundColor));
+              return (Math.max(fg,back)+.05)/(Math.min(fg,back)+.05);
+            }''')
+            if ratio<4.5:
+                failures.append(('contraste',selector,ratio))
+                print('REVISAR contraste',selector,ratio,flush=True)
+    page.emulate_media(color_scheme='light')
     page.goto('https://preu.test/')
     widths('Portada')
+    check_contrast('.pu-login','.pu-copy .pu-yellow','.pu-finder .pu-btn','#pu-nav a','.pu-logo','.pu-card-body p')
+    preview('portada-grande',1440,900)
     preview('portada')
+    page.locator('#pu-menu').click()
+    page.locator('#pu-nav .appearance').click()
+    preview('preferencias')
+    widths('Apariencia')
+    page.keyboard.press('Escape')
+    page.emulate_media(color_scheme='dark')
+    page.wait_for_selector('body.dark')
+    widths('Portada oscura')
+    check_contrast('.pu-login','.pu-copy .pu-yellow','.pu-finder .pu-btn','#pu-nav a','.pu-logo','.pu-card-body p')
+    settings('dark','xl')
+    page.emulate_media(color_scheme='light')
+    page.reload()
+    page.wait_for_selector('body.dark[data-read=xl]')
+    widths('Texto ampliado')
+    preview('noche',1366,820)
+    settings('auto')
+    assert not page.locator('body.dark').count()
     page.locator('#find-plan button').last.click()
     page.wait_for_selector('#program-modal[open]')
     widths('Programa')
@@ -106,6 +153,12 @@ with sync_playwright() as client:
     page.locator('.pu-login').click()
     page.wait_for_selector('#login-view')
     widths('Acceso')
+    preview('acceso',1366,820)
+    settings('dark','large')
+    widths('Acceso oscuro')
+    check_contrast('#login-view .primary','#login-view label','#login-view input')
+    preview('acceso-noche')
+    settings('light')
     for role in ['ADMINISTRADOR','SECRETARÍA','AUXILIAR','DOCENTE','ESTUDIANTE']:
         USER['role']=role
         page.reload()
@@ -154,8 +207,11 @@ with sync_playwright() as client:
         page.reload()
         page.wait_for_selector('#workspace:not([hidden]) #section:not([aria-busy]) > *')
         if role in ('SECRETARÍA','DOCENTE'):
-            page.locator('#theme').click()
+            settings('dark','xl')
+            if role=='SECRETARÍA':
+                preview('centro-noche',1366,850)
             assert page.locator('body.dark').count()==1
+        check_contrast('#current-title','#role-nav button.active','#breadcrumb')
         routes=page.locator('#role-nav button').evaluate_all('buttons=>buttons.map(b=>b.dataset.label)')
         for i,route in enumerate(routes):
             page.locator('#role-nav button').nth(i).dispatch_event('click')
@@ -166,7 +222,7 @@ with sync_playwright() as client:
                 print('REVISAR',failures[-1],flush=True)
             widths(role+' / '+route)
         if page.locator('body.dark').count():
-            page.locator('#theme').click()
+            settings('auto')
         print('OK',role,len(routes),'menús',flush=True)
     browser.close()
     assert not failures, failures

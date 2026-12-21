@@ -1,4 +1,4 @@
-# Publicar SIGE PreU RC7 en Railway
+# Publicar SIGE PreU RC8 en Railway
 
 ## Si el servicio ya existe
 
@@ -28,7 +28,7 @@ El contenedor ya activa `PREU_HTTPS=1` y escucha en `0.0.0.0`. Al ejecutar local
 
 ## Verificación
 
-- Abre el dominio con la ruta `/api/health`. El resultado debe indicar `"ok":true` y `"version":"1.0.0-RC7"`. El control HTTP se ejecuta durante el despliegue.
+- Abre el dominio con la ruta `/api/health`. El resultado debe indicar `"ok":true` y `"version":"1.0.0-RC8"`. El control HTTP se ejecuta durante el despliegue.
 - Revisa la portada, el acceso, el padrón, las fotos y un carné. Si había cuentas y ahora pide el alta inicial, revisa el volumen y la ruta antes de crear cuentas o escribir datos.
 - Guarda una copia externa de los respaldos. En instalaciones antiguas con el volumen montado directamente en `/app/datos`, el directorio hermano `/app/respaldos` queda fuera de ese volumen.
 - GitHub lleva los archivos de la aplicación. La base, documentos, fotos privadas, claves y copias locales se mantienen fuera del repositorio. Para migrar una base local se necesita una operación aparte que incluya la clave QR original.

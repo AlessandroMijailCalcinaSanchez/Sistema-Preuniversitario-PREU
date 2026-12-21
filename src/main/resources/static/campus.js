@@ -5,7 +5,12 @@ function campusNode(tag,cls,content=''){
 function metricFigure(title,total,description,palette){
  const box=campusNode('section','stat-box '+palette);
  const header=campusNode('div','stat-title');
- header.append(lineText('h3',title),lineText('strong',total.toLocaleString('es-PE')));
+ const heading=lineText('h3',title);
+ const symbol=campusNode('span','stat-symbol');
+ const icons={trend:'Matriculados',rooms:'Salones y vacantes',areas:'Reportes',vacancies:'Nueva matrícula'};
+ symbol.innerHTML=navIcons[icons[palette]]||navIcons['Centro de mando'];
+ heading.prepend(symbol);
+ header.append(heading,lineText('strong',total.toLocaleString('es-PE')));
  box.append(header,campusNode('p','stat-sub',description));
  return box;
 }
@@ -70,7 +75,7 @@ function areaWheel(rows,openArea){
  const wheel=campusNode('div','area-wheel');
  const list=campusNode('div','area-legend');
  const segments=[];
- const colors=['#7160e9','#0eaf96','#ff9b39','#94a8c4','#d26cb5','#3896da'];
+ const colors=['#2563eb','#0d9488','#fbbf24','#94a3b8','#be4569','#0284c7'];
  const names=['Ingenierías','Biomédicas','Sociales','Sin área'];
  let accumulated=0;
  const classes=[...new Set([...names,...rows.map(r=>r.category)])];
