@@ -1,7 +1,7 @@
 """Pruebas de la interfaz con Chrome y Playwright. Solo usa datos locales simulados."""
 import json
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import urlsplit, parse_qs
 from playwright.sync_api import sync_playwright
 
 RES = Path(__file__).resolve().parents[1] / 'src/main/resources'
@@ -19,7 +19,8 @@ API = {
     'public/academy': dict(sites=[]),
     'setup/status': dict(initial_setup_required=False, can_setup_here=False),
     'dashboard': dict(matriculas_validadas=124, estudiantes_activos=128),
-    'academic-overview': dict(cycles=[],rooms=[],trend=[],areas=[]),
+    'balances': [dict(site='PUNO',cycle='Verano',cycle_id=1,amount_cents=12500,paid_cents=0,due='2025-11-30',
+                       code='P001',last_name='Prueba',first_name='Ana',month_number=1,enrollment_id=1)],
     'attendance/live': dict(day='2026-01-05',rows=[dict(room='A',room_id=1,student='Cuenta Ejemplo',code='P1',state='Puntual',shift='MAÑANA')]),
     'accounts':[dict(username='usuario.ejemplo',person='Estudiante de prueba',role='ESTUDIANTE',site='PUNO',state='ACTIVO')],
     'sites':[dict(code='PUNO',name='Puno')],
@@ -38,7 +39,28 @@ API = {
 
 def fixture(route):
     path = urlsplit(route.request.url).path[5:]
-    if path=='dashboard' and USER.get('role')=='ESTUDIANTE':
+    if path=='academic-overview':
+        q=parse_qs(urlsplit(route.request.url).query)
+        site=q.get('site',[''])[0]
+        sites=[site] if site else ['PUNO','JULIACA']
+        cycles=[dict(id=i,site=v,name='Verano',modality='Preuniversitario') for i,v in enumerate(['PUNO','JULIACA'],1) if v in sites]
+        if q.get('cycle',['0'])[0]=='1':sites=['PUNO']
+        if q.get('cycle',['0'])[0]=='2':sites=['JULIACA']
+        metrics=dict(
+            totals=[dict(site=v,students=82,confirmed=82,pending=3) for v in sites],
+            week=[dict(site=v,day='2026-12-'+str(i+15),entries=k,late=i+1,cents=125000+i*3500)
+                  for v in sites for i,k in enumerate([53,62,45,72,39,11,68])],
+            exams=[dict(site=v,title='Simulacro general',exam_date='2026-12-14',papers=10,points=746) for v in sites],
+            debts=[dict(site=v,cycle='Verano',cycle_id=1 if v=='PUNO' else 2,modality='Preuniversitario',
+                        students=4,bills=5,oldest='2026-12-01',cents=68500) for v in sites],
+            attendance=[dict(site=v,room='A101',cycle='Verano',state=st,total=n) for v in sites
+                        for st,n in [('Tardanza',7),('Puntual',61),('Sin marcar',6),('Ausente',2)]])
+        rooms=[dict(id=c['id'],name='A101',cycle='Verano',cycle_id=c['id'],site=c['site'],shift='MAÑANA',
+                    modality='Preuniversitario',capacity=100,pending=3,confirmed=82) for c in cycles if c['site'] in sites]
+        route.fulfill(json=dict(instant='2026-12-21T11:21:43-05:00',cycles=cycles,metrics=metrics,rooms=rooms,
+              trend=[dict(month='2026-'+str(7+i).zfill(2),total=n*len(sites)) for i,n in enumerate([13,17,16,12,8,16])],
+              areas=[dict(category='Ingenierías',total=82*len(sites))]))
+    elif path=='dashboard' and USER.get('role')=='ESTUDIANTE':
         route.fulfill(json=dict(matriculas_validadas=1,simulacros_publicados=4,asistencias=27))
     elif path.endswith('.png'):
         route.fulfill(path=RES/'static/logo.png')
@@ -170,7 +192,34 @@ with sync_playwright() as client:
         widths(role)
         if role=='ADMINISTRADOR':
             preview('centro')
-            preview('escritorio',1366,768)
+            preview('escritorio',1366,885)
+            assert page.locator('.cmd-card').count()==5
+            page.locator('.cmd-bar').nth(1).click()
+            assert '16/12/2026' in page.locator('.cmd-readout').inner_text()
+            page.locator('.cmd-pause').click()
+            assert 'En pausa' in page.locator('.cmd-sync').inner_text()
+            page.locator('.cmd-site').first.click()
+            page.wait_for_selector('.cmd-compare',state='detached')
+            page.wait_for_selector('.cmd-card')
+            assert page.locator('#overview-site').input_value()=='PUNO'
+            assert page.locator('.cmd-card strong').first.inner_text()=='68'
+            page.select_option('#overview-cycle','1')
+            page.wait_for_selector('.cmd-card')
+            page.locator('.cmd-card').nth(3).click()
+            assert 'Simulacro general' in page.locator('.cmd-scroll').inner_text()
+            page.locator('.cmd-alert').nth(1).click()
+            assert 'Sin marcar' in page.locator('.cmd-scroll').inner_text()
+            page.locator('.cmd-card').nth(2).click()
+            page.locator('button.cmd-row').first.click()
+            page.wait_for_selector('.desk-query')
+            assert page.locator('.desk-query select').nth(2).input_value()=='Vencido'
+            assert page.locator('.desk-query select').nth(3).input_value()=='1'
+            page.locator('#role-nav [data-label="Centro de mando"]').click()
+            page.wait_for_selector('.cmd-card')
+            assert not page.locator('.cmd-error').inner_text()
+        if role=='SECRETARÍA':
+            assert not page.locator('.cmd-site').count()
+            assert page.locator('#overview-site').is_disabled()
         if role=='ESTUDIANTE':
             preview('estudiante')
         page.set_viewport_size(dict(width=360,height=780))

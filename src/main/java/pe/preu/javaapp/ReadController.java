@@ -25,7 +25,7 @@ public class ReadController {
     private List<Map<String,Object>> list(String sql,List<Object> args) {return jdbc.queryForList(sql,args.toArray());}
 
     @GetMapping("/health")
-    public Map<String,Object> health() {return Map.of("ok",true,"app","SIGE PreU Java","version","1.0.0-RC9","database","sqlite","runtime","java21","status","CANDIDATA_A_LANZAMIENTO");}
+    public Map<String,Object> health() {return Map.of("ok",true,"app","SIGE PreU Java","version","1.0.0-RC10","database","sqlite","runtime","java21","status","CANDIDATA_A_LANZAMIENTO");}
 
     @GetMapping("/migration/coverage")
     public Map<String,Object> coverage(HttpServletRequest req) {
@@ -75,7 +75,7 @@ public class ReadController {
               FROM payments WHERE voided=0 GROUP BY enrollment_id
             )
             SELECT e.id enrollment_id,s.id student_id,s.code,s.dni,s.first_name,s.last_name,s.site,
-              c.name cycle,c.status cycle_status,c.start_date,c.end_date,e.created_at,e.status,e.revoked,
+              c.name cycle,c.id cycle_id,c.status cycle_status,c.start_date,c.end_date,e.created_at,e.status,e.revoked,
               COALESCE(NULLIF(e.created_role,''),u.role) created_role,e.validation_note,e.discount_percent,e.discount_reason,COALESCE(e.enrollment_fee_cents,0) enrollment_fee_cents,
               e.fee_cents,e.base_fee_cents,COALESCE(p.registration_paid,0) registration_paid_cents,
               COALESCE(p.monthly_paid,0) monthly_paid_cents
@@ -135,15 +135,24 @@ public class ReadController {
     // Calcula meses ya iniciados aunque todavía no exista el primer abono. No crea movimientos.
     private List<Map<String,Object>> balances(String site,long student){
         String today=java.time.LocalDate.now(java.time.ZoneId.of("America/Lima")).toString();
-        return jdbc.queryForList("""
+        return jdbc.queryForList(BALANCE_SQL+"""
+            SELECT enrollment_id,month_number,amount_cents,paid_cents,scholarship,site,code,first_name,last_name,
+                   cycle,cycle_id,cycle_status,modality,due FROM balances
+            ORDER BY last_name COLLATE NOCASE,first_name COLLATE NOCASE,enrollment_id,month_number
+            """,today,site,site,student,student,0,0,0);
+    }
+
+    // Una sola regla de vencimiento para tesorería, estudiantes y centro de mando.
+    static final String BALANCE_SQL = """
             WITH RECURSIVE base AS (
-              SELECT e.id,e.enrollment_fee_cents,e.base_fee_cents,e.plan,c.name cycle,c.modality,c.payment_due,
+              SELECT e.id,e.cycle_id,c.status AS cycle_status,e.student_id,e.enrollment_fee_cents,e.base_fee_cents,e.plan,c.name cycle,c.modality,c.payment_due,
                      s.site,s.code,s.first_name,s.last_name,
                      date(max(c.start_date,substr(e.created_at,1,10)),'start of month') first_month,
                      date(min(c.end_date,?),'start of month') last_month
               FROM enrollments e JOIN students s ON s.id=e.student_id JOIN cycles c ON c.id=e.cycle_id
               WHERE e.status='VALIDADA' AND e.revoked=0 AND s.archived_at IS NULL AND c.site=s.site
                 AND (?='' OR s.site=?) AND (?=0 OR e.student_id=?)
+                AND (?=0 OR (c.status='ACTIVO' AND (?=0 OR c.id=?)))
             ), months(n) AS (SELECT 1 UNION ALL SELECT n+1 FROM months WHERE n<60),
             concepts AS (
               SELECT b.enrollment_id,b.month_number,b.amount_cents,b.paid_cents,b.scholarship FROM billing_periods b JOIN base z ON z.id=b.enrollment_id
@@ -158,13 +167,12 @@ public class ReadController {
                          WHERE voided=0 AND kind='MATRICULA' GROUP BY enrollment_id) p ON p.enrollment_id=z.id
               WHERE z.enrollment_fee_cents>0
             )
-            SELECT b.*,z.site,z.code,z.first_name,z.last_name,z.cycle,z.modality,
+            , balances AS (SELECT b.*,z.student_id,z.cycle_id,z.cycle_status,z.site,z.code,z.first_name,z.last_name,z.cycle,z.modality,
                 CASE WHEN b.month_number=1 THEN z.payment_due WHEN b.month_number>1
                   THEN date(z.first_month,'+'||(b.month_number-1)||' months') END AS due
             FROM concepts b JOIN base z ON z.id=b.enrollment_id
-            ORDER BY z.last_name COLLATE NOCASE,z.first_name COLLATE NOCASE,z.id,b.month_number
-            """,today,site,site,student,student);
-    }
+            )
+            """;
 
     @GetMapping("/roster")
     public List<Map<String,Object>> roster(HttpServletRequest req){
@@ -223,6 +231,7 @@ public class ReadController {
         var user=auth.current(req,false);
         AuthService.role(user,AccessRules.ADMIN,AccessRules.SECRETARIA);
         String scope=AuthService.scope(user,site);
+        if(!Set.of("","PUNO","JULIACA").contains(scope))deny("Sede no disponible.");
         var cycles=jdbc.queryForList("""
             SELECT id, name, site, modality FROM cycles WHERE status='ACTIVO' AND (?='' OR site=?)
             ORDER BY start_date DESC,id DESC
@@ -259,7 +268,15 @@ public class ReadController {
             WHERE r.active=1 AND (?='' OR r.site=?) AND (?=0 OR c.id=?)
             ORDER BY r.site,r.name,c.id
             """,scope,scope,scope,scope,cycle,cycle);
-        return Map.of("cycles",cycles,"rooms",rooms,"trend",trend,"areas",areas);
+        var now=java.time.ZonedDateTime.now(java.time.ZoneId.of("America/Lima"));
+        var result=new LinkedHashMap<String,Object>();
+        result.put("cycles",cycles);
+        result.put("rooms",rooms);
+        result.put("trend",trend);
+        result.put("areas",areas);
+        result.put("instant",now.toOffsetDateTime().toString());
+        result.put("metrics",CommandMetrics.read(jdbc,scope,cycle,now.toLocalDate()));
+        return result;
     }
 
     @GetMapping("/enrollments")

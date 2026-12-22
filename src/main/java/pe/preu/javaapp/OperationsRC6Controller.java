@@ -52,25 +52,9 @@ public class OperationsRC6Controller {
         var rows=db.queryForList("""
             SELECT r.name AS room,r.shift,r.id AS room_id,c.name AS cycle,c.modality,
                    s.last_name||', '||s.first_name AS student,s.code,a.at,a.delay_minutes,
-                   CASE WHEN a.state IN ('TARDE','TARDANZA') THEN 'Tardanza'
-                     WHEN a.id IS NOT NULL THEN 'Puntual'
-                     WHEN j.status='RECTIFICADA' THEN 'Justificada'
-                     WHEN f.id IS NOT NULL THEN 'Ausente'
-                     WHEN ?=1 THEN 'Suspendida'
-                     WHEN EXISTS(SELECT 1 FROM schedules h WHERE h.cycle_id=c.id AND h.classroom_id=r.id
-                          AND h.weekday=? AND (h.audience='' OR h.audience=e.area OR h.audience=e.grade_snapshot||'.º'))
-                       THEN 'Sin marcar' ELSE 'Sin clase' END AS state
-            FROM enrollments e JOIN students s ON s.id=e.student_id JOIN cycles c ON c.id=e.cycle_id
-            JOIN classrooms r ON r.id=e.classroom_id
-            LEFT JOIN attendance a ON a.enrollment_id=e.id AND a.day=? AND a.action='ENTRADA' AND a.site=s.site
-            LEFT JOIN attendance_absences f ON f.enrollment_id=e.id AND f.day=? AND f.site=s.site
-            LEFT JOIN attendance_justifications j ON j.enrollment_id=e.id AND j.day=?
-            WHERE e.status='VALIDADA' AND e.revoked=0 AND c.status='ACTIVO' AND s.archived_at IS NULL
-              AND s.site=? AND r.site=s.site AND c.site=s.site AND ? BETWEEN c.start_date AND c.end_date
-              AND substr(e.created_at,1,10)<=? AND COALESCE(substr(NULLIF(e.validated_at,''),1,10),'')<=?
-              AND COALESCE(substr(e.start_date,1,10),'')<=?
+            """+CommandMetrics.ATTENDANCE+"""
             ORDER BY r.name,s.last_name,s.first_name
-            """,suspended?1:0,today.getDayOfWeek().getValue()-1,day,day,day,site,day,day,day,day);
+            """,CommandMetrics.attendanceArgs(today,site,0));
         return Map.of("rows",rows,"site",site,"day",day,"suspended",suspended,"closed",closed);
     }
     @GetMapping("/teaching/results")

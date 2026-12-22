@@ -1,4 +1,4 @@
-# SIGE PreU · Java 21 · RC9
+# SIGE PreU · Java 21 · RC10
 
 Sistema de gestión de la Academia Preuniversitaria PreU para Puno y Juliaca. Incluye portada, gestión de ciclos y matrículas, asistencia QR, pagos, biblioteca y simulacros.
 
@@ -10,7 +10,7 @@ Sistema de gestión de la Academia Preuniversitaria PreU para Puno y Juliaca. In
 
 ## Desarrollo
 
-Usa JDK 21 y Maven 3.9. Desde la raíz ejecuta `mvn clean verify` y después `java -jar target/sige-preu-java-1.0.0-RC9.jar`. Abre [la aplicación local](http://127.0.0.1:8081/). En Windows puedes ejecutar `INICIAR-JAVA-WINDOWS.cmd` con JDK 21 y conexión para la primera compilación.
+Usa JDK 21 y Maven 3.9. Desde la raíz ejecuta `mvn clean verify` y después `java -jar target/sige-preu-java-1.0.0-RC10.jar`. Abre [la aplicación local](http://127.0.0.1:8081/). En Windows puedes ejecutar `INICIAR-JAVA-WINDOWS.cmd` con JDK 21 y conexión para la primera compilación.
 
 ## Despliegue
 
