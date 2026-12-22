@@ -839,25 +839,8 @@ function setSelectOptions(select,prompt,choices){
  select.replaceChildren(new Option(prompt,''),...choices.map(([value,label])=>new Option(label,value)));
 }
 async function enrollmentsSection(area){
- const data=await api('enrollments');const isAux=current.role==='AUXILIAR';
- const actions=[{label:'Constancia',when:r=>r.status==='VALIDADA',click:r=>printRecord('Constancia de matrícula · '+r.student_code,data.find(record=>record.id===r.id))},...(isAux?[{label:'Reenviar',when:r=>r.status==='RECHAZADA',click:r=>confirmAction('¿Enviar de nuevo el expediente a Secretaría?','enrollments/'+r.id+'/resubmit')}]:[]),...(['ADMINISTRADOR','SECRETARÍA'].includes(current.role)?[{label:'Anular',when:r=>r.status!=='ANULADA',click:r=>{const reason=prompt('Motivo de anulación obligatorio');if(reason)confirmAction('¿Anular la matrícula?','enrollments/'+r.id+'/annul',{reason})}}]:[])];
- if(!isAux){
-  for(const [key,document,label] of [['copia_DNI','DNI','Recibir copia de DNI'],['foto_física','FOTO','Recibir foto física']]){
-   actions.push({label,when:row=>row[key]==='Pendiente'&&row.status!=='ANULADA',
-    click:row=>confirmAction(label+' · ¿Confirmas la entrega de '+row.estudiante+'?', 'enrollments/'+row.id+'/documents',{document})});
-  }
- }
- const rows=data.map(record=>{
-  const row={
-   matrícula:record.id,código:record.student_code,estudiante:record.first_name+' '+record.last_name,sede:record.site,
-   turno:shiftLabel(record.shift),universidad:record.target_university,área:record.admission_area||record.area,
-   carrera:record.professional_career,copia_DNI:record.requirements_dni?'Sí':'Pendiente',
-   foto_física:record.requirements_photos?'Sí':'Pendiente',foto_digital:record.digital_photo?'Sí':'—',importe_matrícula:money(record.enrollment_fee_cents),saldo_matrícula:money(record.registration_balance_cents),primer_mes:money(record.fee_cents),estado:record.display_status,observación:record.validation_note
-  };
-  Object.defineProperties(row,{id:{value:record.id},status:{value:record.status},student_code:{value:record.student_code}});
-  return row;
- });
- const historyPanel=dataPanel(isAux?'Mis matrículas y seguimiento':'Matrículas registradas',rows,'Las matrículas del Auxiliar requieren aprobación de Secretaría.',actions);
+ const isAux=current.role==='AUXILIAR';
+ const historyPanel=enrollmentHistory(isAux);
  const [cycles,rooms,catalog,pricing]=await Promise.all(['cycles','classrooms','enrollments/catalog','public/presentation'].map(endpoint=>api(endpoint)));
  feeSettings=pricing.fees;
  const choices=sitesForUser();
@@ -892,8 +875,7 @@ async function enrollmentsSection(area){
   ['password','Contraseña inicial','password',false],
   ['confirm_password','Confirmar contraseña','password',false]
  ]]);
- const enrollment=formSheet('Matricular estudiante','Selecciona la sede, el ciclo, el turno y el salón. Puedes completar el objetivo universitario cuando el estudiante lo haya definido.',
-  groups.flatMap(group=>group[1]),data=>{
+ const register=data=>{
    const base=Number(data.monthly_soles),discount=Number(data.discount_percent||0);
    if(!Number.isFinite(base)||base<=0||base>1000000||!Number.isInteger(discount)||discount<0||discount>100){
     throw Error('Revisa la mensualidad y el porcentaje de beca.');
@@ -905,7 +887,8 @@ async function enrollmentsSection(area){
    data.monthly_cents=Math.round(base*100);
    delete data.monthly_soles;
    return formAPI('enrollments')(data);
-  });
+ };
+ const enrollment=formSheet('Matricular estudiante','',groups.flatMap(group=>group[1]),register);
  const form=enrollment.querySelector('form');
  form.classList.add('enrollment-form');
  const controls=form.elements;
@@ -1005,6 +988,7 @@ async function enrollmentsSection(area){
    !controls.cycle_id.value?'':controls.shift.disabled?'El ciclo no tiene salones activos compatibles.':
    shift==='COMPLETO'?'El turno completo incluye horarios de mañana y tarde en una sola matrícula.':'';
   submit.disabled=controls.classroom_id.disabled;
+  availability.hidden=!availability.textContent;
  }
  function refreshShifts(){
   const available=compatibleRooms();
@@ -1059,10 +1043,7 @@ async function enrollmentsSection(area){
    field.required=enabled;
    field.closest('label').hidden=!enabled;
   }
-  const fee=Math.round(Number(controls.registration_soles.value)*100);
-  const monthly=Math.round(Number(controls.monthly_soles.value)*100);
-  const percent=enabled?Number(controls.discount_percent.value):0;
-  const first=Math.round(monthly*(100-percent)/100);
+  const {fee,monthly,first}=enrollmentAmounts(controls);
   summary.textContent=(!controls.monthly_soles.value||!controls.registration_soles.value)?'Completa la matrícula y la mensualidad.':[controls.registration_soles,controls.monthly_soles,controls.discount_percent].every(field=>field.validity.valid)?
    'Matrícula '+money(fee)+' · Primer mes '+money(first)+' · Total inicial '+money(fee+first)+' · Desde el segundo mes '+money(monthly):
    'Completa los importes para calcular el total inicial.';
@@ -1071,7 +1052,8 @@ async function enrollmentsSection(area){
  controls.scholarship.addEventListener('change',updateFees);
  updateFees();
  refreshCycles();
- enrollmentNavigation(area,enrollment,historyPanel,isAux);
+ const nav=enrollmentNavigation(area,enrollment,historyPanel,isAux);
+ enrollmentSteps({area,form,submit,register,availability,summary,nav,isAux,cycles});
 }
 async function schedulesSection(){
  const area=$('#section');

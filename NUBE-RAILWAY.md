@@ -1,4 +1,4 @@
-# SIGE PreU RC10 en Railway
+# SIGE PreU RC11 en Railway
 
 El sistema usa Java 21, SQLite y una sola réplica. El volumen lo proporciona Railway. Actualizar GitHub por sí solo no lo crea ni migra información de un contenedor anterior.
 
@@ -14,18 +14,18 @@ El sistema usa Java 21, SQLite y una sola réplica. El volumen lo proporciona Ra
 | Variable | Valor |
 |---|---|
 | PREU_DATA_DIR | /app/persistencia/datos |
-| PREU_INIT_VOLUME | 1 solo para inicializar un volumen vacío en RC10 |
+| PREU_INIT_VOLUME | 1 solo para inicializar un volumen vacío en RC11 |
 | PREU_SETUP_TOKEN | Clave privada de instalación de 64 caracteres hexadecimales |
 | PORT | Conserva el puerto actual. Para un servicio nuevo puedes elegir 8081. |
 
 Genera el valor privado con `openssl rand -hex 32` en tu equipo. Configúralo solo en Railway. El contenedor ya activa HTTPS para las sesiones y escucha en todas las interfaces. Los respaldos automáticos están activos por defecto.
 
-Si se agregó el volumen con RC8 y ya se creó la base junto a la clave QR, RC10 reconoce esa instalación. No necesita el permiso de inicialización. La variable de inicialización nunca autoriza sobrescribir una base ni reinicializar un volumen marcado.
+Si se agregó el volumen con RC8 y ya se creó la base junto a la clave QR, RC11 reconoce esa instalación. No necesita el permiso de inicialización. La variable de inicialización nunca autoriza sobrescribir una base ni reinicializar un volumen marcado.
 
 ## Publicación y comprobación
 
 1. Comprueba que la fuente sea [Sistema-Preuniversitario-PREU](https://github.com/AlessandroMijailCalcinaSanchez/Sistema-Preuniversitario-PREU) y que corresponda a la versión que vas a publicar. La raíz incluye el Dockerfile y railway.toml. Mantén una sola réplica. Al actualizar la rama conectada, Railway puede empezar el despliegue automáticamente.
-2. Revisa los registros y abre `/api/health`. Debes obtener `"ok":true` y `"version":"1.0.0-RC10"`. Conserva el puerto y el dominio de la instalación.
+2. Revisa los registros y abre `/api/health`. Debes obtener `"ok":true` y `"version":"1.0.0-RC11"`. Conserva el puerto y el dominio de la instalación.
 3. En una instalación nueva pulsa **Ingresar** y crea el administrador. Si esperabas cuentas existentes y aparece el alta inicial, detente y revisa el volumen.
 4. Comprueba **Administrador → Respaldos → Volumen conectado** y crea una copia manual. Verifícala. Guarda también una copia externa en almacenamiento privado.
 5. Tras el alta, retira las variables temporales PREU_INIT_VOLUME y PREU_SETUP_TOKEN. Conserva PREU_DATA_DIR. Tras el nuevo despliegue vuelve a iniciar sesión, revisa la misma copia, verifica un carné y comprueba fotos y matrículas. Esta es la prueba de continuidad en tu instalación.

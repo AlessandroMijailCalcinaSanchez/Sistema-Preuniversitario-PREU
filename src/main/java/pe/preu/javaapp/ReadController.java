@@ -25,7 +25,7 @@ public class ReadController {
     private List<Map<String,Object>> list(String sql,List<Object> args) {return jdbc.queryForList(sql,args.toArray());}
 
     @GetMapping("/health")
-    public Map<String,Object> health() {return Map.of("ok",true,"app","SIGE PreU Java","version","1.0.0-RC10","database","sqlite","runtime","java21","status","CANDIDATA_A_LANZAMIENTO");}
+    public Map<String,Object> health() {return Map.of("ok",true,"app","SIGE PreU Java","version","1.0.0-RC11","database","sqlite","runtime","java21","status","CANDIDATA_A_LANZAMIENTO");}
 
     @GetMapping("/migration/coverage")
     public Map<String,Object> coverage(HttpServletRequest req) {
@@ -282,11 +282,40 @@ public class ReadController {
     @GetMapping("/enrollments")
     public List<Map<String,Object>> enrollments(HttpServletRequest req,@RequestParam(defaultValue="") String site,@RequestParam(defaultValue="100") int limit) {
         var u=auth.current(req,false);requireRead(u,"enrollments");
-        StringBuilder q=new StringBuilder("SELECT e.id,e.requirements_dni,e.requirements_photos,EXISTS(SELECT 1 FROM portraits f WHERE f.enrollment_id=e.id) AS digital_photo,e.student_id,e.cycle_id,e.classroom_id,e.plan,e.fee_cents,COALESCE(e.enrollment_fee_cents,0) AS enrollment_fee_cents,COALESCE(e.enrollment_fee_cents,0)-(SELECT COALESCE(SUM(p.amount_cents),0) FROM payments p WHERE p.enrollment_id=e.id AND p.kind='MATRICULA' AND p.voided=0) AS registration_balance_cents,e.status,e.created_at,e.created_by,e.validated_by,e.validated_at,e.revoked,e.created_role,e.validation_note,CASE WHEN e.status='RECHAZADA' AND length(e.validation_note)>0 THEN 'OBSERVADA' ELSE e.status END AS display_status,s.code AS student_code,s.first_name,s.last_name,s.site,r.shift,e.target_university,e.admission_area,e.area,e.professional_career FROM enrollments e JOIN students s ON s.id=e.student_id JOIN classrooms r ON r.id=e.classroom_id WHERE s.archived_at IS NULL");
+        return enrollmentRows(u,site,limit,0,"","");
+    }
+
+    public record EnrollmentFilter(String search,String document,long before) {}
+
+    @PostMapping("/enrollments/search")
+    public List<Map<String,Object>> enrollmentHistory(HttpServletRequest req,@RequestBody EnrollmentFilter filter) {
+        var u=auth.current(req,true);
+        AuthService.role(u,AccessRules.ADMIN,AccessRules.SECRETARIA,AccessRules.AUXILIAR);
+        String search=str(filter.search()).strip();
+        if(search.length()>100||filter.before()<0)throw new ApiProblem(HttpStatus.BAD_REQUEST,"Revisa los filtros.");
+        // El registro 26 permite detectar otra página sin calcular todos los resultados.
+        return enrollmentRows(u,"",26,filter.before(),search,str(filter.document()));
+    }
+
+    private List<Map<String,Object>> enrollmentRows(Map<String,Object> u,String site,int limit,long before,String search,String document) {
+        StringBuilder q=new StringBuilder("SELECT e.id,e.requirements_dni,e.requirements_photos,EXISTS(SELECT 1 FROM portraits f WHERE f.enrollment_id=e.id) AS digital_photo,e.student_id,e.cycle_id,e.classroom_id,e.plan,e.fee_cents,COALESCE(e.enrollment_fee_cents,0) AS enrollment_fee_cents,COALESCE(e.enrollment_fee_cents,0)-(SELECT COALESCE(SUM(p.amount_cents),0) FROM payments p WHERE p.enrollment_id=e.id AND p.kind='MATRICULA' AND p.voided=0) AS registration_balance_cents,e.status,e.created_at,e.created_by,e.validated_by,e.validated_at,e.revoked,e.created_role,e.validation_note,CASE WHEN e.status='RECHAZADA' AND length(e.validation_note)>0 THEN 'OBSERVADA' ELSE e.status END AS display_status,s.code AS student_code,s.first_name,s.last_name,s.site,r.shift,r.name AS room,c.name AS cycle,c.modality,e.target_university,e.admission_area,e.area,e.professional_career FROM enrollments e JOIN students s ON s.id=e.student_id JOIN classrooms r ON r.id=e.classroom_id JOIN cycles c ON c.id=e.cycle_id WHERE s.archived_at IS NULL");
         List<Object> a=new ArrayList<>();String r=str(u.get("role"));
         if(r.equals(AccessRules.ESTUDIANTE)){q.append(" AND e.student_id=?");a.add(id(u.get("student_id")));}
         else if(r.equals(AccessRules.AUXILIAR)){q.append(" AND e.created_by=? AND s.site=?");a.add(id(u.get("id")));a.add(str(u.get("site")));}
         else {String s=AuthService.scope(u,site);if(!s.isBlank()){q.append(" AND s.site=?");a.add(s);}}
+        if(before>0){q.append(" AND e.id<?");a.add(before);}
+        if(!search.isBlank()){
+            q.append(" AND (instr(lower(s.code),lower(?))>0 OR instr(lower(s.first_name||' '||s.last_name),lower(?))>0 OR instr(lower(s.last_name||' '||s.first_name),lower(?))>0 OR s.dni=?)");
+            a.addAll(Collections.nCopies(4,search));
+        }
+        q.append(switch(document){
+            case "" -> "";
+            case "DNI" -> " AND e.revoked=0 AND e.requirements_dni=0";
+            case "FOTO" -> " AND e.revoked=0 AND e.requirements_photos=0";
+            case "PENDIENTES" -> " AND e.revoked=0 AND (e.requirements_photos=0 OR e.requirements_dni=0)";
+            case "COMPLETO" -> " AND e.revoked=0 AND e.requirements_photos=1 AND e.requirements_dni=1";
+            default -> throw new ApiProblem(HttpStatus.BAD_REQUEST,"Filtro de documentos inválido.");
+        });
         q.append(" ORDER BY e.id DESC LIMIT ?");a.add(bounded(limit));return list(q.toString(),a);
     }
     @GetMapping("/payments")

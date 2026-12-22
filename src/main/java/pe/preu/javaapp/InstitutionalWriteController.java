@@ -130,6 +130,52 @@ public class InstitutionalWriteController {
         AuthService.role(actor,AccessRules.ADMIN,AccessRules.SECRETARIA,AccessRules.AUXILIAR);
         return Map.of("universities",catalog.universities(),"institutionalAreas",AcademicCatalog.INSTITUTIONAL_AREAS);
     }
+    private static boolean sameName(String a,String b){
+        return java.text.Normalizer.normalize(a,java.text.Normalizer.Form.NFC).replaceAll("\\s+"," ")
+            .equalsIgnoreCase(java.text.Normalizer.normalize(b,java.text.Normalizer.Form.NFC).replaceAll("\\s+"," "));
+    }
+
+    private record Selection(long cycleId,long roomId,String shift,int seats,Map<String,Object> student) {}
+
+    // La consulta previa no reserva un cupo. La misma comprobación se repite al escribir.
+    private Selection checkSelection(Map<String,Object> p,String place,String dni){
+        long cycleId=integer(p,"cycle_id",1,1_000_000_000),roomId=integer(p,"classroom_id",1,1_000_000_000);
+        var cycle=one("SELECT * FROM cycles WHERE id=?",cycleId);var room=one("SELECT * FROM classrooms WHERE id=?",roomId);
+        if(cycle==null||room==null||!place.equals(cycle.get("site"))||!place.equals(room.get("site"))||!
+           Objects.equals(cycle.get("modality"),room.get("modality"))||!"ACTIVO".equals(cycle.get("status"))||!AuthService.isTrue(room.get("active")))bad("El ciclo y el salón deben estar activos y pertenecer a la misma sede y modalidad.");
+        if(LocalDate.parse(s(cycle,"end_date")).isBefore(LocalDate.now(ZoneId.of("America/Lima"))))bad("El ciclo ya terminó para esta modalidad.");
+        String shift=s(room,"shift").toUpperCase(Locale.ROOT);
+        if(!s(p,"shift").isEmpty()&&(!CLASSROOM_SHIFTS.contains(s(p,"shift"))||!shift.equals(s(p,"shift"))))
+            bad("El salón no corresponde al turno seleccionado.");
+        var student=one("SELECT * FROM students WHERE dni=?",dni);
+        if(student!=null){
+            if(!place.equals(student.get("site")))throw new ApiProblem(HttpStatus.FORBIDDEN,"DNI no disponible para esta sede. Consulta con Administración.");
+            if(student.get("archived_at")!=null)conflict("El expediente está archivado. Solicita su restauración a Administración.");
+            if(one("SELECT id FROM enrollments WHERE student_id=? AND cycle_id=?",student.get("id"),cycleId)!=null)
+                conflict("Ya hay una matrícula para este DNI en el ciclo. Revisa Seguimiento antes de continuar.");
+        }
+        return new Selection(cycleId,roomId,shift,EnrollmentCapacity.requireVacancy(db,cycleId,roomId),student);
+    }
+
+    @PostMapping("/enrollments/check")
+    public Map<String,Object> checkEnrollment(@RequestBody Map<String,Object> p,HttpServletRequest req){
+        var actor=user(req);
+        AuthService.role(actor,AccessRules.ADMIN,AccessRules.SECRETARIA,AccessRules.AUXILIAR);
+        String place=site(actor,s(p,"site")),dni=s(p,"dni");
+        if(!dni.matches("[0-9]{8}"))bad("El DNI debe tener 8 dígitos.");
+        var selection=checkSelection(p,place,dni);
+        var student=selection.student();
+        Map<String,Object> result=new LinkedHashMap<>();
+        result.put("seats",selection.seats());
+        result.put("existing",student!=null);
+        if(student!=null&&AccessRules.canRead(s(actor,"role"),"students")){
+            for(String key:List.of("first_name","last_name","education_level","academic_grade"))
+                result.put(key,s(student,key));
+            result.put("account",one("SELECT id FROM users WHERE student_id=?",student.get("id"))!=null);
+        }
+        return result;
+    }
+
     @PostMapping("/enrollments") @Transactional
     public Map<String,Object> enroll(@RequestBody Map<String,Object> p,HttpServletRequest req){
         var actor=user(req);String role=s(actor,"role");if(!authorizedRegistrar(role))throw new ApiProblem(HttpStatus.FORBIDDEN,"Este rol no puede matricular.");
@@ -150,25 +196,21 @@ public class InstitutionalWriteController {
         if(!s(p,"guardian_phone").isBlank()&&!s(p,"guardian_phone").matches("[0-9]{9}"))bad("El celular del apoderado debe tener 9 dígitos.");
         var choice=catalog.select(s(p,"target_university"),s(p,"admission_area"),s(p,"area"),
                 s(p,"professional_career"));
-        long cycleId=integer(p,"cycle_id",1,1_000_000_000),roomId=integer(p,"classroom_id",1,1_000_000_000);
-        var cycle=one("SELECT * FROM cycles WHERE id=?",cycleId);var room=one("SELECT * FROM classrooms WHERE id=?",roomId);
-        if(cycle==null||room==null||!place.equals(cycle.get("site"))||!place.equals(room.get("site"))||!
-           Objects.equals(cycle.get("modality"),room.get("modality"))||!"ACTIVO".equals(cycle.get("status"))||!AuthService.isTrue(room.get("active")))bad("El ciclo y el salón deben estar activos y pertenecer a la misma sede y modalidad.");
-        if(LocalDate.parse(s(cycle,"end_date")).isBefore(LocalDate.now(ZoneId.of("America/Lima"))))bad("El ciclo ya terminó para esta modalidad.");
-        String shift=s(room,"shift").toUpperCase(Locale.ROOT);
-        if(!s(p,"shift").isEmpty()&&(!CLASSROOM_SHIFTS.contains(s(p,"shift"))||!shift.equals(s(p,"shift"))))
-            bad("El salón no corresponde al turno seleccionado.");
-        EnrollmentCapacity.requireVacancy(db, cycleId, roomId);
+        var selection=checkSelection(p,place,dni);
+        long cycleId=selection.cycleId(),roomId=selection.roomId();
+        String shift=selection.shift();
+        var existing=selection.student();
+        if(p.containsKey("expected_existing")&&!Objects.equals(p.get("expected_existing"),existing!=null))
+            conflict("El expediente cambió mientras completabas la ficha. Vuelve a comprobar el DNI.");
         int base=integer(p,"monthly_cents",1,100_000_000);
         int discount=s(p,"discount_percent").isBlank()?0:integer(p,"discount_percent",0,100);
         int registration=p.containsKey("enrollment_fee_cents")?integer(p,"enrollment_fee_cents",0,100_000_000):0;
         int firstAmount=(int)Math.round((long)base*(100-discount)/100.0);
         String reason=discount==0?"":s(p,"discount_reason");if(discount>0&&reason.isBlank())bad("Registra motivo de la beca.");
-        var existing=one("SELECT * FROM students WHERE dni=?",dni);
         long studentId;String code;
         if(existing!=null){
-            if(existing.get("archived_at")!=null)conflict("El expediente está archivado. Restaurarlo requiere autorización administrativa.");
-            if(!place.equals(existing.get("site")))throw new ApiProblem(HttpStatus.FORBIDDEN,"El DNI pertenece a otra sede.");
+            if(!sameName(first,s(existing,"first_name"))||!sameName(last,s(existing,"last_name")))
+                conflict("El nombre o los apellidos no coinciden con el DNI. Revisa el expediente con Secretaría.");
             studentId=ident(existing.get("id"));code=Objects.toString(existing.get("code"));
         }else{
             code="PREU-"+CoreCrypto.token(7).replace("-", "A").replace("_","B").toUpperCase(Locale.ROOT);
@@ -176,7 +218,6 @@ public class InstitutionalWriteController {
                     code,dni,first,last,phone,s(p,"guardian"),choice.institutionalArea(),place,now(),choice.career(),
                     s(p,"guardian_phone"),s(p,"address"),choice.university(),choice.admissionArea());
         }
-        if(one("SELECT id FROM enrollments WHERE student_id=? AND cycle_id=?",studentId,cycleId)!=null)conflict("Estudiante ya matriculado en este ciclo.");
         boolean pendingUpdate=existing!=null&&role.equals(AccessRules.AUXILIAR);
         for(String field:List.of("birth_date","guardian_relationship","graduation_school","graduation_year","guardian_phone","address","guardian","phone")){
             if(!s(p,field).isBlank()&&(!pendingUpdate||s(existing,field).isBlank()))db.update("UPDATE students SET "+field+"=? WHERE id=?",s(p,field),studentId);

@@ -67,6 +67,8 @@ function portraitEditor(form,submit){
   for(const slider of sliders)slider.value=slider.defaultValue;
   tools.hidden=false;
   paint();
+  box.dispatchEvent(new Event('change',{bubbles:true}));
+
   entry.querySelector('strong').textContent='Cambiar foto del carné';
  }
  entry.onclick=()=>{
@@ -107,13 +109,13 @@ function portraitEditor(form,submit){
   const file=input.files[0];
   input.value='';
   if(!file||loading)return;
-  loading=true;
+  loading=true;box.setAttribute('aria-busy','true');
   try{
    if(file.size>20*1024*1024)throw Error('Usa una imagen de hasta 20 MB.');
    const next=await createImageBitmap(file,{imageOrientation:'from-image'});
    install(next);
   }catch(error){msg(error.name==='Error'?error.message:'No se pudo abrir la foto. Prueba con JPG o PNG.',true)}
-  finally{loading=false}
+  finally{loading=false;box.removeAttribute("aria-busy")}
  };
  return data=>{
   if(loading)throw Error('Espera a que termine de cargar la fotografía.');

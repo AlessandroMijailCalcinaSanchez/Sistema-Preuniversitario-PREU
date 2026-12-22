@@ -1,0 +1,97 @@
+/* Las columnas dependen del ancho real del panel, incluso con la barra lateral abierta. */
+#section .enrollment-form{container-type:inline-size;gap:16px;align-items:start}
+#section .reg-top{scroll-margin-top:112px;padding:0}
+#section .reg-index{font-size:calc(12px * var(--scale));text-transform:uppercase;letter-spacing:.09em;font-weight:800;color:var(--accent-ui)}
+#section .reg-title{font-size:calc(20px * var(--scale));line-height:1.3;margin:5px 0 14px;color:var(--ink)}
+.reg-title:focus{outline:0}
+.reg-progress{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+#section .reg-progress button.reg-step{
+ display:flex;justify-content:center;align-items:center;gap:7px;padding:9px 4px;
+ color:var(--muted);border:1px solid var(--line);border-radius:11px;background:var(--soft);
+ font-size:calc(13px * var(--scale));min-height:46px;opacity:1;min-width:0;line-height:1.2
+}
+#section .reg-progress .reg-step>span{display:grid;place-items:center;flex-shrink:0;width:24px;height:24px;border-radius:50%;border:1px solid currentColor;font-weight:800}
+#section .reg-progress button[aria-current]{background:var(--primary);border-color:var(--primary);color:white;cursor:default}
+#section .reg-progress button[aria-current] span{color:var(--navy);background:var(--gold);border-color:var(--gold)}
+#section .reg-progress button:enabled{background:var(--ok-bg);border-color:transparent;color:var(--ok-ink)}
+#section .reg-progress button:enabled:hover{border-color:currentColor}
+#section :is(.reg-note,.reg-info,.reg-error,.reg-secret,.reg-success){
+ font-size:calc(14px * var(--scale));padding:12px 14px;border-radius:12px;
+ line-height:1.5;overflow-wrap:anywhere;margin:0;background:var(--accent-soft);color:var(--accent-ui);font-weight:650
+}
+#section .reg-note,#section .reg-success{background:var(--ok-bg);color:var(--ok-ink)}
+#section .reg-error{color:var(--bad-ink);background:var(--bad-bg);scroll-margin-top:145px}
+#section .reg-secret{color:var(--warn-ink);background:var(--warn-bg);white-space:pre-wrap}
+#section .enrollment-form fieldset .reg-info{margin-block:10px}
+#section .enrollment-form fieldset>.grid-form{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:16px;align-items:end}
+#section .enrollment-form fieldset>.grid-form label{min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:7px}
+#section .enrollment-form :is(input,select):not([type=checkbox]){max-width:100%;width:100%;min-width:0;margin:0}
+#section .enrollment-form input:read-only:not([type=range]){background:var(--soft);color:var(--muted)}
+#section .enrollment-form .fee-summary{display:block;margin-top:16px;border-left:4px solid var(--gold)}
+#section .reg-footer{display:flex;gap:10px;align-items:center;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:16px}
+#section .reg-footer button{padding:11px 18px;min-height:46px;max-width:100%;white-space:normal}
+#section .reg-footer button.primary{margin-left:auto;width:auto}
+.reg-media{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,350px);gap:18px;align-items:start}
+.reg-tools{min-width:0}
+#section .reg-tools>p{line-height:1.45;color:var(--muted);font-size:calc(14px * var(--scale))}
+#section .reg-tools .checklist{display:grid;gap:10px}
+#section .reg-tools .checklist label,#section .reg-confirm{display:flex;align-items:center;gap:10px;cursor:pointer;line-height:1.45}
+#section .reg-tools input[type=checkbox],#section .reg-confirm input{flex:0 0 21px;width:21px;height:21px;min-height:0;accent-color:var(--primary);margin:0}
+#section .reg-tools .crop-tools button{margin-top:6px;max-width:100%}
+#section .reg-tools .photo-entry{width:100%;white-space:normal;min-width:0}
+.reg-card{
+ background:linear-gradient(120deg,#0b1f4d 12%,#163d91);color:white;border-radius:17px;box-shadow:var(--shadow);
+ display:grid;grid-template-columns:26% minmax(0,1fr);gap:14px;align-items:center;padding:19px;
+ width:100%;max-width:370px;justify-self:center;overflow-wrap:anywhere;position:relative;isolation:isolate;overflow:hidden
+}
+.reg-card:before{content:"";position:absolute;z-index:-1;width:65%;aspect-ratio:1;right:-38%;bottom:-57%;border:25px solid #ffffff0e;border-radius:50%}
+.reg-school,.reg-proof{grid-column:1/-1}
+.reg-school{font-weight:850;font-size:20px;letter-spacing:-.04em;border-left:4px solid var(--gold);padding-left:9px}
+.reg-picture{background:#e2ecfe;color:var(--navy);font-weight:800;font-size:20px;aspect-ratio:3/4;display:grid;place-items:center;border-radius:9px;overflow:hidden}
+.reg-picture canvas{display:block;width:100%;height:auto}
+.reg-person{display:grid;gap:5px;min-width:0;font-size:13px}
+#section .reg-person strong{font-size:17px;color:#fff;line-height:1.25}
+#section .reg-person small{font-size:12px;color:#ffe18a;font-weight:750}
+.reg-proof{border-top:1px solid #ffffff50;padding-top:10px;color:#e0eaff;font-size:12px;line-height:1.4}
+.reg-review{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.reg-review :is(.reg-info,.reg-confirm){grid-column:1/-1}
+#section .reg-block{border:1px solid var(--line);border-radius:14px;padding:14px;min-width:0}
+.reg-head{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+#section .reg-head h4{margin:0;font-size:calc(16px * var(--scale));color:var(--ink)}
+#section .reg-head button{margin:0}
+.reg-block dl{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:9px;margin:12px 0 0;font-size:calc(14px * var(--scale));line-height:1.45;overflow-wrap:anywhere}
+.reg-block dt{color:var(--muted)}
+.reg-block dd{margin:0;text-align:right;color:var(--ink);font-weight:700}
+.reg-block:nth-child(4) :is(dt,dd):last-of-type{color:var(--accent-ui);font-weight:800}
+#section .reg-confirm{color:var(--ink);font-size:calc(15px * var(--scale));padding:12px 0}
+.reg-receipt{display:grid;gap:14px;max-width:740px;overflow-wrap:anywhere}
+.reg-receipt :is(h3,p){margin:0;line-height:1.5}
+.reg-secret p{margin-top:8px}
+@container(max-width:830px){
+ #section .reg-progress button.reg-step{flex-direction:column}
+ .reg-media{grid-template-columns:minmax(0,1fr)}
+}
+@container(max-width:660px){
+ #section .reg-progress button strong{display:none}
+ #section .reg-progress button.reg-step{padding:7px 2px}
+ .reg-review{grid-template-columns:minmax(0,1fr)}
+ #section .reg-block{padding:12px}
+ #section .reg-footer button{flex:1 1 auto;padding-inline:12px}
+}
+@container(max-width:360px){
+ #section .reg-footer button{width:100%}
+ #section .reg-footer button.primary{order:-1;width:100%}
+ .reg-card{padding:13px;gap:10px}
+ .reg-block dl{grid-template-columns:1fr;gap:3px}
+ .reg-block dd{text-align:left;margin-bottom:6px}
+}
+#section .reg-filter{display:flex;flex-wrap:wrap;align-items:end;gap:12px;margin:16px 0}
+#section .reg-filter label{display:grid;min-width:0;flex:1 1 215px;gap:6px;font-weight:700;font-size:calc(14px * var(--scale))}
+#section .reg-filter :is(input,select){width:100%;min-width:0;min-height:46px}
+#section .reg-filter button{min-height:46px;flex:1 1 90px}
+#section .reg-history .reg-footer{margin-top:12px}
+#section .reg-history [role=status]{color:var(--muted);font-weight:650}
+@container(max-width:500px){
+ #section .enrollment-form .fee-hint .price-strip{grid-template-columns:1fr}
+ #section .enrollment-form .fee-hint .price-strip>div{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
+}

@@ -1,4 +1,4 @@
-# Acta de aceptación — SIGE PreU 1.0 RC10
+# Acta de aceptación — SIGE PreU 1.0 RC11
 
 Responsable: __________________ Fecha: __________ Equipo: __________
 

@@ -1,7 +1,7 @@
 name: Navegación adaptable
 on:
   push:
-    branches: [pruebas/navegacion-rc7, mejoras/identidad-rc8, mejoras/persistencia-rc9, mejoras/centro-rc10]
+    branches: [pruebas/navegacion-rc7, mejoras/identidad-rc8, mejoras/persistencia-rc9, mejoras/centro-rc10, mejoras/matriculas-rc11]
   workflow_dispatch:
 permissions:
   contents: read
