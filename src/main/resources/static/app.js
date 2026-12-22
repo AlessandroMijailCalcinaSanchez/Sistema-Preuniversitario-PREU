@@ -553,7 +553,7 @@ async function api(path,opts={}){
  if(!(opts.body instanceof FormData))headers['Content-Type']='application/json';
  const res=await fetch('/api/'+path,{...opts,headers,cache:'no-store',credentials:'same-origin'});
  const content=await res.json().catch(()=>({}));
- if(!res.ok)throw Error(content.detail||content.message||'Error del servidor (código '+res.status+')');
+ if(!res.ok)throw Object.assign(Error(content.detail||content.message||'Error del servidor (código '+res.status+')'),{status:res.status});
  return content;
 }
 function msg(text,bad=false){const el=$('#toast');el.textContent=text;el.dataset.tone=bad?'error':'notice';el.classList.add('show');clearTimeout(window._toastTimer);window._toastTimer=setTimeout(()=>el.classList.remove('show'),5200)}
@@ -803,6 +803,7 @@ async function confirmAction(question,route,data={}){
 function showCredentials(result){if(!result?.temporary_password)return;const p=document.createElement('pre');p.className='results';p.textContent='Usuario: '+result.username+'\nContraseña inicial: '+result.temporary_password+'\nEsta contraseña se muestra una sola vez.';$('#section').prepend(panel('Credenciales generadas',p));}
 function dataPanel(title,rows,description='',actions=[]){return panel(title,actionTable(rows,actions),description)}
 async function studentsSection(){
+ let preset=validationPreset;validationPreset=null;
  const p=$('#section');
  const all=await api('student-enrollment-desk');const bar=document.createElement('div');bar.className='toolbar';
  const query=document.createElement('input');query.type='search';query.placeholder='Buscar DNI, nombre o código';query.setAttribute('aria-label','Buscar estudiantes');
@@ -812,9 +813,14 @@ async function studentsSection(){
  const actions=[];
  if(['ADMINISTRADOR','SECRETARÍA'].includes(current.role))actions.push({label:'Fotografía',click:r=>{const input=document.createElement('input');input.type='file';input.accept='image/png,image/jpeg,image/webp';input.onchange=async()=>{const file=input.files[0];if(!file)return;const data=new FormData();data.append('file',file);try{const res=await fetch('/api/students/'+r.id+'/photo',{method:'POST',body:data,headers:{'X-CSRF-Token':csrf},credentials:'same-origin'});const body=await res.json().catch(()=>({}));if(!res.ok)throw Error(body.detail||'No se pudo guardar la fotografía.');msg('Fotografía del estudiante actualizada')}catch(e){msg(e.message,true)}};input.click()}},{label:'Carné QR',click:async r=>{try{const info=await api('cards/students/'+r.id);const image=document.createElement('img');image.className='credential-qr';image.src=info.qr_url;image.alt='Código QR firmado del estudiante';const card=panel('Carné digital · '+info.name,image,info.code+' · '+info.site);holder.prepend(card)}catch(e){msg(e.message,true)}}},{label:'Clave',click:async r=>{if(!confirm('¿Restablecer la contraseña de '+r.first_name+' '+r.last_name+'?'))return;try{showCredentials(await api('students/'+r.id+'/reset-password',{method:'POST',body:'{}'}));msg('Contraseña temporal emitida')}catch(e){msg(e.message,true)}}});
  if(current.role==='ADMINISTRADOR')actions.push({label:'Archivar',click:async r=>{const code=prompt('Para archivar escribe el código del estudiante: '+r.code);if(code===null)return;const reason=prompt('Motivo obligatorio para archivar el expediente');if(reason===null)return;await confirmAction('La baja bloqueará su acceso, sin borrar pagos ni notas. ¿Continuar?','students/'+r.id+'/archive',{confirm_code:code,reason})}});
+ if(preset){
+  room.value=preset.site;status.value='PENDIENTE DE VALIDACIÓN';
+  const clear=btn('Quitar filtro · '+preset.label,()=>{preset=null;room.value=status.value='';clear.remove();draw()},'micro-btn');
+  bar.append(clear);
+ }
  const pendingActions=current.role==='SECRETARÍA'?[{label:'Aprobar',when:r=>r.status==='PENDIENTE DE VALIDACIÓN',click:r=>confirmAction('¿Validar matrícula y habilitar cuenta estudiantil?','enrollments/'+r.enrollment_id+'/validate')},{label:'Observar',when:r=>r.status==='PENDIENTE DE VALIDACIÓN',click:r=>{const reason=prompt('Motivo de la observación');if(reason?.trim())confirmAction('¿Enviar observación a Auxiliar?','enrollments/'+r.enrollment_id+'/observe',{reason})}}]:[];
  const draw=()=>{
-  const rows=all.filter(r=>[r.code,r.dni,r.first_name,r.last_name,r.cycle].join(' ').toLocaleLowerCase().includes(query.value.toLocaleLowerCase())&&(!room.value||r.site===room.value)&&(!status.value||r.status===status.value));
+  const rows=all.filter(r=>(!preset||(!r.revoked&&r.cycle_status==='ACTIVO'&&(preset.id==='0'||String(r.cycle_id)===preset.id)))&&[r.code,r.dni,r.first_name,r.last_name,r.cycle].join(' ').toLocaleLowerCase().includes(query.value.toLocaleLowerCase())&&(!room.value||r.site===room.value)&&(!status.value||r.status===status.value));
   summaryCards(cards,[['Matrículas',rows.length],['Validadas',rows.filter(r=>r.status==='VALIDADA').length],['Pendientes',rows.filter(r=>r.status==='PENDIENTE DE VALIDACIÓN').length]]);
   const view=rows.map(r=>{const v={'Estudiante':r.last_name+', '+r.first_name,'DNI':r.dni,'Código':r.code,'Sede':r.site,'Ciclo':r.cycle,'Registrado por':r.created_role,'Estado':r.status==='RECHAZADA'&&r.validation_note?'OBSERVADA':r.status,'Matrícula pagada':money(r.registration_paid_cents),'Saldo matrícula':money(Math.max(0,r.enrollment_fee_cents-r.registration_paid_cents)),'Mensualidades pagadas':money(r.monthly_paid_cents),'Primera mensualidad':money(r.fee_cents),'Beca primer mes':r.discount_percent?r.discount_percent+'%':'Sin beca','Motivo beca':r.discount_reason||'—','Observación':r.validation_note||'—'};Object.defineProperties(v,{id:{value:r.student_id},enrollment_id:{value:r.enrollment_id},status:{value:r.status},code:{value:r.code},first_name:{value:r.first_name},last_name:{value:r.last_name}});return v;});
   holder.replaceChildren(dataPanel('Resultados ('+rows.length+')',view,'Solo Secretaría puede validar matrículas del Auxiliar.',[...pendingActions,...actions.map(a=>({...a,when:r=>r.status==='VALIDADA'&&(!a.when||a.when(r))}))]));
@@ -1380,6 +1386,7 @@ async function examsSection(){
 }
 async function payrollSection(){const area=$('#section'),rows=await api('payroll/my');const enhanced=rows.map(x=>({...x,pago_estimado_semanal:money(x.pago_estimado_semanal_cents),pago_estimado_quincenal:money(x.pago_estimado_semanal_cents*2)}));area.append(dataPanel('Proyección de honorarios',enhanced,'Cálculo orientativo por bloques asignados. «Pagado» requiere comprobante financiero real; no se asigna automáticamente.'))}
 async function cashSection(area){
+ const preset=debtPreset;debtPreset=null;
  const source=active;
  const [payments, billing, closures] = await Promise.all(['payments','balances','cash/closures'].map(path => api(path)));
  const actions = [
@@ -1421,9 +1428,13 @@ async function cashSection(area){
  const log=current.role==='ADMINISTRADOR'?await attendanceLog():null;
  if(source!==active)return;
  if(['Finanzas','Deudas y vigencia'].includes(source)){
-  const records=await api('student-enrollment-desk');if(source!==active)return;accessOverview(area,records);
+  const records=await api('student-enrollment-desk');if(source!==active)return;
+  if(!preset)accessOverview(area,records);
+  else{
+   const extra=document.createElement('details');extra.className='cmd-reports';extra.append(lineText('summary','Consultar vigencia de todos los estudiantes'));accessOverview(extra,records);area.append(extra);
+  }
  }
- financeDesk(area,billing,payments,actions,closurePanel,paymentPanel,log,today);
+ financeDesk(area,billing,payments,actions,closurePanel,paymentPanel,log,today,preset);
 }
 
 async function attendanceControlSection(configurable=false,area=$('#section')){

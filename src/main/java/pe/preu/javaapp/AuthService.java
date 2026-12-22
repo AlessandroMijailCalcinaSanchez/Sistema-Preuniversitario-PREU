@@ -74,7 +74,10 @@ public class AuthService {
         if (mutation && !Objects.equals(request.getHeader("X-CSRF-Token"),session.get("csrf"))) throw new ApiProblem(HttpStatus.FORBIDDEN,"Token de seguridad inválido.");
         if(isTrue(u.get("must_change")) && !request.getRequestURI().startsWith("/api/auth/") && !request.getRequestURI().equals("/api/me"))
             throw new ApiProblem(HttpStatus.FORBIDDEN,"Debes cambiar tu contraseña inicial.");
-        if (session.containsKey("last_seen") && session.get("last_seen")!=null && now-num(session.get("last_seen"))>60)
+        // Las consultas periódicas del panel no equivalen a actividad del usuario.
+        boolean polling=!mutation && "/api/academic-overview".equals(request.getRequestURI())
+                && "1".equals(request.getParameter("background"));
+        if (!polling && session.containsKey("last_seen") && session.get("last_seen")!=null && now-num(session.get("last_seen"))>60)
             jdbc.update("UPDATE sessions SET last_seen=? WHERE token_hash=?",now,CoreCrypto.sha256(token));
         Map<String,Object> out=new LinkedHashMap<>(u);
         out.put("csrf",session.get("csrf"));

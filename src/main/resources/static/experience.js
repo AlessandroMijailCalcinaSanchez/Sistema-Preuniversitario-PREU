@@ -304,7 +304,7 @@ function pageList(node,rows,render){
  }
  draw();
 }
-function financeDesk(area,bills,payments,actions,closure,payment,log,today){
+function financeDesk(area,bills,payments,actions,closure,payment,log,today,preset=null){
  const main=document.createElement('div'),tabs=document.createElement('div');
  main.className='desk';tabs.className='desk-tabs';
  const cards=document.createElement('div'),bar=document.createElement('div'),results=document.createElement('div');
@@ -323,9 +323,19 @@ function financeDesk(area,bills,payments,actions,closure,payment,log,today){
  const status=selector('Todos',['Vencido','Pendiente','Pagado','Beca total']);
  site.hidden=current.role!=='ADMINISTRADOR';
  const controls=[search,site,kind,status];
+ const cycle=selector('Todos los ciclos',[]);
+ const cycles=new Map(bills.map(r=>[String(r.cycle_id),r.cycle+' #'+r.cycle_id]));
+ if(preset){
+  cycles.set(preset.id,preset.name+' #'+preset.id);
+  if(![...site.options].some(o=>o.value===preset.site))site.append(new Option(preset.site,preset.site));
+  site.value=preset.site;status.value='Vencido';
+ }
+ for(const [id,name] of cycles)cycle.append(new Option(name,id));
+ if(preset)cycle.value=preset.id;
+ controls.push(cycle);
  controls.forEach((el,i)=>{
   if(el.hidden)return;
-  const label=lineText('label',['Buscar','Sede','Concepto','Estado'][i]);
+  const label=lineText('label',['Buscar','Sede','Concepto','Estado','Ciclo'][i]);
   label.append(el);bar.append(label);
  });
  bar.append(btn('Limpiar' ,()=>{controls.forEach(c=>c.value='');draw()}));
@@ -395,7 +405,7 @@ function financeDesk(area,bills,payments,actions,closure,payment,log,today){
  }
  function draw(){
   const term=clean(search.value.trim());
-  const rows=data.filter(r=>(!site.value||r.site===site.value)&&(!kind.value||kind.value===r.concept)&&
+  const rows=data.filter(r=>(!cycle.value||String(r.cycle_id)===cycle.value)&&(!site.value||r.site===site.value)&&(!kind.value||kind.value===r.concept)&&
    (!status.value||status.value===r.state)&&clean([r.last_name,r.first_name,r.code,r.enrollment_id,r.cycle].join(' ')).includes(term));
   const sum=items=>money(items.reduce((n,r)=>n+r.remaining,0));
   summaryCards(cards,[['Matrículas',new Set(rows.map(r=>r.enrollment_id)).size],['Saldo registrado',sum(rows)],['Vencido con fecha',sum(rows.filter(r=>r.state==='Vencido'))]]);
