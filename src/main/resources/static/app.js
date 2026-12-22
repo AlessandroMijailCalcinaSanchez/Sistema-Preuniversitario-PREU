@@ -553,7 +553,7 @@ async function api(path,opts={}){
  if(!(opts.body instanceof FormData))headers['Content-Type']='application/json';
  const res=await fetch('/api/'+path,{...opts,headers,cache:'no-store',credentials:'same-origin'});
  const content=await res.json().catch(()=>({}));
- if(!res.ok)throw Error(content.detail||content.message||'Error del servidor (código '+res.status+')');
+ if(!res.ok)throw Object.assign(Error(content.detail||content.message||'Error del servidor (código '+res.status+')'),{status:res.status});
  return content;
 }
 function msg(text,bad=false){const el=$('#toast');el.textContent=text;el.dataset.tone=bad?'error':'notice';el.classList.add('show');clearTimeout(window._toastTimer);window._toastTimer=setTimeout(()=>el.classList.remove('show'),5200)}

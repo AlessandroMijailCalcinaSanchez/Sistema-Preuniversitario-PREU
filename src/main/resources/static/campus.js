@@ -145,7 +145,7 @@ function dashBars(days,cash,selection){
  output.setAttribute('aria-live','polite');
  const key=cash?'cents':'entries',max=Math.max(1,...days.map(r=>r[key]));
  function describe(r){
-  return formatAcademicDate(r.key)+' · '+(cash?money(r.cents)+' cobrados':r.entries+' entradas · '+r.late+' tardanzas');
+  return formatAcademicDate(r.key)+' · '+(cash?money(r.cents)+' cobrados':r.entries+' entradas · '+r.late+(r.late===1?' tardanza':' tardanzas'));
  }
  function choose(i){
   selection.index=i;
@@ -303,11 +303,11 @@ async function commandCenter(area){
    workspace.firstElementChild.replaceWith(dashBreakdown(d,index,selection,finance));
   }
   const items=[
-   ['Asistencia hoy',entries,late+' tardanzas','Asistencia en vivo'],
+   ['Asistencia hoy',entries,late+(late===1?' tardanza':' tardanzas'),'Asistencia en vivo'],
    ['Cobros de hoy',money(dashSum(today,'cents')),'Pagos vigentes','Pagos'],
-   ['Saldo vencido',money(dashSum(m.debts,'cents')),dashSum(m.debts,'bills')+' conceptos','Deudas y vigencia'],
-   ['Rendimiento',dashScore(m.exams),m.exams.length+' simulacros','Reportes'],
-   ['Vacantes',free,full+' sin cupo','Salones y vacantes']
+   ['Saldo vencido',money(dashSum(m.debts,'cents')),dashSum(m.debts,'bills')+(dashSum(m.debts,'bills')===1?' concepto':' conceptos'),'Deudas y vigencia'],
+   ['Rendimiento',dashScore(m.exams),m.exams.length+(m.exams.length===1?' simulacro':' simulacros'),'Reportes'],
+   ['Vacantes',free,full+(full===1?' salón lleno':' salones llenos'),'Salones y vacantes']
   ];
   items.forEach(([title,value,note,icon],i)=>{
    const card=btn('',()=>choose(i),'cmd-card'),symbol=campusNode('span','cmd-icon');
@@ -316,7 +316,7 @@ async function commandCenter(area){
    card.append(symbol,lineText('span',title),lineText('strong',value),lineText('small',note));
    cards.append(card);
   });
-  alerts.append(lineText('h3','Por revisar'),lineText('p','Matrículas y asistencia de hoy en Lima.'));
+  alerts.append(lineText('h3','Por revisar'),lineText('p','Matrículas pendientes y asistencia de hoy.'));
   const jump=index=>()=>{
    choose(index);
    const target=workspace.firstElementChild;
@@ -360,10 +360,11 @@ async function commandCenter(area){
   if(background&&document.hidden){
    schedule();return;
   }
-  if(changed){snapshot=null;content.replaceChildren();selection.index=6}
+  if(changed){snapshot=null;content.replaceChildren();selection.index=6;error.textContent=''}
   const id=++ticket,selected=cycle.value,params=new URLSearchParams({site:site.value,cycle:selected});
   controller?.abort();controller=new AbortController();
-  const signal=controller.signal,timeout=setTimeout(()=>controller.abort(),15000);
+  if(background)params.set('background','1');
+  const requestController=controller,signal=requestController.signal,timeout=setTimeout(()=>requestController.abort(),15000);
   refresh.disabled=true;
   if(!snapshot)info.textContent='Consultando datos…';
   try{
@@ -387,6 +388,11 @@ async function commandCenter(area){
    }else snapshot=d;
    error.textContent='';
   }catch(e){
+   if(ticket===id&&alive()&&[401,403].includes(e.status)){
+    snapshot=null;content.replaceChildren();extra.replaceChildren();general.open=false;
+    if(e.status===401){automatic=false;location.reload();return}
+    resetCycle();
+   }
    if(ticket===id&&alive())error.textContent=(snapshot?'Se conservan las cifras de la última consulta. ':'')+(signal.aborted?'La consulta tardó demasiado.':e.message)+' Pulsa Actualizar para reintentar.';
   }finally{
    clearTimeout(timeout);
