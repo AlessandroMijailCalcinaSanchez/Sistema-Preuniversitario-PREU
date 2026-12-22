@@ -119,4 +119,57 @@ class AcademicWorkflowR6Test {
         ExamController.appendCsvRow(csv,java.util.List.of("Pérez, Ana","Ana \"Luz\"", "  =1+1", 17.5));
         assertEquals("\"Pérez, Ana\",\"Ana \"\"Luz\"\"\",\"'  =1+1\",\"17.5\"\r\n",csv.toString());
     }
+
+    private Map<String,Object> selection(int cycle) {
+        return Map.of("site","PUNO","dni","00000001","cycle_id",cycle,"classroom_id",1,"shift","MAÑANA");
+    }
+
+    @Test void checkingDoesNotReserveAndRejectsAnotherSite() {
+        var controller=new InstitutionalWriteController(db,auth,null);
+        assertEquals(Map.of("seats",1,"existing",false),controller.checkEnrollment(selection(1),request));
+        assertEquals(0,db.queryForObject("SELECT COUNT(*) FROM students",Integer.class));
+        assertEquals(0,db.queryForObject("SELECT COUNT(*) FROM enrollments",Integer.class));
+        var other=new java.util.HashMap<>(selection(1));
+        other.put("site","JULIACA");
+        assertEquals(403,assertThrows(ApiProblem.class,()->controller.checkEnrollment(other,request)).status.value());
+        enroll(1,1,day);
+        db.update("UPDATE students SET site='JULIACA'");
+        assertEquals(403,assertThrows(ApiProblem.class,()->controller.checkEnrollment(selection(2),request)).status.value());
+    }
+
+    @Test void duplicateIsBlockedBeforePersonalDataAndOnlyInItsCycle() {
+        var controller=new InstitutionalWriteController(db,auth,null);
+        enroll(1,1,day);
+        var error=assertThrows(ApiProblem.class,()->controller.checkEnrollment(selection(1),request));
+        assertTrue(error.getMessage().contains("Ya hay una matrícula"));
+        var student=controller.checkEnrollment(selection(2),request);
+        assertEquals(true,student.get("existing"));
+        assertEquals("Alumno",student.get("first_name"));
+        assertFalse(student.containsKey("address"));
+        db.update("UPDATE students SET archived_at='2025-01-01'");
+        assertThrows(ApiProblem.class,()->controller.checkEnrollment(selection(2),request));
+    }
+
+    @Test void assistantsCannotFetchProfilesAndTeachersCannotCheck() {
+        var controller=new InstitutionalWriteController(db,auth,null);
+        enroll(1,1,day);
+        when(auth.current(request,true)).thenReturn(Map.of("role",AccessRules.AUXILIAR,"site","PUNO"));
+        assertEquals(Map.of("existing",true,"seats",1),controller.checkEnrollment(selection(2),request));
+        for(String role:java.util.List.of(AccessRules.DOCENTE,AccessRules.ESTUDIANTE)){
+            when(auth.current(request,true)).thenReturn(Map.of("role",role,"site","PUNO"));
+            assertEquals(403,assertThrows(ApiProblem.class,()->controller.checkEnrollment(selection(2),request)).status.value());
+        }
+    }
+
+    @Test void lateChangesAndWrongIdentityAreRejected() throws Exception {
+        var controller=new InstitutionalWriteController(db,auth,new AcademicCatalog(new com.fasterxml.jackson.databind.ObjectMapper()));
+        var data=new java.util.HashMap<>(selection(2));
+        data.putAll(Map.of("expected_existing",false,"first_name","Otro","last_name","Nombre","monthly_cents",100));
+        assertEquals(false,controller.checkEnrollment(data,request).get("existing"));
+        enroll(1,1,day);
+        assertTrue(assertThrows(ApiProblem.class,()->controller.enroll(data,request)).getMessage().contains("cambió"));
+        data.put("expected_existing",true);
+        assertTrue(assertThrows(ApiProblem.class,()->controller.enroll(data,request)).getMessage().contains("coinciden"));
+        assertEquals(1,db.queryForObject("SELECT COUNT(*) FROM enrollments",Integer.class));
+    }
 }

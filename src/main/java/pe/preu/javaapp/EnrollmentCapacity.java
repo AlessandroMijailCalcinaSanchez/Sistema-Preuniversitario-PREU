@@ -6,7 +6,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 final class EnrollmentCapacity {
     private EnrollmentCapacity() {}
 
-    static void requireVacancy(JdbcTemplate db, long cycleId, long classroomId) {
+    static int requireVacancy(JdbcTemplate db, long cycleId, long classroomId) {
         Integer available = db.queryForObject("""
                 SELECT r.capacity - (
                     SELECT COUNT(*) FROM enrollments e
@@ -17,5 +17,6 @@ final class EnrollmentCapacity {
         if (available == null || available <= 0) {
             throw new ApiProblem(HttpStatus.CONFLICT, "El salón ya no tiene vacantes para este ciclo.");
         }
+        return available;
     }
 }

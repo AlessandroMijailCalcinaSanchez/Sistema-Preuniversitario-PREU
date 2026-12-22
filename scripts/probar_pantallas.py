@@ -39,7 +39,19 @@ API = {
 
 def fixture(route):
     path = urlsplit(route.request.url).path[5:]
-    if path=='academic-overview':
+    if path=='enrollments/check':
+        dni=route.request.post_data_json['dni']
+        if dni=='00000000':
+            route.fulfill(status=409,json={'detail':'Ya hay una matrícula para este DNI en el ciclo.'})
+        elif dni=='00000001':
+            route.fulfill(json=dict(seats=5,existing=True,account=True,first_name='Rosa',last_name='Ejemplo'))
+        else:
+            route.fulfill(json=dict(seats=5,existing=False))
+    elif path=='enrollments' and route.request.method=='POST':
+        pending=USER['role']=='AUXILIAR'
+        route.fulfill(json=dict(id=42,student_code='P-42',initial_total_cents=26750,
+             status='PENDIENTE DE VALIDACIÓN' if pending else 'VALIDADA'))
+    elif path=='academic-overview':
         q=parse_qs(urlsplit(route.request.url).query)
         site=q.get('site',[''])[0]
         sites=[site] if site else ['PUNO','JULIACA']
@@ -237,10 +249,63 @@ with sync_playwright() as client:
             widths('Matrícula '+role)
             if role=='ADMINISTRADOR':
                 preview('matricula')
-            page.fill('input[name="first_name"]','Prueba')
+            forward=page.locator('.reg-next')
+            page.select_option('select[name=classroom_id]','1')
+            page.fill('input[name=dni]','00000000')
+            forward.click()
+            page.wait_for_selector('.reg-error')
+            assert 'Ya hay' in page.locator('.reg-error').inner_text()
+            returning=role=='SECRETARÍA'
+            page.fill('input[name=dni]','00000001' if returning else '00000009')
+            forward.click()
+            page.wait_for_selector('input[name=first_name]')
+            if returning:
+                assert page.input_value('input[name=first_name]')=='Rosa'
+                assert page.locator('input[name=first_name]').get_attribute('readonly')!=None
+            else:
+                page.fill('input[name=first_name]','Prueba')
+                page.fill('input[name=last_name]','Apellidos de muestra')
             page.locator('.desk-tabs button').last.click()
             page.locator('.desk-tabs button').first.click()
-            assert page.input_value('input[name="first_name"]')=='Prueba'
+            assert page.input_value('input[name="first_name"]')==('Rosa' if returning else 'Prueba')
+            if returning:settings('dark','xl')
+            widths('Estudiante '+role)
+            page.set_viewport_size(dict(width=360,height=780))
+            forward.click()
+            page.check('[name=dni_copy]')
+            page.set_input_files('.reg-tools input[type=file]',RES/'static/logo.png')
+            page.wait_for_selector('.reg-picture canvas')
+            widths('Documentos '+role)
+            if not returning:preview('foto',1366,890)
+            forward.click()
+            assert page.locator('[name=username]:visible').count()==int(not returning)
+            page.select_option('[name=scholarship]','yes')
+            page.fill('[name=discount_percent]','25')
+            page.fill('[name=discount_reason]','Rendimiento')
+            assert '267.50' in page.locator('.fee-summary').inner_text()
+            widths('Importes '+role)
+            page.set_viewport_size(dict(width=360,height=780))
+            forward.click()
+            assert '267.50' in page.locator('.reg-review').inner_text()
+            assert 'Pendiente' in page.locator('.reg-review').inner_text()
+            widths('Revisión '+role)
+            preview('confirmar-'+role,1366,975)
+            preview('movil-'+role,360,800)
+            page.locator('[aria-label="Editar importes"]').click()
+            assert page.input_value('[name=discount_percent]')=='25'
+            forward.click()
+            page.locator('.reg-footer .primary:visible').click()
+            assert page.locator('.reg-confirm').is_visible()
+            page.check('.reg-confirm input')
+            with page.expect_request(lambda r:r.url.endswith('/api/enrollments') and r.method=='POST') as posted:
+                page.locator('.reg-footer .primary:visible').click()
+            body=posted.value.post_data_json
+            assert body['expected_existing']==returning and body['dni_copy'] and not body['paper_photo']
+            assert body['enrollment_fee_cents']==5000 and body['monthly_cents']==29000 and body['portrait']
+            page.wait_for_selector('.reg-receipt')
+            assert 'P-42' in page.locator('.reg-receipt').inner_text()
+            if returning:settings('light')
+            print('Matrícula completa',role,flush=True)
         else:
             if role=='ESTUDIANTE':
                 page.locator('.view-switch').first.click()
@@ -275,6 +340,22 @@ with sync_playwright() as client:
             if 'No se pudo cargar este módulo' in page.locator('#section').inner_text():
                 failures.append((role,route,page.locator('#section').inner_text()[:150]))
                 print('REVISAR',failures[-1],flush=True)
+            if route=='Matrícula y seguimiento':
+                page.locator('.desk-tabs button').first.click()
+                page.fill('input[name=dni]','00000009')
+                page.select_option('select[name=classroom_id]','1')
+                forward=page.locator('.reg-next')
+                forward.click()
+                page.fill('input[name=first_name]','Alumno')
+                page.fill('input[name=last_name]','Prueba')
+                forward.click()
+                forward.click()
+                assert page.locator('.enrollment-form [name=username]').count()==0
+                forward.click()
+                page.check('.reg-confirm input')
+                page.get_by_role('button',name='Enviar a Secretaría',exact=True).click()
+                page.wait_for_selector('.reg-receipt')
+                assert 'Enviada a Secretaría' in page.locator('.reg-receipt').inner_text()
             if route=='Respaldos':
                 assert 'Volumen conectado' in page.locator('#section').inner_text()
                 preview('respaldos',1366,870)

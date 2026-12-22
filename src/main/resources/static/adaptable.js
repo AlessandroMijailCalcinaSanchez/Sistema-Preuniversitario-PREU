@@ -142,28 +142,11 @@ function enrollmentNavigation(area,editor,historyPanel,isAux){
  const create=btn('Nueva matrícula',()=>select(true));
  const history=btn('Seguimiento',()=>select(false));
  tabs.append(create,history);
- const jump=document.createElement('select');
- jump.setAttribute('aria-label','Ir a una parte de la matrícula');
- jump.append(new Option('Ir a una sección…',''));
- const sections=[...form.querySelectorAll('fieldset')];
- for(const [i,box] of sections.entries()){
-  const legend=box.querySelector('legend');
-  if(!legend)continue;
-  jump.append(new Option((i+1)+'. '+legend.textContent,i));
-  box.tabIndex=-1;
- }
- jump.onchange=()=>{
-  const box=sections[jump.value];
-  if(!box)return;
-  jump.value='';
-  box.focus({preventScroll:true});box.scrollIntoView({block:'start'});
- };
- jump.className='section-jump';
- form.before(jump);
  form.addEventListener('input',()=>{form.dataset.edited='yes'});
  form.addEventListener('change',()=>{form.dataset.edited='yes'});
  area.append(tabs,editor,historyPanel);
  select(!isAux);
+ return {select,create,history};
 }
 
 // En ambos formatos se conserva la tabla original con sus botones y encabezados.

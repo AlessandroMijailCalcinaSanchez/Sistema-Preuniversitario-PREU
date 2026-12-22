@@ -892,8 +892,7 @@ async function enrollmentsSection(area){
   ['password','Contraseña inicial','password',false],
   ['confirm_password','Confirmar contraseña','password',false]
  ]]);
- const enrollment=formSheet('Matricular estudiante','Selecciona la sede, el ciclo, el turno y el salón. Puedes completar el objetivo universitario cuando el estudiante lo haya definido.',
-  groups.flatMap(group=>group[1]),data=>{
+ const register=data=>{
    const base=Number(data.monthly_soles),discount=Number(data.discount_percent||0);
    if(!Number.isFinite(base)||base<=0||base>1000000||!Number.isInteger(discount)||discount<0||discount>100){
     throw Error('Revisa la mensualidad y el porcentaje de beca.');
@@ -905,7 +904,8 @@ async function enrollmentsSection(area){
    data.monthly_cents=Math.round(base*100);
    delete data.monthly_soles;
    return formAPI('enrollments')(data);
-  });
+ };
+ const enrollment=formSheet('Matricular estudiante','',groups.flatMap(group=>group[1]),register);
  const form=enrollment.querySelector('form');
  form.classList.add('enrollment-form');
  const controls=form.elements;
@@ -1005,6 +1005,7 @@ async function enrollmentsSection(area){
    !controls.cycle_id.value?'':controls.shift.disabled?'El ciclo no tiene salones activos compatibles.':
    shift==='COMPLETO'?'El turno completo incluye horarios de mañana y tarde en una sola matrícula.':'';
   submit.disabled=controls.classroom_id.disabled;
+  availability.hidden=!availability.textContent;
  }
  function refreshShifts(){
   const available=compatibleRooms();
@@ -1059,10 +1060,7 @@ async function enrollmentsSection(area){
    field.required=enabled;
    field.closest('label').hidden=!enabled;
   }
-  const fee=Math.round(Number(controls.registration_soles.value)*100);
-  const monthly=Math.round(Number(controls.monthly_soles.value)*100);
-  const percent=enabled?Number(controls.discount_percent.value):0;
-  const first=Math.round(monthly*(100-percent)/100);
+  const {fee,monthly,first}=enrollmentAmounts(controls);
   summary.textContent=(!controls.monthly_soles.value||!controls.registration_soles.value)?'Completa la matrícula y la mensualidad.':[controls.registration_soles,controls.monthly_soles,controls.discount_percent].every(field=>field.validity.valid)?
    'Matrícula '+money(fee)+' · Primer mes '+money(first)+' · Total inicial '+money(fee+first)+' · Desde el segundo mes '+money(monthly):
    'Completa los importes para calcular el total inicial.';
@@ -1071,7 +1069,8 @@ async function enrollmentsSection(area){
  controls.scholarship.addEventListener('change',updateFees);
  updateFees();
  refreshCycles();
- enrollmentNavigation(area,enrollment,historyPanel,isAux);
+ const nav=enrollmentNavigation(area,enrollment,historyPanel,isAux);
+ enrollmentSteps({area,form,submit,register,availability,summary,nav,isAux,cycles});
 }
 async function schedulesSection(){
  const area=$('#section');
