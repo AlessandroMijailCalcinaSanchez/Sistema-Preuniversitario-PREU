@@ -2,6 +2,8 @@
 
 La edición para GitHub contiene el código fuente y la guía de los cinco roles. Al iniciar desde el repositorio se genera el ejecutable con Maven. Funciona con Java 21, Spring Boot y SQLite.
 
+Consulta la [guía de matrícula y seguimiento](documentacion/CAMBIOS-RC11.md) para registrar un estudiante y completar los documentos pendientes.
+
 Consulta la [guía del centro de mando](documentacion/CAMBIOS-RC10.md) para conocer los filtros y las alertas.
 
 Consulta [Protección de datos y recuperación](documentacion/CAMBIOS-RC9.md) antes de trasladar tu instalación.

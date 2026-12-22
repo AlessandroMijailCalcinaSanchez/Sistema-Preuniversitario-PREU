@@ -839,25 +839,8 @@ function setSelectOptions(select,prompt,choices){
  select.replaceChildren(new Option(prompt,''),...choices.map(([value,label])=>new Option(label,value)));
 }
 async function enrollmentsSection(area){
- const data=await api('enrollments');const isAux=current.role==='AUXILIAR';
- const actions=[{label:'Constancia',when:r=>r.status==='VALIDADA',click:r=>printRecord('Constancia de matrícula · '+r.student_code,data.find(record=>record.id===r.id))},...(isAux?[{label:'Reenviar',when:r=>r.status==='RECHAZADA',click:r=>confirmAction('¿Enviar de nuevo el expediente a Secretaría?','enrollments/'+r.id+'/resubmit')}]:[]),...(['ADMINISTRADOR','SECRETARÍA'].includes(current.role)?[{label:'Anular',when:r=>r.status!=='ANULADA',click:r=>{const reason=prompt('Motivo de anulación obligatorio');if(reason)confirmAction('¿Anular la matrícula?','enrollments/'+r.id+'/annul',{reason})}}]:[])];
- if(!isAux){
-  for(const [key,document,label] of [['copia_DNI','DNI','Recibir copia de DNI'],['foto_física','FOTO','Recibir foto física']]){
-   actions.push({label,when:row=>row[key]==='Pendiente'&&row.status!=='ANULADA',
-    click:row=>confirmAction(label+' · ¿Confirmas la entrega de '+row.estudiante+'?', 'enrollments/'+row.id+'/documents',{document})});
-  }
- }
- const rows=data.map(record=>{
-  const row={
-   matrícula:record.id,código:record.student_code,estudiante:record.first_name+' '+record.last_name,sede:record.site,
-   turno:shiftLabel(record.shift),universidad:record.target_university,área:record.admission_area||record.area,
-   carrera:record.professional_career,copia_DNI:record.requirements_dni?'Sí':'Pendiente',
-   foto_física:record.requirements_photos?'Sí':'Pendiente',foto_digital:record.digital_photo?'Sí':'—',importe_matrícula:money(record.enrollment_fee_cents),saldo_matrícula:money(record.registration_balance_cents),primer_mes:money(record.fee_cents),estado:record.display_status,observación:record.validation_note
-  };
-  Object.defineProperties(row,{id:{value:record.id},status:{value:record.status},student_code:{value:record.student_code}});
-  return row;
- });
- const historyPanel=dataPanel(isAux?'Mis matrículas y seguimiento':'Matrículas registradas',rows,'Las matrículas del Auxiliar requieren aprobación de Secretaría.',actions);
+ const isAux=current.role==='AUXILIAR';
+ const historyPanel=enrollmentHistory(isAux);
  const [cycles,rooms,catalog,pricing]=await Promise.all(['cycles','classrooms','enrollments/catalog','public/presentation'].map(endpoint=>api(endpoint)));
  feeSettings=pricing.fees;
  const choices=sitesForUser();

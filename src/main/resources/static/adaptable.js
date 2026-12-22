@@ -137,6 +137,7 @@ function enrollmentNavigation(area,editor,historyPanel,isAux){
  tabs.setAttribute('aria-label','Matrículas');
  function select(edit){
   editor.hidden=!edit;historyPanel.hidden=edit;
+  if(!edit)historyPanel.dispatchEvent(new Event("openhistory"));
   create.setAttribute('aria-pressed',String(edit));history.setAttribute('aria-pressed',String(!edit));
  }
  const create=btn('Nueva matrícula',()=>select(true));

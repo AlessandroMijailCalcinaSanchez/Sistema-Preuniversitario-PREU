@@ -39,7 +39,13 @@ API = {
 
 def fixture(route):
     path = urlsplit(route.request.url).path[5:]
-    if path=='enrollments/check':
+    if path=='enrollments/search':
+        filters=route.request.post_data_json
+        n=1 if filters['before'] or filters['search'] else 26
+        route.fulfill(json=[dict(id=50-filters['before']-i,student_code='PREU-TEST',first_name='Rosa',
+            last_name='Ejemplo',site='PUNO',cycle='Verano',modality='Primaria',room='A',shift='MAÑANA',
+            status='VALIDADA',display_status='VALIDADA') for i in range(n)])
+    elif path=='enrollments/check':
         dni=route.request.post_data_json['dni']
         if dni=='00000000':
             route.fulfill(status=409,json={'detail':'Ya hay una matrícula para este DNI en el ciclo.'})
@@ -266,6 +272,13 @@ with sync_playwright() as client:
                 page.fill('input[name=first_name]','Prueba')
                 page.fill('input[name=last_name]','Apellidos de muestra')
             page.locator('.desk-tabs button').last.click()
+            page.get_by_role('button',name='Siguiente',exact=True).click()
+            page.wait_for_selector('.reg-history tbody tr:only-child')
+            page.fill('.reg-history input','Rosa')
+            page.get_by_role('button',name='Buscar',exact=True).click()
+            page.wait_for_selector('.reg-history:not([aria-busy=true])')
+            assert 'Rosa Ejemplo' in page.locator('.reg-history').inner_text()
+            widths('Seguimiento '+role)
             page.locator('.desk-tabs button').first.click()
             assert page.input_value('input[name="first_name"]')==('Rosa' if returning else 'Prueba')
             if returning:settings('dark','xl')
@@ -283,6 +296,8 @@ with sync_playwright() as client:
             page.fill('[name=discount_percent]','25')
             page.fill('[name=discount_reason]','Rendimiento')
             assert '267.50' in page.locator('.fee-summary').inner_text()
+            assert not page.locator('#quick-nav').is_visible()
+            page.locator('[name=discount_reason]').blur()
             widths('Importes '+role)
             page.set_viewport_size(dict(width=360,height=780))
             forward.click()

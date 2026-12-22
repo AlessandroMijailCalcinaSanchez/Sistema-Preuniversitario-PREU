@@ -181,7 +181,7 @@ function enrollmentSteps({area,form,submit,register,availability,summary,nav,isA
   personal.replaceChildren(create('small','','Estudiante · '+choice(f.site)),create('strong','',name()),
     create('span','',selected()?.modality+' · '+choice(f.classroom_id)),create('span','',choice(f.shift)));
   const remaining=pending();
-  docSummary.textContent=(remaining.length?'Pendiente de entrega. Faltan '+remaining.join(' y ')+'.':'Documentos físicos completos.')+
+  docSummary.textContent=(remaining.length?'Por entregar · '+remaining.join(' y ')+'.':'Documentos físicos completos.')+
     (hasPhoto()?' Foto digital lista.':' Sin foto digital nueva.');
  }
  const refreshPhoto=()=>{if(step===2)paintCard()};
@@ -286,4 +286,93 @@ function enrollmentAmounts(f){
  const monthly=Math.round(Number(f.monthly_soles.value)*100);
  const percent=f.scholarship.value==='yes'?Number(f.discount_percent.value):0;
  return {fee,monthly,percent,first:Math.round(monthly*(100-percent)/100)};
+}
+
+// Las acciones del historial actualizan solo esta lista y dejan intacta la ficha.
+function enrollmentHistory(isAux){
+ const controls=lineText('form','');
+ controls.className='reg-filter';
+ const section=panel(isAux?'Mis matrículas':'Matrículas registradas',controls,
+  isAux?'Solo se muestran tus registros. Secretaría revisa las matrículas enviadas.':'Busca por nombre, código o DNI completo. Los filtros de documentos excluyen las matrículas anuladas.');
+ section.classList.add('reg-history');
+ const search=document.createElement('input');
+ search.type='search';search.maxLength=100;search.autocomplete='off';
+ search.placeholder='Nombre, código o DNI';
+ const filter=document.createElement('select');
+ for(const [key,label] of [['','Todos los registros'],['PENDIENTES','Documentos pendientes'],['DNI','Falta copia del DNI'],['FOTO','Falta foto física'],['COMPLETO','Documentos completos']])
+  filter.append(new Option(label,key));
+ const find=lineText('button','Buscar');find.className='primary';find.type='submit';
+ const reset=btn('Limpiar',()=>{search.value=filter.value='';apply()});
+ for(const [title,el] of [['Estudiante',search],['Documentos físicos',filter]]){
+  const label=lineText('label',title);label.append(el);controls.append(label);
+ }
+ controls.append(find,reset);
+ const output=lineText('div',''),pager=lineText('div',''),status=lineText('p','');
+ pager.className='reg-footer';status.setAttribute('role','status');
+ section.append(status,output,pager);
+ let sequence=0,filters={search:'',document:''},pages=[0],saving=false;
+ const apply=()=>{
+  filters={search:search.value.trim(),document:filter.value};
+  load([0]);
+ };
+ controls.onsubmit=e=>{e.preventDefault();apply()};
+ filter.onchange=apply;
+ section.addEventListener('openhistory',()=>load(pages));
+ async function change(question,path,body={}){
+  if(saving||!confirm(question))return;
+  saving=true;output.inert=true;
+  try{
+   await formAPI('enrollments/'+path)(body);
+   msg('Registro actualizado.');
+   await load(pages);
+  }catch(e){msg(e.message,true)}
+  finally{saving=false;output.inert=false}
+ }
+ function tableFor(records){
+  const actions=[{label:'Constancia',when:r=>r.status==='VALIDADA',click:r=>{
+   const {observación,...detail}=r;
+   printRecord('Constancia de matrícula · '+r.código,detail);
+  }}];
+  if(isAux)actions.push({label:'Reenviar',when:r=>r.status==='RECHAZADA',
+   click:r=>change('¿Enviar de nuevo el expediente a Secretaría?',r.matrícula+'/resubmit')});
+  else{
+   for(const [key,document,label] of [['copia_DNI','DNI','Recibir copia de DNI'],['foto_física','FOTO','Recibir foto física']]){
+    actions.push({label,when:r=>r[key]==='Pendiente'&&r.status!=='ANULADA',click:r=>
+     change(label+' · ¿Confirmas la entrega de '+r.estudiante+' para '+r.ciclo+'?',r.matrícula+'/documents',{document})});
+   }
+   actions.push({label:'Anular',when:r=>r.status!=='ANULADA',click:r=>{
+    const reason=prompt('Motivo de anulación obligatorio')?.trim();
+    if(reason)change('¿Anular la matrícula de '+r.estudiante+' para '+r.ciclo+'?',r.matrícula+'/annul',{reason});
+   }});
+  }
+  return actionTable(records.map(record=>{
+   const row={matrícula:record.id,código:record.student_code,estudiante:record.first_name+' '+record.last_name,
+    sede:record.site,ciclo:record.cycle+' · '+record.modality,salón:record.room,turno:shiftLabel(record.shift),estado:record.display_status,
+    copia_DNI:record.requirements_dni?'Sí':'Pendiente',foto_física:record.requirements_photos?'Sí':'Pendiente',
+    foto_digital:record.digital_photo?'Sí':'—',importe_matrícula:money(record.enrollment_fee_cents),
+    saldo_matrícula:money(record.registration_balance_cents),primer_mes:money(record.fee_cents),
+    universidad:record.target_university,área:record.admission_area||record.area,carrera:record.professional_career,observación:record.validation_note};
+   return Object.defineProperty(row,'status',{value:record.status});
+  }),actions);
+ }
+ async function load(stack){
+  const id=++sequence;
+  section.setAttribute('aria-busy','true');
+  status.textContent='Buscando matrículas…';
+  output.replaceChildren();pager.replaceChildren();
+  try{
+   const rows=await formAPI('enrollments/search')({...filters,before:stack.at(-1)});
+   if(id!==sequence)return;
+   if(!rows.length&&stack.length>1)return load(stack.slice(0,-1));
+   pages=stack;
+   status.textContent=rows.length?'Página '+stack.length:'Sin matrículas para esta selección.';
+   pager.hidden=stack.length===1&&rows.length<=25;
+   if(rows.length)output.append(tableFor(rows.slice(0,25)));
+   if(stack.length>1)pager.append(btn('Anterior',()=>load(stack.slice(0,-1))));
+   if(rows.length>25)pager.append(btn('Siguiente',()=>load([...stack,rows[24].id]),'primary'));
+  }catch(e){
+   if(id===sequence)status.textContent='No se pudo cargar la lista. '+e.message;
+  }finally{if(id===sequence)section.removeAttribute('aria-busy')}
+ }
+ return section;
 }

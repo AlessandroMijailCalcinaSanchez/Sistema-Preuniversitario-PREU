@@ -85,3 +85,13 @@
  .reg-block dl{grid-template-columns:1fr;gap:3px}
  .reg-block dd{text-align:left;margin-bottom:6px}
 }
+#section .reg-filter{display:flex;flex-wrap:wrap;align-items:end;gap:12px;margin:16px 0}
+#section .reg-filter label{display:grid;min-width:0;flex:1 1 215px;gap:6px;font-weight:700;font-size:calc(14px * var(--scale))}
+#section .reg-filter :is(input,select){width:100%;min-width:0;min-height:46px}
+#section .reg-filter button{min-height:46px;flex:1 1 90px}
+#section .reg-history .reg-footer{margin-top:12px}
+#section .reg-history [role=status]{color:var(--muted);font-weight:650}
+@container(max-width:500px){
+ #section .enrollment-form .fee-hint .price-strip{grid-template-columns:1fr}
+ #section .enrollment-form .fee-hint .price-strip>div{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
+}

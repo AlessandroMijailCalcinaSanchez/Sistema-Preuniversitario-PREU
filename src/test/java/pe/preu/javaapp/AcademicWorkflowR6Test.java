@@ -172,4 +172,22 @@ class AcademicWorkflowR6Test {
         assertTrue(assertThrows(ApiProblem.class,()->controller.enroll(data,request)).getMessage().contains("coinciden"));
         assertEquals(1,db.queryForObject("SELECT COUNT(*) FROM enrollments",Integer.class));
     }
+
+    @Test void documentSearchIsScopedAndPagesDoNotOverlap() {
+        var reader=new ReadController(db,auth);
+        for(int i=1;i<=29;i++)enroll(i,1,day);
+        db.update("UPDATE students SET site='JULIACA' WHERE id=29");
+        db.update("UPDATE enrollments SET requirements_dni=1,requirements_photos=1 WHERE student_id=27");
+        db.update("UPDATE enrollments SET revoked=1,status='ANULADA' WHERE student_id=28");
+        var first=reader.enrollmentHistory(request,new ReadController.EnrollmentFilter("alumno","PENDIENTES",0));
+        assertEquals(26,first.size());
+        long cursor=((Number)first.get(24).get("id")).longValue();
+        var last=reader.enrollmentHistory(request,new ReadController.EnrollmentFilter("","DNI",cursor));
+        assertEquals(1,last.size());
+        assertEquals(first.get(25),last.get(0));
+        assertEquals(1,reader.enrollmentHistory(request,new ReadController.EnrollmentFilter("00000027","COMPLETO",0)).size());
+        assertTrue(reader.enrollmentHistory(request,new ReadController.EnrollmentFilter("00000029","",0)).isEmpty());
+        when(auth.current(request,true)).thenReturn(Map.of("id",2,"role",AccessRules.AUXILIAR,"site","PUNO"));
+        assertTrue(reader.enrollmentHistory(request,new ReadController.EnrollmentFilter("","",0)).isEmpty());
+    }
 }

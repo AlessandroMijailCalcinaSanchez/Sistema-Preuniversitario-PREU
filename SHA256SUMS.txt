@@ -7,10 +7,10 @@ a5f20e59b0cda32312fa11f881d55f9d7fd05755cec1d2dac680d66c274af44f  ./.mvn/wrapper
 0bd61e8e7751df698d65dd5d03403b909d70ea5eb7e3d0e93729d424effe0467  ./COMPROBAR-JDK21-WINDOWS.cmd
 73fa59285a07b0f5e06775dd4043a4ce018a608e0913dfdd761c36506a110e83  ./Dockerfile
 586dd141f23b761c843a5c0bb7e7a7fc1328854100368a02bf2b766cf1d1c78f  ./INICIAR-JAVA-WINDOWS.cmd
-478af2b6b244b9a4a1f91d494fd8ad3ab4b68df120f66d6d8a0945ca8b56fdd7  ./LEEME_PRIMERO.md
+e6534dc30d8e291c91dda3fe63287add9d0cfb48c055839ec1db75f79ddfe04d  ./LEEME_PRIMERO.md
 456165a1b81ca0284557644352502370f8cbc114b78ef2f587a72af0a179b588  ./NUBE-RAILWAY.md
 02699037df843669b01bcfc9ffb13bef0780d987afc20fcf29f8af378cf9d835  ./PREU.txt
-9701a4bb251069f8c21d8fa8abf5867239e79102cc15c325a194ac00d5c5649d  ./README.md
+692378bdb379ba0046ae61132a87500a8ae03bf9722bc3c8fdf1c5543c16c570  ./README.md
 9e27f723ea4df38d01b38f0d20f0605ac2e2e1d798aaff1eb91e271ceb3b762d  ./RESPALDAR-DATOS-WINDOWS.cmd
 24fe628d2381ebc334d3a2840665adea2d1dfa7885ce0f06c7e96ee8711c0ce2  ./RESTAURAR-DATOS-WINDOWS.cmd
 d390863a6c4a54c634422a57afd2d67a69299e44463a4510fe5f397c18a04600  ./VERIFICAR-BASE-JAVA-WINDOWS.cmd
@@ -23,6 +23,7 @@ abaf1f3ef91ee8e2c008bf243790a6f4c6251a2bab2d0711c76174c53a455c4f  ./VERIFICAR-RE
 b056890fa730fac3953930051513b9cbd812e1648ab26e6f1b415559d9e059f3  ./documentacion/CAMBIOS-R32.md
 323c9794470ec6aa33a253a0262324935c36bb408a2e4ccae14f811d59780fcc  ./documentacion/CAMBIOS-R33.md
 52e216d389fd99617cbb19d7445e8d73c10da2c35f0d7d1a456c9ae98c2cf947  ./documentacion/CAMBIOS-RC10.md
+2dce80b8da64f6adccac3e1d97f63edec6745cc0d90b108f75c9341f2ed09c14  ./documentacion/CAMBIOS-RC11.md
 2b257c8a4073737172d10fc14748e4900772748d7a8e3d0a9dbdc443ea7f21f4  ./documentacion/CAMBIOS-RC3.md
 aaf88da83188bde8e978c6aad6aa40a7c5e72852805452e500f7892162411ed7  ./documentacion/CAMBIOS-RC4.md
 e6f7f212ee8ef698c2a4995494a95edfe8ae35a5700b0bb847a0114f99b7428d  ./documentacion/CAMBIOS-RC5.md
@@ -48,7 +49,7 @@ d061310375d41488b8bcf2955ae6d413df41b4373c10c7648bca62c7f22657e2  ./scripts/jdk2
 f3a397bf014da52fa2a19910128ca694a34c21af5831337e445325b1601f3a62  ./scripts/maintenance.ps1
 3a55fd893b0072e21c90b3b04e2168b5fe0dafd28b974b7b79d6f7c11c384661  ./scripts/maven-bootstrap.ps1
 2fd2a6a7ae3620ed56e25a529093fe2e79535f26c3d95bd9ceed87d983cc1d38  ./scripts/password-policy-test.ps1
-0eb1eda79958663569a4da8f43df90fda277ecc56d9949137bc35689c88998eb  ./scripts/probar_pantallas.py
+de9055820898e6636b0d6a6c3b71c39656d5a934a13bfc7bb5983cec64afc899  ./scripts/probar_pantallas.py
 ab37224e0790b50c831d822a27bde09ee4ecb8fe45b4c8b250102e1b6ffb1905  ./src/main/java/pe/preu/javaapp/AcademicCatalog.java
 e802fce67767534e425320e5a8d401f3e718f1a4d902fae7a6bb2f549a57d0d3  ./src/main/java/pe/preu/javaapp/AcademyContactController.java
 dac0c5ac14d5d13a410df954a040310714d4d31463ef30d40ba4242624e20085  ./src/main/java/pe/preu/javaapp/AccessRules.java
@@ -78,7 +79,7 @@ da382ce1389c35da285d5b87abfec92759abe45b911b9cc92d6ccdab5d9e6b24  ./src/main/jav
 75191397248ea46fa71f40d49d023fdf33b4d8bc0b81fc048e7c5e1543971d08  ./src/main/java/pe/preu/javaapp/OperationsRC6Controller.java
 8ec16dfa66d7dca0dcced091ea1e7c85e903051b66bcc543db1b805d43f7cf93  ./src/main/java/pe/preu/javaapp/PasswordPolicy.java
 7857e45c4fd27019f4c11773619e2e2feaabf0f75857e2849ca031aab171d894  ./src/main/java/pe/preu/javaapp/PortalNotices.java
-d20dff3139c57744f34f1a585a7a33d7f552ce3d2a15c1005adcb90d8671fa85  ./src/main/java/pe/preu/javaapp/ReadController.java
+cd24304e8648db2f9825eb04dd63230b29401f23f9757887da10ad888270b246  ./src/main/java/pe/preu/javaapp/ReadController.java
 28841307079f68cfe0008459888d3fb82dbd46e1c88886c2cfce1d8a5040f975  ./src/main/java/pe/preu/javaapp/ReadinessController.java
 d814ab2ce237d2387f8abd5326b1cbdbbaf647fdcebc28a0d5f866934a4f8ac4  ./src/main/java/pe/preu/javaapp/RosterWorkbook.java
 ede444206b90e20eb4d6d7a1f3d6c3d8a2747d712686440ea1aae117f40131f9  ./src/main/java/pe/preu/javaapp/SecurityHeaders.java
@@ -92,11 +93,11 @@ d2e96ca260355d3e0181acde0566882c3f29ac9b0b7372fce6daae58d61cd769  ./src/main/res
 c59b3ac49848bffe6ad96c6e6616ecac328e07bcc3af0d7f833ccfca8c255ca5  ./src/main/resources/schema-sqlite.sql
 c622e6b96a08771173e6b99f83bc1a45fd93dcf19d46e7e26bdd30f7495856d1  ./src/main/resources/static/academic.js
 db5db391c39ced48841f129c394dbf5fa79e9166226aa820e8346385a90eff9e  ./src/main/resources/static/adaptable.css
-f8536a8e37f346c7ff07984c720ec603706758a0daab556c591b9824251f56ce  ./src/main/resources/static/adaptable.js
+6f9d106446f6fdfe41e1f2418d33ec73d671dc7edc3de0d1d0c53f219eb3f979  ./src/main/resources/static/adaptable.js
 11e725740c0d5f0db1c16becba9137aeb08ad4b4609c511be0f53dd1acae7410  ./src/main/resources/static/admision.css
 f263ebc1e991378e79504fda70683bef3aa4b89fe67575fe0e651ac33faccbd6  ./src/main/resources/static/admision.js
 0caab971bddead6244a4ca41edc466c588a2e784c37e7aadb99bfd37cc02a4f5  ./src/main/resources/static/apariencia.js
-75b1686d1e032f7f2cc5f0b2bc50b7dceb0f84d58d5f9ffea77ce8b02f65c9b7  ./src/main/resources/static/app.js
+2305e6abf7f03784d0bae5dd92850e8c545fe238b87b662aee653aef0e4dd832  ./src/main/resources/static/app.js
 604d58665e10cb9609fd5d7840b7fbcdc0524a6df4815ec934f76ff143aa1a75  ./src/main/resources/static/campus.css
 105a76ca8673082f2a2dc0a150cb66c2dacc38060aba6569be95ced6aa388c35  ./src/main/resources/static/campus.js
 b6ea6709eef7f7ea9b77f5b18668730bc00e91c2860590ca8b203d67f467d6f6  ./src/main/resources/static/carousel.js
@@ -120,8 +121,8 @@ c6596eb7be8581c18be736c846fb9173b69eccf6ef94c5135893ec56bd92ba08  ./src/main/res
 bc40c8a15196236b2314db0856f72ca0b49980cd5413b8c852a7349f5fee0859  ./src/main/resources/static/jsQR.js
 af8858164bf75f93d6788e52bb3e3878dd3ef0e2044f84d279eac20d3056e57c  ./src/main/resources/static/logo.png
 1e7290b35280a048667bbf0ebabac1c7fd52a75300e8b2946ac165715997f2bc  ./src/main/resources/static/lucide-license.txt
-cef295dc5ce7630d5c557b7441cb4d91f1f0d1e91ac8230333a9d9c3bc55bcbc  ./src/main/resources/static/matricula.css
-c4a8012632f9ca635e26eef98cbb7e2924334c664b083b08a5cf22ddcb9e1b4e  ./src/main/resources/static/matricula.js
+08290f821aeecce55d8ef850af22ac6a8235fe321dad5e2c0ba520fe52ba9b75  ./src/main/resources/static/matricula.css
+23ed610ca4092a868e4fb346035503b202889f797b8ca6c7a760f1fc54bfa8bc  ./src/main/resources/static/matricula.js
 de5b147cfc6a6cc9b955513dd9427fa9b08e2ec8fd7c7adb8b8619fcc511df8f  ./src/main/resources/static/portada.png
 2e2af36263566f6eb57a2ff03c9e8bc690f93b1d826e1af0c6ae866d8e52274e  ./src/main/resources/static/portal.css
 5c040a949824624108b68940dea3913f75285f7c172f43eb99cb6467a2bb0cc1  ./src/main/resources/static/programas.png
@@ -132,7 +133,7 @@ a66ce9995709014a4787730ffa02429077fcd63be21beab3406541370c8283ed  ./src/main/res
 217ced017e757f46c00014f3cc63059b11156bf4291bd90b4d90d838aebdd30c  ./src/main/resources/static/styles-r5.css
 686d27a25bf79a035525fea2080085bcd1405a2162e9c786339db1859bc1f325  ./src/main/resources/static/styles.css
 599c5f9a38453d398af46363e519b21578d79915e8643a327045da40bdb02d5a  ./src/main/resources/una2026-courses.csv
-36bff0c752d71c50bfdb7f4af3f3faedcb33841e3871aa68108d4f0e6a38a265  ./src/test/java/pe/preu/javaapp/AcademicWorkflowR6Test.java
+1d3443472d4573b844d2ec72d9db20b60087dd50efa8bf7890fbf97798c891d9  ./src/test/java/pe/preu/javaapp/AcademicWorkflowR6Test.java
 64c70652d863dbb5001d234a834984b976a7350ed629ea0ffbb3e0c4040398f5  ./src/test/java/pe/preu/javaapp/AccessRulesRC6Test.java
 ab1c4244e3aad6db143ffc84427167bde8994d1229e89bde031463fe56245f9b  ./src/test/java/pe/preu/javaapp/CommandMetricsTest.java
 20fa11c2b006c9cf541f9c229d3efc673facb1d06e6b858ba57c8074f1babc81  ./src/test/java/pe/preu/javaapp/CoreCryptoTest.java
